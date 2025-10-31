@@ -1,0 +1,211 @@
+
+> ntt-student-support-backend@1.0.0 test
+> jest --coverage tests/upload.controller.test.js
+
+FAIL tests/upload.controller.test.js
+  Upload Controller
+    uploadStudentPhoto
+      ├ù should upload student photo successfully (13 ms)
+      ΓêÜ should delete old photo when uploading new one (1 ms)
+      ΓêÜ should return 400 if no file uploaded (1 ms)
+      ΓêÜ should return 404 if student not found (2 ms)
+      ΓêÜ should handle database errors (1 ms)
+    deleteStudentPhoto
+      ΓêÜ should delete student photo successfully (2 ms)
+      ΓêÜ should return 404 if student not found (1 ms)
+      ├ù should return 400 if no photo to delete (1 ms)
+      ΓêÜ should handle database errors (1 ms)
+    uploadNewsImage
+      ├ù should upload news image successfully (4 ms)
+      ΓêÜ should return 400 if no file uploaded (1 ms)
+      ΓêÜ should return 404 if news not found (1 ms)
+    deleteNewsImage
+      ΓêÜ should delete news image successfully (1 ms)
+      ΓêÜ should return 404 if news not found (1 ms)
+    uploadGenericImage
+      ├ù should upload generic image successfully
+      ├ù should return 400 if no file uploaded (1 ms)
+    uploadDocument
+      ├ù should upload document successfully
+      ├ù should return 400 if no file uploaded
+
+  ΓùÅ Upload Controller ΓÇ║ uploadStudentPhoto ΓÇ║ should upload student photo successfully
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+        "data": Object {
+          "filename": "student-123.jpg",
+    -     "photo_url": "http://localhost:3000/uploads/students/student-123.jpg",
+    +     "photo_url": undefined,
+          "size": 50000,
+        },
+        "message": "Student photo uploaded successfully",
+        "success": true,
+      },
+
+    Number of calls: 1
+
+      77 |         photo_url: 'uploads/students/student-123.jpg'
+      78 |       });
+    > 79 |       expect(res.json).toHaveBeenCalledWith({
+         |                        ^
+      80 |         success: true,
+      81 |         data: {
+      82 |           photo_url: 'http://localhost:3000/uploads/students/student-123.jpg',
+
+      at Object.toHaveBeenCalledWith (tests/upload.controller.test.js:79:24)
+
+  ΓùÅ Upload Controller ΓÇ║ deleteStudentPhoto ΓÇ║ should return 400 if no photo to delete
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: 400
+    Received: 404
+
+    Number of calls: 1
+
+      218 |       await deleteStudentPhoto(req, res, next);
+      219 |
+    > 220 |       expect(res.status).toHaveBeenCalledWith(400);
+          |                          ^
+      221 |       expect(res.json).toHaveBeenCalledWith({
+      222 |         success: false,
+      223 |         error: {
+
+      at Object.toHaveBeenCalledWith (tests/upload.controller.test.js:220:26)
+
+  ΓùÅ Upload Controller ΓÇ║ uploadNewsImage ΓÇ║ should upload news image successfully
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "data": ObjectContaining {
+    +   "data": Object {
+          "filename": "news-image.jpg",
+    -     "image_url": StringContaining "news-image.jpg",
+    +     "image_url": undefined,
+    +     "size": 80000,
+        },
+        "message": "News image uploaded successfully",
+        "success": true,
+      },
+
+    Number of calls: 1
+
+      262 |         image_url: 'uploads/news/news-image.jpg'
+      263 |       });
+    > 264 |       expect(res.json).toHaveBeenCalledWith({
+          |                        ^
+      265 |         success: true,
+      266 |         data: expect.objectContaining({
+      267 |           image_url: expect.stringContaining('news-image.jpg'),
+
+      at Object.toHaveBeenCalledWith (tests/upload.controller.test.js:264:24)
+
+  ΓùÅ Upload Controller ΓÇ║ uploadGenericImage ΓÇ║ should upload generic image successfully
+
+    TypeError: uploadGenericImage is not a function
+
+      339 |       };
+      340 |
+    > 341 |       await uploadGenericImage(req, res, next);
+          |             ^
+      342 |
+      343 |       expect(res.json).toHaveBeenCalledWith({
+      344 |         success: true,
+
+      at Object.uploadGenericImage (tests/upload.controller.test.js:341:13)
+
+  ΓùÅ Upload Controller ΓÇ║ uploadGenericImage ΓÇ║ should return 400 if no file uploaded
+
+    TypeError: uploadGenericImage is not a function
+
+      355 |       req.file = null;
+      356 |
+    > 357 |       await uploadGenericImage(req, res, next);
+          |             ^
+      358 |
+      359 |       expect(res.status).toHaveBeenCalledWith(400);
+      360 |       expect(res.json).toHaveBeenCalledWith({
+
+      at Object.uploadGenericImage (tests/upload.controller.test.js:357:13)
+
+  ΓùÅ Upload Controller ΓÇ║ uploadDocument ΓÇ║ should upload document successfully
+
+    TypeError: uploadDocument is not a function
+
+      377 |       };
+      378 |
+    > 379 |       await uploadDocument(req, res, next);
+          |             ^
+      380 |
+      381 |       expect(res.json).toHaveBeenCalledWith({
+      382 |         success: true,
+
+      at Object.uploadDocument (tests/upload.controller.test.js:379:13)
+
+  ΓùÅ Upload Controller ΓÇ║ uploadDocument ΓÇ║ should return 400 if no file uploaded
+
+    TypeError: uploadDocument is not a function
+
+      394 |       req.file = null;
+      395 |
+    > 396 |       await uploadDocument(req, res, next);
+          |             ^
+      397 |
+      398 |       expect(res.status).toHaveBeenCalledWith(400);
+      399 |       expect(res.json).toHaveBeenCalledWith({
+
+      at Object.uploadDocument (tests/upload.controller.test.js:396:13)
+
+---------------------------|---------|----------|---------|---------|---------------------------------
+File                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s               
+---------------------------|---------|----------|---------|---------|---------------------------------
+All files                  |    8.49 |     6.03 |     5.4 |     8.5 |                                 
+ config                    |       0 |        0 |       0 |       0 |                                 
+  logger.js                |       0 |        0 |     100 |       0 | 1-53                            
+  upload.js                |       0 |        0 |       0 |       0 | 1-240                           
+ controllers               |      14 |    10.16 |   11.11 |      14 |                                 
+  admin.controller.js      |       0 |        0 |       0 |       0 | 1-293                           
+  auth.controller.js       |       0 |        0 |       0 |       0 | 1-204                           
+  chat.controller.js       |       0 |        0 |       0 |       0 | 1-192                           
+  major.controller.js      |       0 |        0 |       0 |       0 | 1-175                           
+  news.controller.js       |       0 |        0 |       0 |       0 | 1-370                           
+  student.controller.js    |       0 |        0 |       0 |       0 | 1-408                           
+  upload.controller.js     |   77.38 |    63.33 |      80 |   77.38 | 155,177-181,206,228-229,238-271 
+ middlewares               |       0 |        0 |       0 |       0 |                                 
+  auth.middleware.js       |       0 |        0 |       0 |       0 | 1-122                           
+  error.middleware.js      |       0 |        0 |       0 |       0 | 1-83                            
+  validation.middleware.js |       0 |        0 |       0 |       0 | 1-27                            
+ models                    |       0 |        0 |       0 |       0 |                                 
+  index.js                 |       0 |      100 |     100 |       0 | 1-6                             
+  news.model.js            |       0 |        0 |       0 |       0 | 1-175                           
+  student.model.js         |       0 |      100 |       0 |       0 | 1-161                           
+  user.model.js            |       0 |        0 |       0 |       0 | 1-127                           
+ routes                    |       0 |        0 |       0 |       0 |                                 
+  admin.routes.js          |       0 |      100 |     100 |       0 | 1-60                            
+  auth.routes.js           |       0 |      100 |     100 |       0 | 1-83                            
+  chat.routes.js           |       0 |      100 |     100 |       0 | 1-72                            
+  major.routes.js          |       0 |      100 |     100 |       0 | 1-57                            
+  news.routes.js           |       0 |        0 |       0 |       0 | 1-184                           
+  student.routes.js        |       0 |      100 |     100 |       0 | 1-203                           
+  upload.routes.js         |       0 |        0 |       0 |       0 | 1-134                           
+ utils                     |       0 |        0 |       0 |       0 |                                 
+  pagination.js            |       0 |        0 |       0 |       0 | 4-54                            
+---------------------------|---------|----------|---------|---------|---------------------------------
+Jest: "global" coverage threshold for statements (70%) not met: 8.49%
+Jest: "global" coverage threshold for branches (70%) not met: 6.03%
+Jest: "global" coverage threshold for lines (70%) not met: 8.5%
+Jest: "global" coverage threshold for functions (70%) not met: 5.4%
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 11 passed, 18 total
+Snapshots:   0 total
+Time:        2.834 s
+Ran all test suites matching /tests\\upload.controller.test.js/i.

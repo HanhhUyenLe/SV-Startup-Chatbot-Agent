@@ -1,0 +1,231 @@
+<div class="register-container">
+  <mat-card class="register-card">
+    <mat-card-header>
+      <div class="header-content">
+        <img src="/assets/images/ntt-logo.svg" alt="NTT Logo" class="logo" />
+        <mat-card-title>Đăng ký tài khoản</mat-card-title>
+        <mat-card-subtitle>Tạo tài khoản sinh viên NTT</mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-stepper linear #stepper>
+        <!-- Step 1: Thông tin cơ bản -->
+        <mat-step [stepControl]="basicInfoForm" label="Thông tin cơ bản">
+          <form [formGroup]="basicInfoForm">
+            <h3>Thông tin cơ bản</h3>
+
+            <!-- Full name -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Họ và tên</mat-label>
+              <input 
+                matInput 
+                formControlName="full_name"
+                placeholder="Nguyễn Văn A"
+                autocomplete="name"
+              />
+              <mat-icon matPrefix>person</mat-icon>
+              @if (basicInfoForm.get('full_name')?.hasError('required') && basicInfoForm.get('full_name')?.touched) {
+                <mat-error>Họ tên là bắt buộc</mat-error>
+              }
+              @if (basicInfoForm.get('full_name')?.hasError('minlength')) {
+                <mat-error>Họ tên phải có ít nhất 3 ký tự</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Email -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput 
+                type="email"
+                formControlName="email"
+                placeholder="student@ntt.edu.vn"
+                autocomplete="email"
+              />
+              <mat-icon matPrefix>email</mat-icon>
+              @if (basicInfoForm.get('email')?.hasError('required') && basicInfoForm.get('email')?.touched) {
+                <mat-error>Email là bắt buộc</mat-error>
+              }
+              @if (basicInfoForm.get('email')?.hasError('email')) {
+                <mat-error>Email không hợp lệ</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Student Code -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mã sinh viên</mat-label>
+              <input 
+                matInput 
+                formControlName="student_code"
+                placeholder="NTT2024001"
+                autocomplete="off"
+              />
+              <mat-icon matPrefix>badge</mat-icon>
+              @if (basicInfoForm.get('student_code')?.hasError('required') && basicInfoForm.get('student_code')?.touched) {
+                <mat-error>Mã sinh viên là bắt buộc</mat-error>
+              }
+              @if (basicInfoForm.get('student_code')?.hasError('pattern')) {
+                <mat-error>Mã sinh viên phải là chữ in hoa và số (5-20 ký tự)</mat-error>
+              }
+              <mat-hint>Ví dụ: NTT2024001</mat-hint>
+            </mat-form-field>
+
+            <div class="button-group">
+              <button mat-raised-button color="primary" matStepperNext>
+                Tiếp theo
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 2: Mật khẩu -->
+        <mat-step [stepControl]="passwordForm" label="Mật khẩu">
+          <form [formGroup]="passwordForm">
+            <h3>Tạo mật khẩu</h3>
+
+            <!-- Password -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mật khẩu</mat-label>
+              <input 
+                matInput 
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="password"
+                placeholder="Tối thiểu 6 ký tự"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button 
+                mat-icon-button 
+                matSuffix 
+                type="button"
+                (click)="togglePasswordVisibility('password')"
+              >
+                <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (passwordForm.get('password')?.hasError('required') && passwordForm.get('password')?.touched) {
+                <mat-error>Mật khẩu là bắt buộc</mat-error>
+              }
+              @if (passwordForm.get('password')?.hasError('minlength')) {
+                <mat-error>Mật khẩu phải có ít nhất 6 ký tự</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Confirm Password -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Xác nhận mật khẩu</mat-label>
+              <input 
+                matInput 
+                [type]="hideConfirmPassword() ? 'password' : 'text'"
+                formControlName="confirmPassword"
+                placeholder="Nhập lại mật khẩu"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button 
+                mat-icon-button 
+                matSuffix 
+                type="button"
+                (click)="togglePasswordVisibility('confirmPassword')"
+              >
+                <mat-icon>{{ hideConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (passwordForm.get('confirmPassword')?.hasError('required') && passwordForm.get('confirmPassword')?.touched) {
+                <mat-error>Vui lòng xác nhận mật khẩu</mat-error>
+              }
+              @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched) {
+                <mat-error>Mật khẩu không khớp</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="button-group">
+              <button mat-button matStepperPrevious>
+                <mat-icon>arrow_back</mat-icon>
+                Quay lại
+              </button>
+              <button mat-raised-button color="primary" matStepperNext>
+                Tiếp theo
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 3: Thông tin bổ sung -->
+        <mat-step [stepControl]="additionalInfoForm" label="Hoàn tất">
+          <form [formGroup]="additionalInfoForm">
+            <h3>Thông tin bổ sung (không bắt buộc)</h3>
+
+            <!-- Phone -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Số điện thoại</mat-label>
+              <input 
+                matInput 
+                formControlName="phone"
+                placeholder="0901234567"
+                autocomplete="tel"
+              />
+              <mat-icon matPrefix>phone</mat-icon>
+              @if (additionalInfoForm.get('phone')?.hasError('pattern')) {
+                <mat-error>Số điện thoại không hợp lệ (10-11 số)</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Address -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Địa chỉ</mat-label>
+              <textarea 
+                matInput 
+                formControlName="address"
+                placeholder="Nhập địa chỉ"
+                rows="3"
+                autocomplete="street-address"
+              ></textarea>
+              <mat-icon matPrefix>home</mat-icon>
+            </mat-form-field>
+
+            <!-- Accept Terms -->
+            <div class="terms-section">
+              <mat-checkbox formControlName="acceptTerms" color="primary">
+                Tôi đồng ý với 
+                <a href="#" target="_blank">Điều khoản sử dụng</a> và 
+                <a href="#" target="_blank">Chính sách bảo mật</a>
+              </mat-checkbox>
+              @if (additionalInfoForm.get('acceptTerms')?.hasError('required') && additionalInfoForm.get('acceptTerms')?.touched) {
+                <div class="error-text">Bạn phải đồng ý với điều khoản để tiếp tục</div>
+              }
+            </div>
+
+            <div class="button-group">
+              <button mat-button matStepperPrevious>
+                <mat-icon>arrow_back</mat-icon>
+                Quay lại
+              </button>
+              <button 
+                mat-raised-button 
+                color="primary" 
+                (click)="onSubmit()"
+                [disabled]="isLoading()"
+              >
+                @if (isLoading()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                  <span>Đang đăng ký...</span>
+                } @else {
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Hoàn tất đăng ký</span>
+                }
+              </button>
+            </div>
+          </form>
+        </mat-step>
+      </mat-stepper>
+
+      <!-- Login link -->
+      <div class="login-link">
+        <span>Đã có tài khoản? </span>
+        <a (click)="goToLogin()">Đăng nhập ngay</a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

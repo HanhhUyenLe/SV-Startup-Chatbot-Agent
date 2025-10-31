@@ -1,0 +1,293 @@
+<div class="excel-import-container">
+  <!-- Header -->
+  <div class="page-header">
+    <button mat-icon-button (click)="goBack()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="header-content">
+      <h1>
+        <mat-icon>upload_file</mat-icon>
+        Import dữ liệu Excel
+      </h1>
+      <p class="subtitle">Nhập danh sách sinh viên từ file Excel</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="downloadTemplate()">
+        <mat-icon>download</mat-icon>
+        Tải template
+      </button>
+      <button mat-raised-button color="primary" routerLink="/admin/students">
+        <mat-icon>arrow_back</mat-icon>
+        Quản lý sinh viên
+      </button>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Left: Upload Section -->
+    <div class="upload-section">
+      <mat-card class="upload-card">
+        <mat-card-header>
+          <mat-card-title>Tải file lên</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <!-- File Upload Area -->
+          <div class="file-upload-area" [class.has-file]="selectedFile">
+            <input
+              type="file"
+              #fileInput
+              (change)="onFileSelected($event)"
+              accept=".xls,.xlsx"
+              style="display: none"
+            />
+
+            @if (!selectedFile) {
+              <div class="upload-prompt" (click)="fileInput.click()">
+                <mat-icon>cloud_upload</mat-icon>
+                <h3>Kéo thả file hoặc click để chọn</h3>
+                <p>Hỗ trợ: .xls, .xlsx (Tối đa 10MB)</p>
+              </div>
+            } @else {
+              <div class="file-info">
+                <mat-icon color="primary">description</mat-icon>
+                <div class="file-details">
+                  <span class="file-name">{{ selectedFile.name }}</span>
+                  <span class="file-size">{{ (selectedFile.size / 1024).toFixed(2) }} KB</span>
+                </div>
+                <button mat-icon-button (click)="clearFile()" color="warn">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+
+          <mat-divider class="my-3"></mat-divider>
+
+          <!-- Import Options -->
+          <div class="import-options">
+            <h3>Tùy chọn import</h3>
+
+            <!-- Import Mode -->
+            <mat-radio-group [(ngModel)]="importMode" class="radio-group">
+              <mat-radio-button value="validate" color="primary">
+                <div class="radio-content">
+                  <strong>Kiểm tra dữ liệu</strong>
+                  <span>Chỉ validate, không import vào database</span>
+                </div>
+              </mat-radio-button>
+              <mat-radio-button value="import" color="primary">
+                <div class="radio-content">
+                  <strong>Import ngay</strong>
+                  <span>Thêm dữ liệu vào database</span>
+                </div>
+              </mat-radio-button>
+            </mat-radio-group>
+
+            <!-- Skip Errors Option -->
+            @if (importMode() === 'import') {
+              <mat-checkbox [(ngModel)]="skipErrors" color="primary" class="mt-3">
+                <div class="checkbox-content">
+                  <strong>Bỏ qua lỗi</strong>
+                  <span>Tiếp tục import khi gặp lỗi validation</span>
+                </div>
+              </mat-checkbox>
+            }
+          </div>
+
+          <mat-divider class="my-3"></mat-divider>
+
+          <!-- Upload Button -->
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="uploadFile()"
+            [disabled]="!selectedFile || isUploading()"
+            class="full-width upload-button"
+          >
+            @if (isUploading()) {
+              <mat-icon>hourglass_empty</mat-icon>
+              <span>Đang xử lý...</span>
+            } @else {
+              <mat-icon>{{ importMode() === 'validate' ? 'fact_check' : 'upload' }}</mat-icon>
+              <span>{{ importMode() === 'validate' ? 'Kiểm tra dữ liệu' : 'Import ngay' }}</span>
+            }
+          </button>
+
+          <!-- Progress Bar -->
+          @if (isUploading()) {
+            <mat-progress-bar mode="determinate" [value]="uploadProgress()" class="mt-3"></mat-progress-bar>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Instructions Card -->
+      <mat-card class="instructions-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>info</mat-icon>
+            Hướng dẫn
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul>
+            <li>File Excel phải có các cột: <strong>student_code, full_name, email</strong></li>
+            <li>Các cột tùy chọn: phone, address, major_id, enrollment_year, status</li>
+            <li>Mã sinh viên phải duy nhất (5-20 ký tự)</li>
+            <li>Email phải hợp lệ và chưa tồn tại</li>
+            <li>Năm nhập học từ 1900-2100</li>
+            <li>Status: active, inactive, graduated, suspended</li>
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Right: Results Section -->
+    <div class="results-section">
+      @if (importResult()) {
+        <mat-card class="results-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon [color]="getStatusColor()">{{ getStatusIcon() }}</mat-icon>
+              Kết quả
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+              <div class="stat-item">
+                <mat-icon color="primary">description</mat-icon>
+                <div>
+                  <span class="stat-value">{{ importResult()?.total_rows || 0 }}</span>
+                  <span class="stat-label">Tổng số dòng</span>
+                </div>
+              </div>
+
+              <div class="stat-item">
+                <mat-icon color="accent">check_circle</mat-icon>
+                <div>
+                  <span class="stat-value">{{ importResult()?.imported_count || importResult()?.valid_count || 0 }}</span>
+                  <span class="stat-label">
+                    {{ importMode() === 'validate' ? 'Hợp lệ' : 'Đã import' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="stat-item">
+                <mat-icon color="warn">error</mat-icon>
+                <div>
+                  <span class="stat-value">{{ importResult()?.errors?.length || 0 }}</span>
+                  <span class="stat-label">Lỗi</span>
+                </div>
+              </div>
+
+              @if (importResult()?.skipped_count) {
+                <div class="stat-item">
+                  <mat-icon>skip_next</mat-icon>
+                  <div>
+                    <span class="stat-value">{{ importResult()?.skipped_count }}</span>
+                    <span class="stat-label">Đã bỏ qua</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <mat-divider class="my-3"></mat-divider>
+
+            <!-- Success Message -->
+            @if (!hasErrors()) {
+              <div class="success-message">
+                <mat-icon color="primary">check_circle</mat-icon>
+                <div>
+                  <h3>Thành công!</h3>
+                  @if (importMode() === 'validate') {
+                    <p>Tất cả dữ liệu đều hợp lệ. Bạn có thể import ngay.</p>
+                  } @else {
+                    <p>Đã import {{ importResult()?.imported_count }} sinh viên vào hệ thống.</p>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Error List -->
+            @if (hasErrors() && importResult()?.errors?.length) {
+              <div class="error-section">
+                <div class="error-header">
+                  <h3>
+                    <mat-icon color="warn">warning</mat-icon>
+                    Danh sách lỗi ({{ importResult()?.errors?.length }})
+                  </h3>
+                  <button mat-stroked-button (click)="exportErrors()" color="warn">
+                    <mat-icon>download</mat-icon>
+                    Xuất lỗi
+                  </button>
+                </div>
+
+                <div class="error-table-container">
+                  <table mat-table [dataSource]="importResult()?.errors || []" class="error-table">
+                    <!-- Row Column -->
+                    <ng-container matColumnDef="row">
+                      <th mat-header-cell *matHeaderCellDef>Dòng</th>
+                      <td mat-cell *matCellDef="let error">{{ error.row }}</td>
+                    </ng-container>
+
+                    <!-- Field Column -->
+                    <ng-container matColumnDef="field">
+                      <th mat-header-cell *matHeaderCellDef>Trường</th>
+                      <td mat-cell *matCellDef="let error">
+                        <mat-chip color="primary">{{ error.field }}</mat-chip>
+                      </td>
+                    </ng-container>
+
+                    <!-- Value Column -->
+                    <ng-container matColumnDef="value">
+                      <th mat-header-cell *matHeaderCellDef>Giá trị</th>
+                      <td mat-cell *matCellDef="let error">
+                        <code>{{ error.value || 'N/A' }}</code>
+                      </td>
+                    </ng-container>
+
+                    <!-- Error Column -->
+                    <ng-container matColumnDef="error">
+                      <th mat-header-cell *matHeaderCellDef>Lỗi</th>
+                      <td mat-cell *matCellDef="let error" class="error-message">
+                        {{ error.message }}
+                      </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                  </table>
+                </div>
+              </div>
+            }
+
+            <!-- Action Buttons -->
+            <div class="result-actions">
+              @if (importMode() === 'validate' && !hasErrors()) {
+                <button mat-raised-button color="primary" (click)="importMode.set('import'); uploadFile()">
+                  <mat-icon>upload</mat-icon>
+                  Import ngay
+                </button>
+              }
+              <button mat-stroked-button (click)="clearFile()">
+                <mat-icon>refresh</mat-icon>
+                Import file khác
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card class="placeholder-card">
+          <mat-card-content>
+            <div class="placeholder-content">
+              <mat-icon>analytics</mat-icon>
+              <h3>Kết quả sẽ hiển thị ở đây</h3>
+              <p>Vui lòng chọn file và click "Kiểm tra dữ liệu" hoặc "Import ngay"</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </div>
+</div>
+

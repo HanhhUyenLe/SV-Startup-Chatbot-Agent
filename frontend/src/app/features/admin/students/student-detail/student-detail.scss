@@ -1,0 +1,401 @@
+.student-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+
+  .loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 20px;
+
+    mat-spinner {
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #666;
+      margin: 0;
+    }
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+
+    .back-button {
+      margin-top: 8px;
+    }
+
+    .header-content {
+      flex: 1;
+      min-width: 0;
+
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 8px 0;
+        font-size: 28px;
+        font-weight: 600;
+        color: #333;
+
+        mat-icon {
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          color: #667eea;
+        }
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 16px;
+        color: #666;
+        font-weight: 500;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      button {
+        mat-icon {
+          margin-right: 4px;
+        }
+
+        mat-spinner {
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 24px;
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+
+      .photo-card {
+        mat-card-content {
+          .photo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+
+            .student-photo {
+              width: 280px;
+              height: 280px;
+              object-fit: cover;
+              border-radius: 12px;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .photo-placeholder {
+              width: 280px;
+              height: 280px;
+              border-radius: 12px;
+              background-color: #f5f5f5;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              border: 2px dashed #ddd;
+
+              mat-icon {
+                font-size: 80px;
+                width: 80px;
+                height: 80px;
+                color: #ccc;
+                margin-bottom: 12px;
+              }
+
+              p {
+                color: #999;
+                margin: 0;
+                font-size: 14px;
+              }
+            }
+          }
+
+          .photo-upload {
+            .hint {
+              text-align: center;
+              font-size: 12px;
+              color: #999;
+              margin: 12px 0 0 0;
+            }
+          }
+        }
+      }
+
+      .status-card {
+        mat-card-content {
+          .status-chip {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 0;
+          }
+
+          .info-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+
+            mat-icon {
+              color: #667eea;
+              flex-shrink: 0;
+            }
+
+            div {
+              flex: 1;
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+
+              .label {
+                font-size: 12px;
+                color: #999;
+                font-weight: 500;
+              }
+
+              .value {
+                font-size: 16px;
+                color: #333;
+                font-weight: 600;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .right-column {
+      .form-card {
+        mat-card-content {
+          .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 24px 0 20px 0;
+
+            &:first-child {
+              margin-top: 0;
+            }
+
+            mat-icon {
+              color: #667eea;
+            }
+          }
+
+          .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+
+            @media (max-width: 768px) {
+              grid-template-columns: 1fr;
+            }
+          }
+
+          mat-form-field {
+            &.full-width {
+              width: 100%;
+            }
+
+            mat-icon[matPrefix] {
+              color: #667eea;
+              margin-right: 8px;
+            }
+          }
+
+          .my-3 {
+            margin: 24px 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Utility classes
+.full-width {
+  width: 100%;
+}
+
+.mt-2 {
+  margin-top: 8px;
+}
+
+.mt-3 {
+  margin-top: 16px;
+}
+
+.my-3 {
+  margin: 24px 0;
+}
+
+// Responsive design
+@media (max-width: 1024px) {
+  .student-detail-container {
+    .content-grid {
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+
+      .left-column {
+        .photo-card {
+          mat-card-content {
+            .photo-container {
+              .student-photo,
+              .photo-placeholder {
+                width: 240px;
+                height: 240px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .student-detail-container {
+    .page-header {
+      .header-content {
+        h1 {
+          font-size: 24px;
+
+          mat-icon {
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+          }
+        }
+
+        .subtitle {
+          font-size: 14px;
+        }
+      }
+
+      .header-actions {
+        width: 100%;
+
+        button {
+          flex: 1;
+        }
+      }
+    }
+
+    .content-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+
+      .left-column {
+        .photo-card {
+          mat-card-content {
+            .photo-container {
+              .student-photo,
+              .photo-placeholder {
+                width: 200px;
+                height: 200px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .student-detail-container {
+    .page-header {
+      .header-content {
+        h1 {
+          font-size: 20px;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+        }
+
+        .subtitle {
+          font-size: 13px;
+        }
+      }
+
+      .header-actions {
+        flex-direction: column;
+
+        button {
+          width: 100%;
+        }
+      }
+    }
+
+    .content-grid {
+      .left-column {
+        .photo-card {
+          mat-card-content {
+            .photo-container {
+              .student-photo,
+              .photo-placeholder {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1;
+                max-width: 280px;
+              }
+
+              .photo-placeholder {
+                mat-icon {
+                  font-size: 60px;
+                  width: 60px;
+                  height: 60px;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      .right-column {
+        .form-card {
+          mat-card-content {
+            .section-title {
+              font-size: 16px;
+
+              mat-icon {
+                font-size: 20px;
+                width: 20px;
+                height: 20px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

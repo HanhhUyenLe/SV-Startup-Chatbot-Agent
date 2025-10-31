@@ -1,0 +1,178 @@
+<div class="major-management-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>
+      <mat-icon>school</mat-icon>
+      Quản lý Ngành học
+    </h1>
+    <button mat-raised-button color="primary" (click)="createMajor()">
+      <mat-icon>add</mat-icon>
+      Tạo ngành mới
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Tìm kiếm</mat-label>
+      <input matInput 
+             [(ngModel)]="searchQuery" 
+             placeholder="Nhập tên ngành hoặc mã ngành..."
+             (keyup.enter)="applyFilters()">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Trạng thái</mat-label>
+      <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+        <mat-option value="">Tất cả</mat-option>
+        <mat-option value="active">Đang hoạt động</mat-option>
+        <mat-option value="inactive">Ngừng hoạt động</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-raised-button (click)="applyFilters()">
+      <mat-icon>filter_list</mat-icon>
+      Lọc
+    </button>
+
+    <button mat-button (click)="clearFilters()">
+      <mat-icon>clear</mat-icon>
+      Xóa bộ lọc
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Đang tải dữ liệu...</p>
+  </div>
+
+  <!-- Majors Table -->
+  <div *ngIf="!isLoading" class="table-container">
+    <table mat-table [dataSource]="dataSource" class="major-table">
+      
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let major">{{ major.id }}</td>
+      </ng-container>
+
+      <!-- Code Column -->
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>Mã ngành</th>
+        <td mat-cell *matCellDef="let major">
+          <span class="major-code">{{ major.code }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Tên ngành</th>
+        <td mat-cell *matCellDef="let major">
+          <strong>{{ major.major_name }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Degree Type Column -->
+      <ng-container matColumnDef="degree_type">
+        <th mat-header-cell *matHeaderCellDef>Loại bằng</th>
+        <td mat-cell *matCellDef="let major">
+          <mat-chip class="degree-chip">
+            {{ getDegreeTypeLabel(major.degree_type) }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Duration Column -->
+      <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef>Thời gian</th>
+        <td mat-cell *matCellDef="let major">
+          <span class="duration">{{ major.duration }} năm</span>
+        </td>
+      </ng-container>
+
+      <!-- Student Count Column -->
+      <ng-container matColumnDef="student_count">
+        <th mat-header-cell *matHeaderCellDef>Sinh viên</th>
+        <td mat-cell *matCellDef="let major">
+          <span class="student-count" 
+                [class.has-students]="major.student_count && major.student_count > 0"
+                (click)="major.student_count && major.student_count > 0 && viewStudents(major)"
+                [matTooltip]="major.student_count && major.student_count > 0 ? 'Click để xem danh sách sinh viên' : ''">
+            <mat-icon>people</mat-icon>
+            {{ major.student_count || 0 }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+        <td mat-cell *matCellDef="let major">
+          <mat-slide-toggle
+            [checked]="major.status === 'active'"
+            (change)="toggleStatus(major)"
+            color="primary"
+            [matTooltip]="major.status === 'active' ? 'Đang hoạt động' : 'Ngừng hoạt động'">
+          </mat-slide-toggle>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+        <td mat-cell *matCellDef="let major">
+          <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="viewMajor(major)">
+              <mat-icon>visibility</mat-icon>
+              <span>Xem chi tiết</span>
+            </button>
+            <button mat-menu-item (click)="editMajor(major)">
+              <mat-icon>edit</mat-icon>
+              <span>Chỉnh sửa</span>
+            </button>
+            <button mat-menu-item (click)="viewStudents(major)" [disabled]="!major.student_count || major.student_count === 0">
+              <mat-icon>people</mat-icon>
+              <span>Xem sinh viên</span>
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item 
+                    (click)="deleteMajor(major)" 
+                    class="delete-btn"
+                    [disabled]="major.student_count && major.student_count > 0">
+              <mat-icon>delete</mat-icon>
+              <span>Xóa</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <!-- No Data Row -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data">
+            <mat-icon>info</mat-icon>
+            <p>Không tìm thấy ngành học nào</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Paginator -->
+    <mat-paginator
+      [length]="totalItems"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [pageIndex]="pageIndex"
+      (page)="onPageChange($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  </div>
+</div>

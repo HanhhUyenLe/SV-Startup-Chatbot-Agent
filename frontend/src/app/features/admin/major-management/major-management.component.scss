@@ -1,0 +1,231 @@
+.major-management-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 28px;
+      font-weight: 500;
+      color: #1976d2;
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+
+    mat-form-field {
+      flex: 0 0 auto;
+
+      &.search-field {
+        min-width: 350px;
+        flex: 1 1 350px;
+      }
+    }
+
+    button {
+      height: 56px;
+      mat-icon {
+        margin-right: 4px;
+      }
+    }
+  }
+
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+
+    mat-spinner {
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #666;
+      font-size: 16px;
+    }
+  }
+
+  .table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+
+    .major-table {
+      width: 100%;
+
+      th {
+        background-color: #f5f5f5;
+        font-weight: 600;
+        color: #333;
+      }
+
+      td {
+        padding: 16px;
+      }
+
+      .major-code {
+        display: inline-block;
+        padding: 4px 12px;
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        font-weight: 600;
+        font-family: 'Courier New', monospace;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+
+      .degree-chip {
+        background-color: #e1f5fe;
+        color: #0277bd;
+        font-size: 12px;
+        font-weight: 500;
+        height: 28px;
+        line-height: 28px;
+        padding: 0 12px;
+      }
+
+      .duration {
+        color: #666;
+        font-weight: 500;
+      }
+
+      .student-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #666;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: all 0.2s;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        &.has-students {
+          background-color: #f5f5f5;
+          cursor: pointer;
+          color: #1976d2;
+
+          &:hover {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+          }
+        }
+      }
+
+      mat-slide-toggle {
+        ::ng-deep .mdc-switch {
+          &.mdc-switch--selected {
+            .mdc-switch__handle {
+              background-color: #4caf50;
+            }
+            .mdc-switch__track {
+              background-color: #a5d6a7;
+            }
+          }
+        }
+      }
+
+      .delete-btn {
+        color: #f44336;
+
+        mat-icon {
+          color: #f44336;
+        }
+
+        &[disabled] {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .no-data {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: #999;
+
+      mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+        color: #ccc;
+      }
+
+      p {
+        margin: 0;
+        font-size: 16px;
+      }
+    }
+
+    mat-paginator {
+      border-top: 1px solid #e0e0e0;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .major-management-container {
+    padding: 16px;
+
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .filters {
+      flex-direction: column;
+
+      mat-form-field {
+        width: 100%;
+        min-width: unset;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

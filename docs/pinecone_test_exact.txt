@@ -1,0 +1,42 @@
+
+================================================================================
+Query: Cong nghe thong tin cu nhan 44 trieu dong
+================================================================================
+SUCCESS: Found 44M or 43M in results!
+
+Results preview (1119 chars):
+--- Ket qua #1 - Do lien quan: 0.80 ---
+Sinh viên cần chú ý đến số lượng câu hỏi trong đề thi, thời gian làm bài. Chỉ chọn 1 câu trả lời đúng nhất. Bước 3: Sau khi hoàn thành hết số câu hỏi của trang, click nút Trang tiếp để sang trang câu hỏi tiếp theo. 111444444 144 111444444
+
+--- Ket qua #2 - Do lien quan: 0.80 ---
+STT BIỂU TƯỢNG DIỄN GIẢI - Hiển thị số lượng câu 4 hỏi đã trả lời 5 - Câu hỏi trắc nghiệm 6 - Câu phân vân 7 - Xem lại đề thi 8 - Qua câu sau 9 - Qua câu trước - Nộp bài khi hoàn 1
+
+================================================================================
+Query: Ky thuat phan mem cu nhan 44 trieu
+================================================================================
+SUCCESS: Found 44M or 43M in results!
+
+Results preview (1119 chars):
+--- Ket qua #1 - Do lien quan: 0.79 ---
+Sinh viên cần chú ý đến số lượng câu hỏi trong đề thi, thời gian làm bài. Chỉ chọn 1 câu trả lời đúng nhất. Bước 3: Sau khi hoàn thành hết số câu hỏi của trang, click nút Trang tiếp để sang trang câu hỏi tiếp theo. 111444444 144 111444444
+
+--- Ket qua #2 - Do lien quan: 0.79 ---
+STT BIỂU TƯỢNG DIỄN GIẢI - Hiển thị số lượng câu 4 hỏi đã trả lời 5 - Câu hỏi trắc nghiệm 6 - Câu phân vân 7 - Xem lại đề thi 8 - Qua câu sau 9 - Qua câu trước - Nộp bài khi hoàn 1
+
+================================================================================
+Query: KHOI NGANH CONG NGHE THONG TIN VA CONG NGHE
+================================================================================
+FAIL: No 44M/43M
+
+Results preview (3666 chars):
+--- Ket qua #1 - Do lien quan: 0.80 ---
+- Không nói to, la lớn trong khuôn viên trường học, không tụ tập trước phòng học, giảng đường đang có người đang học. Không vi phạm các nội quy, quy tắc ứng xử ở nơi công cộng và các chuẩn mực về thuần phong, mỹ tục mang bản sắc văn hóa dân tộc. 3.2 NỘI QUY SINH VIÊN KHI DỰ THI - Sinh viên có mặt tại phòng thi đúng thời gian quy định đã được thông báo trên lịch thi được thông báo, trước giờ thi 15 phút. - Xuất trình giấy tờ chứng minh cá nhân hợp lệ được c
+
+================================================================================
+Query: hoc phi cac nganh 2025
+================================================================================
+SUCCESS: Found 44M or 43M in results!
+
+Results preview (2887 chars):
+--- Ket qua #1 - Do lien quan: 0.83 ---
+Thời Tổng tín chỉ Học phí Học phí Học phí Mã gian (bao gồm theo năm học kỳ 1 STT Tên ngành toàn khoá ngành đào GDTC khoá 2025 khóa 2025 2025 (đồng) tạo &QPAN) (đồng) (đồng) 59 7720301 Điều dưỡng _ Răng Hàm Mặt 4 163 220.781.000 55.195.250 17.625.000 60 7720501 Răng - Hàm - Mặt 6 218 947.409.000 158.000.000 27.964.000 61 7720601 Kỹ thuật xét nghiệm y học 4 158 190.006.000 47.501.500 17.075.000 62 7720603 Kỹ thuật Phục hồi chức năng 4 160 225.131.000 56.282.

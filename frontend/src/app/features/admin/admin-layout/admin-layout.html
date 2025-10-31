@@ -1,0 +1,108 @@
+<mat-sidenav-container class="admin-layout-container">
+  <!-- Sidebar Navigation -->
+  <mat-sidenav
+    #sidenav
+    mode="side"
+    [opened]="isSidenavOpen()"
+    class="admin-sidenav"
+  >
+    <div class="sidenav-header">
+      <img src="/assets/images/ntt-logo.svg" alt="NTT Logo" class="logo" />
+      <h2>NTT Admin</h2>
+      <p>Student Support Platform</p>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <mat-nav-list class="nav-list">
+      @for (item of menuItems; track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <div matListItemTitle>{{ item.label }}</div>
+          <div matListItemLine class="item-description">{{ item.description }}</div>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidenav-footer">
+      <mat-divider></mat-divider>
+      <div class="version-info">
+        <mat-icon>info</mat-icon>
+        <span>Version 1.0.0</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <!-- Main Content Area -->
+  <mat-sidenav-content class="admin-content">
+    <!-- Top Toolbar -->
+    <mat-toolbar color="primary" class="admin-toolbar">
+      <button
+        mat-icon-button
+        (click)="toggleSidenav()"
+        aria-label="Toggle sidenav"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="toolbar-spacer"></span>
+
+      <!-- User Menu -->
+      <div class="user-menu">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+          <div class="user-avatar">{{ getUserInitials() }}</div>
+          <span class="user-name">{{ currentUser()?.full_name || 'Admin' }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="user-menu-header">
+            <div class="user-avatar-large">{{ getUserInitials() }}</div>
+            <div class="user-info">
+              <div class="user-full-name">{{ currentUser()?.full_name }}</div>
+              <div class="user-email">{{ currentUser()?.email }}</div>
+              <div class="user-role">
+                <mat-icon>admin_panel_settings</mat-icon>
+                <span>Administrator</span>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <button mat-menu-item (click)="navigateToProfile()">
+            <mat-icon>person</mat-icon>
+            <span>Hồ sơ cá nhân</span>
+          </button>
+
+          <button mat-menu-item>
+            <mat-icon>settings</mat-icon>
+            <span>Cài đặt</span>
+          </button>
+
+          <button mat-menu-item>
+            <mat-icon>help</mat-icon>
+            <span>Trợ giúp</span>
+          </button>
+
+          <mat-divider></mat-divider>
+
+          <button mat-menu-item (click)="logout()" class="logout-button">
+            <mat-icon>logout</mat-icon>
+            <span>Đăng xuất</span>
+          </button>
+        </mat-menu>
+      </div>
+    </mat-toolbar>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

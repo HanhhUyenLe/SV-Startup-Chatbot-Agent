@@ -1,0 +1,123 @@
+<div class="guide-detail-container">
+  <!-- Loading state -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Đang tải tài liệu...</p>
+    </div>
+  }
+
+  <!-- Error state -->
+  @else if (error()) {
+    <div class="not-found">
+      <mat-icon>error_outline</mat-icon>
+      <h2>Không tìm thấy tài liệu</h2>
+      <p>{{ error() }}</p>
+      <button mat-raised-button color="primary" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Về trang chủ
+      </button>
+    </div>
+  }
+
+  <!-- Guide content -->
+  @else if (guide()) {
+    <!-- Page header -->
+    <div class="page-header">
+      <button mat-icon-button class="back-button" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1>{{ guide()!.title }}</h1>
+    </div>
+
+    <!-- Content card -->
+    <div class="content-card">
+      <!-- HTML Content -->
+      @if (guide()!.contentType === 'html') {
+        <div class="html-content">
+          <div [innerHTML]="guide()!.content.html"></div>
+        </div>
+      }
+
+      <!-- Markdown Content -->
+      @else if (guide()!.contentType === 'markdown') {
+        <div class="markdown-content">
+          <markdown [data]="guide()!.content.markdown!"></markdown>
+        </div>
+      }
+
+      <!-- PDF Content -->
+      @else if (guide()!.contentType === 'pdf') {
+        <div class="pdf-container">
+          <iframe 
+            [src]="getSafePdfUrl(guide()!.content.pdfUrl!)"
+            class="pdf-viewer"
+            frameborder="0">
+          </iframe>
+        </div>
+      }
+
+      <!-- External Link -->
+      @else if (guide()!.contentType === 'external') {
+        <div class="external-link-container">
+          <p>Tài liệu này được lưu trữ tại trang khác</p>
+          <a [href]="guide()!.content.externalUrl" 
+             target="_blank"
+             mat-raised-button 
+             color="primary">
+            <mat-icon>open_in_new</mat-icon>
+            Xem tài liệu
+          </a>
+        </div>
+      }
+
+      <!-- Metadata -->
+      <div class="guide-footer">
+        <div class="metadata">
+          <mat-chip-set>
+            <mat-chip>{{ guide()!.category }}</mat-chip>
+          </mat-chip-set>
+          <span class="meta-item">
+            <mat-icon>visibility</mat-icon>
+            {{ guide()!.metadata.views }} lượt xem
+          </span>
+          <span class="meta-item">
+            <mat-icon>update</mat-icon>
+            {{ guide()!.metadata.lastUpdated | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+
+        <!-- Tags -->
+        @if (guide()!.metadata.tags.length > 0) {
+          <div class="tags-section">
+            <h3>Từ khóa:</h3>
+            <mat-chip-set>
+              @for (tag of guide()!.metadata.tags; track tag) {
+                <mat-chip>{{ tag }}</mat-chip>
+              }
+            </mat-chip-set>
+          </div>
+        }
+
+        <!-- Related guides -->
+        @if (relatedGuides().length > 0) {
+          <div class="related-guides">
+            <h3>Tài liệu liên quan</h3>
+            <mat-nav-list>
+              @for (related of relatedGuides(); track related.id) {
+                <a mat-list-item (click)="navigateToRelatedGuide(related.slug)">
+                  <mat-icon matListItemIcon>article</mat-icon>
+                  <span matListItemTitle>{{ related.title }}</span>
+                </a>
+              }
+            </mat-nav-list>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

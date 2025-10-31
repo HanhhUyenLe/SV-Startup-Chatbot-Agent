@@ -1,0 +1,290 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>
+        <mat-icon class="header-icon">dashboard</mat-icon>
+        Bảng điều khiển
+      </h1>
+      <p class="subtitle">Tổng quan thống kê sinh viên</p>
+    </div>
+    
+    <button mat-raised-button color="primary" (click)="refresh()" [disabled]="isLoading">
+      <mat-icon>refresh</mat-icon>
+      Làm mới
+    </button>
+  </div>
+
+  <!-- Loading Overlay -->
+  @if (isLoading) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p class="loading-text">Đang tải dữ liệu...</p>
+    </div>
+  }
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <!-- Total Students Card -->
+    <mat-card class="stat-card total-card">
+      <mat-card-header>
+        <div class="stat-icon total-icon">
+          <mat-icon>group</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.totalStudents }}</div>
+        <div class="stat-label">Tổng sinh viên</div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Active Students Card -->
+    <mat-card class="stat-card active-card">
+      <mat-card-header>
+        <div class="stat-icon active-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.activeStudents }}</div>
+        <div class="stat-label">Đang học</div>
+        @if (stats.totalStudents > 0) {
+          <div class="stat-percentage">
+            {{ (stats.activeStudents / stats.totalStudents * 100).toFixed(1) }}%
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Graduated Students Card -->
+    <mat-card class="stat-card graduated-card">
+      <mat-card-header>
+        <div class="stat-icon graduated-icon">
+          <mat-icon>workspace_premium</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.graduatedStudents }}</div>
+        <div class="stat-label">Đã tốt nghiệp</div>
+        @if (stats.totalStudents > 0) {
+          <div class="stat-percentage">
+            {{ (stats.graduatedStudents / stats.totalStudents * 100).toFixed(1) }}%
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Average GPA Card -->
+    <mat-card class="stat-card gpa-card">
+      <mat-card-header>
+        <div class="stat-icon gpa-icon">
+          <mat-icon>emoji_events</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.averageGPA.toFixed(2) }}</div>
+        <div class="stat-label">GPA trung bình</div>
+        <div class="gpa-rating" [ngClass]="{
+          'excellent': stats.averageGPA >= 3.5,
+          'good': stats.averageGPA >= 3.0 && stats.averageGPA < 3.5,
+          'average': stats.averageGPA >= 2.5 && stats.averageGPA < 3.0,
+          'poor': stats.averageGPA < 2.5
+        }">
+          @if (stats.averageGPA >= 3.5) {
+            <mat-icon>sentiment_very_satisfied</mat-icon>
+            Xuất sắc
+          } @else if (stats.averageGPA >= 3.0) {
+            <mat-icon>sentiment_satisfied</mat-icon>
+            Giỏi
+          } @else if (stats.averageGPA >= 2.5) {
+            <mat-icon>sentiment_neutral</mat-icon>
+            Khá
+          } @else {
+            <mat-icon>sentiment_dissatisfied</mat-icon>
+            Trung bình
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Total Majors Card -->
+    <mat-card class="stat-card majors-card">
+      <mat-card-header>
+        <div class="stat-icon majors-icon">
+          <mat-icon>category</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.totalMajors }}</div>
+        <div class="stat-label">Tổng số ngành</div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Inactive Students Card -->
+    <mat-card class="stat-card inactive-card">
+      <mat-card-header>
+        <div class="stat-icon inactive-icon">
+          <mat-icon>pause_circle</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.inactiveStudents }}</div>
+        <div class="stat-label">Tạm nghỉ</div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Suspended Students Card -->
+    <mat-card class="stat-card suspended-card">
+      <mat-card-header>
+        <div class="stat-icon suspended-icon">
+          <mat-icon>block</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.suspendedStudents }}</div>
+        <div class="stat-label">Đình chỉ</div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Quick Actions Card -->
+    <mat-card class="stat-card actions-card">
+      <mat-card-header>
+        <div class="stat-icon actions-icon">
+          <mat-icon>bolt</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="quick-actions">
+          <button mat-stroked-button routerLink="/admin/students" color="primary">
+            <mat-icon>list</mat-icon>
+            Danh sách
+          </button>
+          <button mat-stroked-button routerLink="/admin/students/import" color="accent">
+            <mat-icon>upload_file</mat-icon>
+            Import
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <h2 class="section-title">
+      <mat-icon>bar_chart</mat-icon>
+      Biểu đồ thống kê
+    </h2>
+
+    <div class="charts-grid">
+      <!-- Students by Major Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>category</mat-icon>
+            Sinh viên theo Ngành
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas 
+              baseChart
+              [data]="majorChartData"
+              [options]="majorChartOptions"
+              [type]="majorChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Status Distribution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>donut_large</mat-icon>
+            Phân bổ Trạng thái
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas 
+              baseChart
+              [data]="statusChartData"
+              [options]="statusChartOptions"
+              [type]="statusChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Enrollment by Year Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>show_chart</mat-icon>
+            Nhập học theo Năm
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas 
+              baseChart
+              [data]="enrollmentChartData"
+              [options]="enrollmentChartOptions"
+              [type]="enrollmentChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- GPA Distribution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>analytics</mat-icon>
+            Phân bổ Điểm GPA
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas 
+              baseChart
+              [data]="gpaChartData"
+              [options]="gpaChartOptions"
+              [type]="gpaChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <mat-card class="tips-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>tips_and_updates</mat-icon>
+        Gợi ý
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul class="tips-list">
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Nhấn nút <strong>"Làm mới"</strong> để cập nhật dữ liệu mới nhất
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Sử dụng <strong>Danh sách sinh viên</strong> để xem chi tiết và chỉnh sửa
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Chức năng <strong>Import Excel</strong> giúp thêm nhiều sinh viên nhanh chóng
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Biểu đồ cung cấp cái nhìn trực quan về dữ liệu sinh viên
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

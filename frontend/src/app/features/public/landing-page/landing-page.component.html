@@ -1,0 +1,324 @@
+<div class="landing-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-section">
+          <img src="/assets/images/ntt-logo.png" alt="NTT Logo" class="logo" />
+          <div class="title">
+            <h1>Đại học Nguyễn Tất Thành</h1>
+            <p>Hỗ trợ Tân Sinh Viên</p>
+          </div>
+        </div>
+        <nav class="main-nav">
+          <button mat-button routerLink="/">Trang chủ</button>
+          <button mat-button (click)="goToAdmission()">Tuyển sinh</button>
+          <button mat-button (click)="goToCareer()">Việc làm</button>
+          <button mat-raised-button color="primary" (click)="goToLogin()">
+            <mat-icon>login</mat-icon>
+            Đăng nhập
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h2>Chào mừng Tân Sinh Viên K16 - Năm học 2025-2026</h2>
+        <p>Trường Đại học Nguyễn Tất Thành chào đón các bạn sinh viên mới. 
+           Hãy tìm hiểu thông tin hướng dẫn nhập học và thủ tục cần thiết dưới đây.</p>
+        <div class="hero-actions">
+          <button mat-raised-button color="primary" (click)="navigateToGuide('hotline-ho-tro')">
+            <mat-icon>phone</mat-icon>
+            Hotline Hỗ Trợ
+          </button>
+          <button mat-raised-button color="accent" (click)="navigateToGuide('tra-cuu-thong-tin-trung-tuyen')">
+            <mat-icon>search</mat-icon>
+            Tra Cứu Trúng Tuyển
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Links -->
+  <section class="quick-links">
+    <div class="container">
+      <h3>Truy cập nhanh</h3>
+      <div class="links-grid">
+        <mat-card class="link-card" (click)="goToAdmission()">
+          <mat-icon color="primary">school</mat-icon>
+          <h4>Tuyển sinh</h4>
+          <p>Thông tin tuyển sinh</p>
+        </mat-card>
+
+        <mat-card class="link-card" (click)="goToCareer()">
+          <mat-icon color="primary">work</mat-icon>
+          <h4>Việc làm</h4>
+          <p>Cơ hội nghề nghiệp</p>
+        </mat-card>
+
+        <mat-card class="link-card" (click)="navigateToGuide('huong-dan-su-dung-cong-thong-tin-sinh-vien')">
+          <mat-icon color="primary">computer</mat-icon>
+          <h4>Cổng SV</h4>
+          <p>Đăng ký học phần</p>
+        </mat-card>
+
+        <mat-card class="link-card" (click)="navigateToGuide('huong-dan-hoc-tap-truc-tuyen-zoom')">
+          <mat-icon color="primary">video_call</mat-icon>
+          <h4>Học trực tuyến</h4>
+          <p>Hướng dẫn Zoom</p>
+        </mat-card>
+
+        <mat-card class="link-card">
+          <mat-icon color="primary">library_books</mat-icon>
+          <h4>Thư viện</h4>
+          <p>Tài nguyên học tập</p>
+        </mat-card>
+
+        <mat-card class="link-card" (click)="navigateToGuide('so-tay-sinh-vien')">
+          <mat-icon color="primary">menu_book</mat-icon>
+          <h4>Sổ tay SV</h4>
+          <p>Quy định - Hướng dẫn</p>
+        </mat-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content with Sidebar -->
+  <section class="main-content">
+    <div class="container">
+      <div class="content-grid">
+        <!-- Sidebar Menu -->
+        <aside class="sidebar">
+          <h3>Hướng dẫn</h3>
+
+          <!-- Section 1: Hướng dẫn nhập học -->
+          <div class="menu-section">
+            <h4 (click)="toggleSection('enrollment')" class="collapsible-header">
+              <mat-icon class="section-icon">school</mat-icon>
+              <span>Hướng dẫn nhập học</span>
+              <mat-icon class="arrow-icon" [class.expanded]="enrollmentExpanded()">
+                keyboard_arrow_down
+              </mat-icon>
+            </h4>
+            @if (enrollmentExpanded()) {
+              <ul class="guide-list">
+                @for (guide of enrollmentGuides; track guide.id) {
+                  <li>
+                    <a (click)="navigateToGuide(guide.slug)">
+                      {{ guide.title }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Section 2: Sinh hoạt & Học tập -->
+          <div class="menu-section">
+            <h4 (click)="toggleSection('academic')" class="collapsible-header">
+              <mat-icon class="section-icon">local_library</mat-icon>
+              <span>Sinh hoạt & Học tập</span>
+              <mat-icon class="arrow-icon" [class.expanded]="academicExpanded()">
+                keyboard_arrow_down
+              </mat-icon>
+            </h4>
+            @if (academicExpanded()) {
+              <ul class="guide-list">
+                @for (guide of academicGuides; track guide.id) {
+                  <li>
+                    <a (click)="navigateToGuide(guide.slug)">
+                      {{ guide.title }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Section 3: Thủ tục & Quy trình -->
+          <div class="menu-section">
+            <h4 (click)="toggleSection('procedures')" class="collapsible-header">
+              <mat-icon class="section-icon">description</mat-icon>
+              <span>Thủ tục & Quy trình</span>
+              <mat-icon class="arrow-icon" [class.expanded]="proceduresExpanded()">
+                keyboard_arrow_down
+              </mat-icon>
+            </h4>
+            @if (proceduresExpanded()) {
+              <ul class="guide-list">
+                @for (guide of procedureGuides; track guide.id) {
+                  <li>
+                    <a (click)="navigateToGuide(guide.slug)">
+                      {{ guide.title }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Section 4: Thông tin hữu ích -->
+          <div class="menu-section">
+            <h4 (click)="toggleSection('useful')" class="collapsible-header">
+              <mat-icon class="section-icon">info</mat-icon>
+              <span>Thông tin hữu ích</span>
+              <mat-icon class="arrow-icon" [class.expanded]="usefulExpanded()">
+                keyboard_arrow_down
+              </mat-icon>
+            </h4>
+            @if (usefulExpanded()) {
+              <ul class="guide-list">
+                @for (guide of usefulGuides; track guide.id) {
+                  <li>
+                    <a (click)="navigateToGuide(guide.slug)">
+                      {{ guide.title }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+          <div class="welcome-box">
+            <h3>Thông tin quan trọng</h3>
+            <p>
+              Chào mừng các tân sinh viên khóa 16 đến với Đại học Nguyễn Tất Thành! 
+              Dưới đây là những thông tin quan trọng bạn cần biết trước khi nhập học:
+            </p>
+
+            <div class="info-cards">
+              <mat-card class="info-card important">
+                <mat-card-header>
+                  <mat-icon>event</mat-icon>
+                  <mat-card-title>Thời gian nhập học</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p><strong>Ngày:</strong> 15-17/09/2025</p>
+                  <p><strong>Giờ:</strong> 8:00 - 16:00</p>
+                  <p><strong>Địa chỉ:</strong> 140 Lê Trọng Tấn, Tây Thạnh, Tân Phú</p>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="info-card">
+                <mat-card-header>
+                  <mat-icon>phone</mat-icon>
+                  <mat-card-title>Hotline hỗ trợ</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p><strong>Tổng đài:</strong> <a href="tel:1900545411">1900 545 411</a></p>
+                  <p><strong>Zalo:</strong> <a href="tel:0962051080">0962 051 080</a></p>
+                  <p><strong>Email:</strong> tuyensinh@ntt.edu.vn</p>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="info-card">
+                <mat-card-header>
+                  <mat-icon>folder</mat-icon>
+                  <mat-card-title>Hồ sơ cần thiết</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <ul>
+                    <li>Bằng tốt nghiệp THPT (bản chính)</li>
+                    <li>Học bạ THPT (bản chính)</li>
+                    <li>Giấy báo trúng tuyển</li>
+                    <li>CMND/CCCD (photo công chứng)</li>
+                    <li>Ảnh 3x4 (4 ảnh)</li>
+                  </ul>
+                  <button mat-button color="primary" (click)="navigateToGuide('huong-dan-danh-muc-cac-loai-ho-so-nhap-hoc')">
+                    Xem chi tiết
+                  </button>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+
+          <!-- CTA Boxes -->
+          <div class="cta-boxes">
+            <mat-card class="cta-card green" (click)="goToAdmission()">
+              <mat-icon>app_registration</mat-icon>
+              <h4>ĐĂNG KÝ XÉT TUYỂN TRỰC TUYẾN</h4>
+              <p>Nhấn vào đây để đăng ký</p>
+            </mat-card>
+
+            <mat-card class="cta-card purple" (click)="navigateToGuide('tra-cuu-thong-tin-trung-tuyen')">
+              <mat-icon>search</mat-icon>
+              <h4>TRA CỨU KẾT QUẢ TRÚNG TUYỂN</h4>
+              <p>Kiểm tra kết quả của bạn</p>
+            </mat-card>
+
+            <mat-card class="cta-card blue">
+              <mat-icon>mail</mat-icon>
+              <h4>TRA CỨU HỒ SƠ QUA BƯU ĐIỆN</h4>
+              <p>Kiểm tra trạng thái hồ sơ</p>
+            </mat-card>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-section">
+          <h4>Đại học Nguyễn Tất Thành</h4>
+          <p><mat-icon>location_on</mat-icon> 140 Lê Trọng Tấn, Phường Tây Thạnh, Quận Tân Phú, TP.HCM</p>
+          <p><mat-icon>phone</mat-icon> Hotline: <a href="tel:0962051080">0962 051 080</a></p>
+          <p><mat-icon>email</mat-icon> Email: <a href="mailto:tuyensinh@ntt.edu.vn">tuyensinh@ntt.edu.vn</a></p>
+        </div>
+
+        <div class="footer-section">
+          <h4>Liên kết nhanh</h4>
+          <ul>
+            <li><a (click)="goToAdmission()">Tuyển sinh</a></li>
+            <li><a (click)="goToCareer()">Việc làm</a></li>
+            <li><a (click)="navigateToGuide('so-tay-sinh-vien')">Sổ tay sinh viên</a></li>
+            <li><a (click)="navigateToGuide('so-do-duong-di-cac-co-so')">Bản đồ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h4>Hỗ trợ sinh viên</h4>
+          <ul>
+            <li><a (click)="navigateToGuide('hotline-ho-tro')">Hotline</a></li>
+            <li><a (click)="navigateToGuide('huong-dan-su-dung-cong-thong-tin-sinh-vien')">Cổng thông tin SV</a></li>
+            <li><a (click)="navigateToGuide('huong-dan-hoc-tap-truc-tuyen-zoom')">Học trực tuyến</a></li>
+            <li><a (click)="goToLogin()">Đăng nhập hệ thống</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h4>Kết nối với chúng tôi</h4>
+          <div class="social-links">
+            <button mat-icon-button>
+              <mat-icon>facebook</mat-icon>
+            </button>
+            <button mat-icon-button>
+              <mat-icon>email</mat-icon>
+            </button>
+            <button mat-icon-button>
+              <mat-icon>phone</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2025 Đại học Nguyễn Tất Thành. All rights reserved.</p>
+        <p>Chuyên trang Hỗ trợ Tân Sinh Viên</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Chatbot Widget - Floating Popup -->
+<app-chatbot-widget></app-chatbot-widget>

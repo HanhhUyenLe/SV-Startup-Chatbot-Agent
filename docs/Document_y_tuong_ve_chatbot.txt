@@ -1,0 +1,164 @@
+Document Hoàn Chỉnh: Ý Tưởng Và Hướng Dẫn Triển Khai Chức Năng Tìm Kiếm Phòng Trọ Cho Chatbot Tại TP.HCM
+1. Giới Thiệu
+Mô Tả Ý Tưởng
+Chatbot của bạn sẽ được nâng cấp với chức năng chuyên biệt để hỗ trợ người dùng tìm kiếm phòng trọ tại các quận/huyện của Thành phố Hồ Chí Minh (TP.HCM), dựa trên danh sách các khu vực hành chính cập nhật sau sáp nhập năm 2025 (theo Nghị quyết 1685/NQ-UBTVQH15 ngày 16/06/2025, có hiệu lực từ 01/07/2025). TP.HCM được mở rộng thành siêu đô thị bằng cách sáp nhập toàn bộ tỉnh Bình Dương và tỉnh Bà Rịa - Vũng Tàu, dẫn đến thay đổi lớn về đơn vị hành chính. Sau sáp nhập, TP.HCM có 168 đơn vị hành chính cấp xã, bao gồm 113 phường, 54 xã và 1 đặc khu.
+Khi người dùng hỏi về phòng trọ (ví dụ: "Tìm phòng trọ ở Quận 1" hoặc "Phòng trọ đường Nguyễn Huệ, phường Bến Thành"), chatbot sẽ:
+•	Tự động thu thập dữ liệu từ các trang web đăng tin bất động sản phổ biến (như Batdongsan.com.vn, Chotot.com, Muaban.net, Homedy.com, hoặc các trang tương tự).
+•	Xử lý dữ liệu để tạo phản hồi theo cấu trúc của một trang đăng tin phòng trọ điển hình (bao gồm Header, Breadcrumb, Gallery, Summary Section, Detail Section, Thông tin liên hệ, Thông tin meta, Bản đồ, và Tin liên quan).
+•	Thêm link trực tiếp đến bài đăng phòng trọ.
+•	Hỏi vị trí hiện tại của người dùng, sau đó sử dụng Google Maps để tính toán đường đi từ vị trí người dùng đến phòng trọ, và cung cấp link Google Maps.
+•	Trình bày thông tin một cách trực quan (sử dụng markdown, bảng, danh sách, và có thể tích hợp hình ảnh nếu chatbot hỗ trợ).
+•	Xử lý thêm các câu hỏi về tên đường, khu phố, phường, quận bằng cách tinh chỉnh tìm kiếm và cung cấp danh sách hành chính cập nhật.
+Ý tưởng này nhằm làm cho chatbot trở nên thông minh, hữu ích, và tương tác cao, giúp người dùng tiết kiệm thời gian tìm kiếm phòng trọ. Chatbot sẽ giả lập trải nghiệm duyệt web thực tế mà không cần người dùng rời khỏi giao diện chat, đồng thời thích ứng với thay đổi hành chính năm 2025.
+Mục Tiêu
+•	Cung cấp thông tin chính xác, cập nhật từ nguồn thực tế, bao gồm dữ liệu hành chính mới nhất năm 2025.
+•	Tăng tính tương tác bằng cách cá nhân hóa dựa trên vị trí người dùng và địa chỉ chi tiết.
+•	Đảm bảo phản hồi trực quan, dễ đọc trên thiết bị di động hoặc web.
+•	Hỗ trợ xử lý các câu hỏi chi tiết về địa chỉ (tên đường, khu phố, phường, quận) để tinh chỉnh kết quả.
+Rủi Ro và Lưu Ý
+•	Pháp Lý: Scraping dữ liệu từ web có thể vi phạm điều khoản dịch vụ (TOS) của các trang web. Khuyến nghị sử dụng API chính thức nếu có (ví dụ: Google Maps API), hoặc chỉ scrape với tần suất thấp để tránh bị chặn IP. Luôn tôn trọng quyền riêng tư dữ liệu. Sau sáp nhập 2025, cần cập nhật mã hành chính để tránh lỗi tra cứu.
+•	Độ Chính Xác: Dữ liệu web có thể thay đổi, nên cần cơ chế kiểm tra lỗi. Danh sách hành chính năm 2025 dựa trên Nghị quyết 1685/NQ-UBTVQH15; khuyến nghị cập nhật định kỳ từ nguồn chính thức như cổng thông tin UBND TP.HCM.
+•	Hạn Chế Kỹ Thuật: Chatbot cần hỗ trợ xử lý API và scraping; nếu dùng nền tảng như Dialogflow hoặc Rasa, phải tích hợp code tùy chỉnh.
+•	Cập Nhật 2025: Với việc sáp nhập Bình Dương và Bà Rịa - Vũng Tàu, TP.HCM trở thành siêu đô thị với diện tích lớn hơn, ảnh hưởng đến tìm kiếm phòng trọ ở các khu vực mới (ví dụ: Bắc Tân Uyên, Cần Giờ mở rộng).
+2. Cập Nhật Danh Sách Khu Vực Hành Chính TP.HCM (Từ 01/07/2025)
+Dựa trên Nghị quyết 1685/NQ-UBTVQH15, TP.HCM sau sáp nhập có 168 đơn vị hành chính cấp xã (113 phường, 54 xã, 1 đặc khu). Dưới đây là danh sách tổng hợp từ các nguồn chính thức (thuvienphapluat.vn, tuoitre.vn, chinhphu.vn, bankervn.com, v.v.), nhóm theo quận/huyện/thành phố. Lưu ý: Danh sách này bao gồm các khu vực từ TP.HCM cũ, Bình Dương và Bà Rịa - Vũng Tàu. Chatbot sẽ lưu trữ danh sách này trong cơ sở dữ liệu để tra cứu nhanh và tinh chỉnh query.
+Thành Phố Thủ Đức (Sáp nhập từ Quận 2, 9, Thủ Đức cũ)
+•	An Khánh
+•	Bình Trưng
+•	Cát Lái
+•	Hiệp Bình
+•	Linh Xuân
+•	Long Bình
+•	Long Phước
+•	Long Trường
+•	Phước Long
+•	Tam Bình
+•	Tăng Nhơn Phú
+•	Thủ Đức
+Quận 1
+•	Bến Thành
+•	Cầu Ông Lãnh
+•	Sài Gòn
+•	Tân Định
+Quận 3
+•	Bàn Cờ
+•	Nhiêu Lộc
+•	Võ Thị Sáu (sáp nhập từ phường 6,7,8 cũ)
+•	Xuân Hòa
+Quận 4
+•	Khánh Hội
+•	Vĩnh Hội
+•	Xóm Chiếu
+Quận 5
+•	An Đông
+•	Chợ Lớn
+•	Chợ Quán
+Quận 6
+•	Bình Phú
+•	Bình Tây
+•	Bình Tiên
+•	Phú Lâm
+Quận 7
+•	Phú Thuận
+•	Tân Hưng
+•	Tân Mỹ
+•	Tân Thuận
+Quận 8
+•	Bình Đông (sáp nhập từ phường 6,7 và phần phường 5)
+•	Chánh Hưng
+•	Phú Định
+Quận 10
+•	Diên Hồng
+•	Hòa Hưng
+•	Vườn Lài
+Quận 11
+•	Bình Thới
+•	Hòa Bình
+•	Minh Phụng
+•	Phú Thọ
+Quận 12
+•	An Phú Đông
+•	Đông Hưng Thuận
+•	Tân Thới Hiệp
+•	Thới An
+•	Trung Mỹ Tây
+Quận Bình Thạnh
+•	Bình Lợi Trung
+•	Bình Quới
+•	Bình Thạnh
+•	Gia Định
+•	Thạnh Mỹ Tây
+Quận Bình Tân
+•	An Lạc (sáp nhập từ An Lạc, An Lạc A, Bình Trị Đông B)
+•	Bình Hưng Hòa (sáp nhập từ Bình Hưng Hòa và phần Bình Hưng Hòa A)
+•	Bình Tân
+•	Bình Trị Đông (sáp nhập từ Bình Trị Đông và phần Bình Trị Đông A)
+•	Tân Tạo (sáp nhập từ Tân Tạo A và phần Tân Tạo)
+Quận Gò Vấp
+•	An Hội Đông
+•	An Hội Tây
+•	An Nhơn
+•	Gò Vấp
+•	Hạnh Thông
+•	Thông Tây Hội
+Quận Phú Nhuận
+•	Cầu Kiệu
+•	Đức Nhuận
+•	Phú Nhuận
+Quận Tân Bình
+•	Bảy Hiền
+•	Tân Bình
+•	Tân Hòa
+•	Tân Sơn
+•	Tân Sơn Hòa
+•	Tân Sơn Nhất
+Quận Tân Phú
+•	Phú Thạnh
+•	Phú Thọ Hòa
+•	Tân Phú
+•	Tân Sơn Nhì
+•	Tây Thạnh
+Huyện Bình Chánh
+•	Bình Chánh (sáp nhập từ Bình Chánh, Tân Quý Tây và phần An Phú Tây)
+•	Bình Hưng (sáp nhập từ Bình Hưng, Phong Phú và phần phường 7 Quận 8)
+•	Bình Lợi (sáp nhập từ Bình Lợi và Lê Minh Xuân)
+•	Hưng Long (sáp nhập từ Hưng Long, Qui Đức và Đa Phước)
+•	Tân Nhựt (sáp nhập từ Tân Kiên, Tân Nhựt, Thị trấn Tân Túc, phần Tân Tạo A Quận Bình Tân, phần Phường 16 Quận 8)
+•	Tân Vĩnh Lộc (sáp nhập từ Vĩnh Lộc B, phần Phạm Văn Hai và phần Tân Tạo Quận Bình Tân)
+•	Vĩnh Lộc (sáp nhập từ Vĩnh Lộc A và phần Phạm Văn Hai)
+Huyện Cần Giờ (Mở rộng)
+•	An Thới Đông (sáp nhập từ Lý Nhơn và phần An Thới Đông)
+•	Bình Khánh (sáp nhập từ Tam Thôn Hiệp, Bình Khánh và phần An Thới Đông)
+•	Cần Giờ (sáp nhập từ Long Hòa và Thị trấn Cần Thạnh)
+•	Thạnh An
+Huyện Củ Chi
+•	An Nhơn Tây
+•	Bình Mỹ
+•	Củ Chi
+•	Nhuận Đức
+•	Phú Hòa Đông
+•	Tân An Hội
+•	Thái Mỹ
+Huyện Hóc Môn
+•	Bà Điểm
+•	Đông Thạnh
+•	Hóc Môn
+•	Xuân Thới Sơn
+Huyện Nhà Bè
+•	Hiệp Phước (sáp nhập từ Nhơn Đức, Long Thới và Hiệp Phước)
+•	Nhà Bè
+Các Khu Vực Từ Bình Dương (Sau Sáp Nhập)
+•	Bắc Tân Uyên: Khu phố 2 (Thị trấn Tân Thành), Thường Tân (ấp 3, xã Tân Mỹ), v.v.
+•	An Long (ấp Xóm Quạt, huyện Phú Giáo)
+•	(Lưu ý: Các huyện như Bắc Tân Uyên, Phú Giáo được tích hợp; cần tra cứu đầy đủ từ Nghị quyết cho chi tiết).
+Các Khu Vực Từ Bà Rịa - Vũng Tàu (Sau Sáp Nhập)
+•	Các xã/phường từ Vũng Tàu, Bà Rịa, v.v., nhưng tập trung vào các khu đô thị như Phú Mỹ, Tân Thành. (Chi tiết đầy đủ trong Nghị quyết; chatbot có thể scrape từ thuvienphapluat.vn để cập nhật).
+Đặc Khu
+•	1 đặc khu (có thể là khu kinh tế đặc biệt như Phú Mỹ hoặc tương tự, theo Nghị quyết).
+Tổng số: 168 đơn vị. Lưu trữ trong cơ sở dữ liệu SQLite để tra cứu (ví dụ: query phường thuộc quận). Cập nhật định kỳ bằng cách scrape từ nguồn chính thức.
+3. Các Thành Phần Chính Của Chức Năng
+1.	Nhận Diện Ý Định Người Dùng: Phát hiện intent như "tim_phong_tro", "tra_cuu_hanh_chinh" (sử dụng NLP).
+2.	•  Thu Thập Dữ Liệu Từ Web: Scrape thông tin phòng trọ từ các trang web. 
+3.	•  Xử Lý và Cấu Trúc Phản Hồi: Tổ chức dữ liệu theo cấu trúc trang đăng tin điển hình. 
+4.	•  Tích Hợp Google Maps: Hỏi vị trí người dùng, tính toán đường đi, và cung cấp link. 
+5.	•  Trình Bày Trực Quan: Sử dụng markdown để làm phản hồi dễ đọc.

@@ -1,0 +1,265 @@
+
+> ntt-student-support-backend@1.0.0 test
+> jest --coverage tests/student.controller.test.js
+
+FAIL tests/student.controller.test.js
+  Student Controller
+    getAllStudents
+      ├ù should get all students with pagination (7 ms)
+      ├ù should filter students by status (3 ms)
+      ├ù should filter students by enrollment year (1 ms)
+      ├ù should search students by student_code or user name/email (2 ms)
+      ΓêÜ should handle database errors (2 ms)
+    getStudentById
+      ΓêÜ should get student by ID successfully (1 ms)
+      ΓêÜ should return 404 if student not found (2 ms)
+      ΓêÜ should handle database errors (1 ms)
+    getStudentByCode
+      ΓêÜ should get student by student_code successfully (2 ms)
+      ΓêÜ should return 404 if student code not found (1 ms)
+    getStudentStats
+      ├ù should return student statistics (265 ms)
+      ΓêÜ should handle database errors (1 ms)
+    createStudent
+      ├ù should create student successfully (admin only) (1 ms)
+      ├ù should reject if email already exists
+      ├ù should reject duplicate student_code
+      ├ù should handle database errors
+    updateStudent
+      ΓêÜ should update student successfully (admin only) (1 ms)
+      ΓêÜ should return 404 if student not found
+      ΓêÜ should handle database errors (1 ms)
+    deleteStudent
+      ΓêÜ should delete student successfully (admin only) (1 ms)
+      ΓêÜ should return 404 if student not found (1 ms)
+      ΓêÜ should handle database errors (1 ms)
+
+  ΓùÅ Student Controller ΓÇ║ getAllStudents ΓÇ║ should get all students with pagination
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      116 |       await getAllStudents(req, res, next);
+      117 |
+    > 118 |       expect(Student.findAndCountAll).toHaveBeenCalled();
+          |                                       ^
+      119 |       expect(res.json).toHaveBeenCalledWith(
+      120 |         expect.objectContaining({
+      121 |           success: true,
+
+      at Object.toHaveBeenCalled (tests/student.controller.test.js:118:39)
+
+  ΓùÅ Student Controller ΓÇ║ getAllStudents ΓÇ║ should filter students by status
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: ObjectContaining {"where": ObjectContaining {"status": "active"}}
+
+    Number of calls: 0
+
+      142 |       await getAllStudents(req, res, next);
+      143 |
+    > 144 |       expect(Student.findAndCountAll).toHaveBeenCalledWith(
+          |                                       ^
+      145 |         expect.objectContaining({
+      146 |           where: expect.objectContaining({ status: 'active' })
+      147 |         })
+
+      at Object.toHaveBeenCalledWith (tests/student.controller.test.js:144:39)
+
+  ΓùÅ Student Controller ΓÇ║ getAllStudents ΓÇ║ should filter students by enrollment year
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: ObjectContaining {"where": ObjectContaining {"enrollment_year": 2024}}
+
+    Number of calls: 0
+
+      159 |       await getAllStudents(req, res, next);
+      160 |
+    > 161 |       expect(Student.findAndCountAll).toHaveBeenCalledWith(
+          |                                       ^
+      162 |         expect.objectContaining({
+      163 |           where: expect.objectContaining({ enrollment_year: 2024 })
+      164 |         })
+
+      at Object.toHaveBeenCalledWith (tests/student.controller.test.js:161:39)
+
+  ΓùÅ Student Controller ΓÇ║ getAllStudents ΓÇ║ should search students by student_code or user name/email
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      176 |       await getAllStudents(req, res, next);
+      177 |
+    > 178 |       expect(Student.findAndCountAll).toHaveBeenCalled();
+          |                                       ^
+      179 |     });
+      180 |
+      181 |     it('should handle database errors', async () => {
+
+      at Object.toHaveBeenCalled (tests/student.controller.test.js:178:39)
+
+  ΓùÅ Student Controller ΓÇ║ getStudentStats ΓÇ║ should return student statistics
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "data": ObjectContaining {
+    -     "by_enrollment_year": Any<Array>,
+    -     "by_status": Any<Array>,
+    +   "data": Object {
+    +     "by_status": Array [
+    +       Object {
+    +         "count": 80,
+    +         "status": "active",
+    +       },
+    +       Object {
+    +         "count": 15,
+    +         "status": "inactive",
+    +       },
+    +       Object {
+    +         "count": 5,
+    +         "status": "graduated",
+    +       },
+    +     ],
+    +     "by_year": Array [
+    +       Object {
+    +         "count": 30,
+    +         "enrollment_year": 2024,
+    +       },
+    +       Object {
+    +         "count": 40,
+    +         "enrollment_year": 2023,
+    +       },
+    +     ],
+    +     "gpa_stats": Object {
+    +       "dataValues": Object {
+    +         "average_gpa": 3.2,
+    +         "total_students": 100,
+            },
+    -   "message": "Student statistics retrieved successfully",
+    +     },
+    +   },
+        "success": true,
+      },
+
+    Number of calls: 1
+
+      308 |       expect(Student.findAll).toHaveBeenCalledTimes(2);
+      309 |       expect(Student.findOne).toHaveBeenCalledTimes(1);
+    > 310 |       expect(res.json).toHaveBeenCalledWith({
+          |                        ^
+      311 |         success: true,
+      312 |         data: expect.objectContaining({
+      313 |           by_status: expect.any(Array),
+
+      at Object.toHaveBeenCalledWith (tests/student.controller.test.js:310:24)
+
+  ΓùÅ Student Controller ΓÇ║ createStudent ΓÇ║ should create student successfully (admin only)
+
+    TypeError: Cannot read properties of undefined (reading 'mockResolvedValue')
+
+      359 |       };
+      360 |
+    > 361 |       User.findOne.mockResolvedValue(null); // email doesn't exist
+          |                    ^
+      362 |       Student.findOne.mockResolvedValue(null); // student_code doesn't exist
+      363 |       User.create.mockResolvedValue(mockUser);
+      364 |       Student.create.mockResolvedValue(mockStudent);
+
+      at Object.mockResolvedValue (tests/student.controller.test.js:361:20)
+
+  ΓùÅ Student Controller ΓÇ║ createStudent ΓÇ║ should reject if email already exists
+
+    TypeError: Cannot read properties of undefined (reading 'mockResolvedValue')
+
+      390 |       };
+      391 |
+    > 392 |       User.findOne.mockResolvedValue({ id: 5, email: 'existing@ntt.edu.vn' });
+          |                    ^
+      393 |
+      394 |       await createStudent(req, res, next);
+      395 |
+
+      at Object.mockResolvedValue (tests/student.controller.test.js:392:20)
+
+  ΓùÅ Student Controller ΓÇ║ createStudent ΓÇ║ should reject duplicate student_code
+
+    TypeError: Cannot read properties of undefined (reading 'mockResolvedValue')
+
+      411 |       };
+      412 |
+    > 413 |       User.findOne.mockResolvedValue(null); // email is unique
+          |                    ^
+      414 |       Student.findOne.mockResolvedValue({ id: 1, student_code: 'NTT001' }); // but code exists
+      415 |
+      416 |       await createStudent(req, res, next);
+
+      at Object.mockResolvedValue (tests/student.controller.test.js:413:20)
+
+  ΓùÅ Student Controller ΓÇ║ createStudent ΓÇ║ should handle database errors
+
+    TypeError: Cannot read properties of undefined (reading 'mockResolvedValue')
+
+      433 |       };
+      434 |
+    > 435 |       User.findOne.mockResolvedValue(null);
+          |                    ^
+      436 |       Student.findOne.mockResolvedValue(null);
+      437 |       User.create.mockRejectedValue(new Error('Database error'));
+      438 |
+
+      at Object.mockResolvedValue (tests/student.controller.test.js:435:20)
+
+---------------------------|---------|----------|---------|---------|----------------------------------
+File                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                
+---------------------------|---------|----------|---------|---------|----------------------------------
+All files                  |    9.93 |     6.66 |     8.1 |    9.94 |                                  
+ config                    |       0 |        0 |       0 |       0 |                                  
+  logger.js                |       0 |        0 |     100 |       0 | 1-53                             
+  upload.js                |       0 |        0 |       0 |       0 | 1-240                            
+ controllers               |   16.37 |    11.22 |   16.66 |   16.37 |                                  
+  admin.controller.js      |       0 |        0 |       0 |       0 | 1-293                            
+  auth.controller.js       |       0 |        0 |       0 |       0 | 1-204                            
+  chat.controller.js       |       0 |        0 |       0 |       0 | 1-192                            
+  major.controller.js      |       0 |        0 |       0 |       0 | 1-175                            
+  news.controller.js       |       0 |        0 |       0 |       0 | 1-370                            
+  student.controller.js    |   76.76 |    58.33 |   85.71 |   76.76 | 23,65-67,148-149,158-238,286-288 
+  upload.controller.js     |       0 |        0 |       0 |       0 | 1-275                            
+ middlewares               |       0 |        0 |       0 |       0 |                                  
+  auth.middleware.js       |       0 |        0 |       0 |       0 | 1-122                            
+  error.middleware.js      |       0 |        0 |       0 |       0 | 1-83                             
+  validation.middleware.js |       0 |        0 |       0 |       0 | 1-27                             
+ models                    |       0 |        0 |       0 |       0 |                                  
+  index.js                 |       0 |      100 |     100 |       0 | 1-6                              
+  news.model.js            |       0 |        0 |       0 |       0 | 1-175                            
+  student.model.js         |       0 |      100 |       0 |       0 | 1-161                            
+  user.model.js            |       0 |        0 |       0 |       0 | 1-127                            
+ routes                    |       0 |        0 |       0 |       0 |                                  
+  admin.routes.js          |       0 |      100 |     100 |       0 | 1-60                             
+  auth.routes.js           |       0 |      100 |     100 |       0 | 1-83                             
+  chat.routes.js           |       0 |      100 |     100 |       0 | 1-72                             
+  major.routes.js          |       0 |      100 |     100 |       0 | 1-57                             
+  news.routes.js           |       0 |        0 |       0 |       0 | 1-184                            
+  student.routes.js        |       0 |      100 |     100 |       0 | 1-203                            
+  upload.routes.js         |       0 |        0 |       0 |       0 | 1-134                            
+ utils                     |       0 |        0 |       0 |       0 |                                  
+  pagination.js            |       0 |        0 |       0 |       0 | 4-54                             
+---------------------------|---------|----------|---------|---------|----------------------------------
+Jest: "global" coverage threshold for statements (70%) not met: 9.93%
+Jest: "global" coverage threshold for branches (70%) not met: 6.66%
+Jest: "global" coverage threshold for lines (70%) not met: 9.94%
+Jest: "global" coverage threshold for functions (70%) not met: 8.1%
+Test Suites: 1 failed, 1 total
+Tests:       9 failed, 13 passed, 22 total
+Snapshots:   0 total
+Time:        3.521 s
+Ran all test suites matching /tests\\student.controller.test.js/i.

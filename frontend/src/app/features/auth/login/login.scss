@@ -1,0 +1,161 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+
+  .login-card {
+    max-width: 450px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+
+    mat-card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      border-radius: 12px 12px 0 0;
+      margin: -16px -16px 20px -16px;
+
+      .header-content {
+        text-align: center;
+        width: 100%;
+
+        .logo {
+          width: 80px;
+          height: 80px;
+          margin-bottom: 15px;
+          border-radius: 50%;
+          background: white;
+          padding: 10px;
+        }
+
+        mat-card-title {
+          font-size: 24px;
+          font-weight: 600;
+          margin-bottom: 8px;
+          color: white;
+        }
+
+        mat-card-subtitle {
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.9);
+        }
+      }
+    }
+
+    mat-card-content {
+      padding: 20px;
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        .full-width {
+          width: 100%;
+        }
+
+        mat-form-field {
+          mat-icon[matPrefix] {
+            margin-right: 8px;
+            color: rgba(0, 0, 0, 0.54);
+          }
+        }
+
+        .error-message {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 12px;
+          background-color: #ffebee;
+          border-left: 4px solid #f44336;
+          border-radius: 4px;
+          color: #c62828;
+          font-size: 14px;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+
+        .submit-button {
+          margin-top: 8px;
+          height: 48px;
+          font-size: 16px;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+
+          mat-spinner {
+            display: inline-block;
+          }
+        }
+
+        .register-link {
+          text-align: center;
+          margin-top: 16px;
+          font-size: 14px;
+          color: rgba(0, 0, 0, 0.6);
+
+          a {
+            color: #667eea;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+        }
+      }
+    }
+
+    mat-card-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+
+      .footer-text {
+        text-align: center;
+        margin: 0;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.54);
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 600px) {
+  .login-container {
+    padding: 10px;
+
+    .login-card {
+      mat-card-header {
+        padding: 20px 15px;
+
+        .header-content {
+          .logo {
+            width: 60px;
+            height: 60px;
+          }
+
+          mat-card-title {
+            font-size: 20px;
+          }
+        }
+      }
+
+      mat-card-content {
+        padding: 15px;
+      }
+    }
+  }
+}

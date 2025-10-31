@@ -1,0 +1,292 @@
+.student-form-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Loading State
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+// Form Header
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .back-button {
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    flex-grow: 1;
+  }
+}
+
+// Form Grid
+.form-grid {
+  display: grid;
+  gap: 24px;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Form Sections
+.form-section {
+  mat-card-header {
+    margin-bottom: 20px;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 500;
+      color: #333;
+
+      mat-icon {
+        color: #1976d2;
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding-top: 0;
+  }
+}
+
+// Form Rows
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+
+  mat-form-field {
+    width: 100%;
+
+    &.full-width {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// Form Field Styling
+mat-form-field {
+  ::ng-deep {
+    .mat-mdc-form-field-icon-prefix {
+      color: #666;
+      margin-right: 8px;
+    }
+
+    .mat-mdc-text-field-wrapper {
+      padding-bottom: 0;
+    }
+
+    .mat-mdc-form-field-hint-wrapper {
+      font-size: 12px;
+    }
+
+    .mat-mdc-form-field-error {
+      font-size: 12px;
+    }
+
+    // Disabled field styling
+    .mat-mdc-input-element:disabled {
+      color: #999;
+    }
+  }
+}
+
+// Radio Group
+.gender-radio-group {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+
+  mat-radio-button {
+    margin-right: 16px;
+  }
+}
+
+// Action Buttons
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px 0;
+  margin-top: 24px;
+  border-top: 1px solid #e0e0e0;
+
+  button {
+    min-width: 140px;
+
+    mat-icon {
+      margin-right: 8px;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+
+    &[type="submit"] {
+      mat-spinner {
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
+// Validation Styling
+mat-form-field {
+  &.ng-invalid.ng-touched {
+    ::ng-deep {
+      .mat-mdc-text-field-wrapper {
+        .mat-mdc-notch-piece {
+          border-color: #f44336 !important;
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .student-form-container {
+    padding: 16px;
+  }
+
+  .form-header {
+    h1 {
+      font-size: 20px;
+    }
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .form-section {
+    mat-card-header {
+      mat-card-title {
+        font-size: 16px;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+  }
+}
+
+// Custom styles for specific fields
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+input[type="number"] {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+// Status badge in select
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &.active {
+      background-color: #4caf50;
+    }
+
+    &.inactive {
+      background-color: #9e9e9e;
+    }
+
+    &.graduated {
+      background-color: #2196f3;
+    }
+
+    &.suspended {
+      background-color: #f44336;
+    }
+  }
+}
+
+// Form field focus styling
+mat-form-field {
+  &:focus-within {
+    ::ng-deep {
+      .mat-mdc-form-field-icon-prefix {
+        color: #1976d2;
+      }
+    }
+  }
+}
+
+// Hint text styling
+.mat-mdc-form-field-hint {
+  color: #666;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+// Required field indicator
+mat-label {
+  &.required::after {
+    content: ' *';
+    color: #f44336;
+  }
+}

@@ -1,0 +1,221 @@
+<!-- Mobile Sidenav -->
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #sidenav
+    mode="over"
+    [(opened)]="isMobileMenuOpen"
+    class="mobile-sidenav"
+  >
+    <div class="sidenav-header">
+      <img src="assets/images/logo.png" alt="NTT Logo" class="sidenav-logo" />
+      <h2>NTT Student Support</h2>
+    </div>
+
+    <mat-nav-list>
+      <a
+        mat-list-item
+        *ngFor="let item of menuItems"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
+      <a mat-list-item (click)="navigateToLogin()">
+        <mat-icon matListItemIcon>login</mat-icon>
+        <span matListItemTitle>Đăng nhập</span>
+      </a>
+
+      <a mat-list-item (click)="navigateToRegister()">
+        <mat-icon matListItemIcon>person_add</mat-icon>
+        <span matListItemTitle>Đăng ký</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <!-- Top Navbar -->
+    <mat-toolbar color="primary" class="navbar">
+      <div class="navbar-container">
+        <!-- Mobile menu button -->
+        <button
+          mat-icon-button
+          class="mobile-menu-button"
+          (click)="toggleMobileMenu()"
+          aria-label="Menu"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <!-- Logo -->
+        <div class="navbar-logo" routerLink="/home">
+          <img src="assets/images/logo.png" alt="NTT Logo" class="logo-image" />
+          <span class="logo-text">NTT Student Support</span>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <nav class="desktop-nav">
+          <a
+            mat-button
+            *ngFor="let item of menuItems"
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+          >
+            {{ item.label }}
+          </a>
+        </nav>
+
+        <!-- Auth Buttons -->
+        <div class="auth-buttons">
+          <button mat-button (click)="navigateToLogin()" class="login-button">
+            <mat-icon>login</mat-icon>
+            Đăng nhập
+          </button>
+          <button
+            mat-raised-button
+            color="accent"
+            (click)="navigateToRegister()"
+            class="register-button"
+          >
+            <mat-icon>person_add</mat-icon>
+            Đăng ký
+          </button>
+        </div>
+      </div>
+    </mat-toolbar>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-container">
+        <!-- Footer Top -->
+        <div class="footer-top">
+          <!-- About Section -->
+          <div class="footer-section">
+            <h3>Về NTT Student Support</h3>
+            <p>
+              Nền tảng hỗ trợ sinh viên thông minh với AI chatbot, quản lý thông tin,
+              và nhiều tính năng hữu ích dành cho sinh viên Đại học Nguyễn Tất Thành.
+            </p>
+            <div class="social-links">
+              <a
+                *ngFor="let social of socialLinks"
+                [href]="social.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="social.name"
+                class="social-link"
+              >
+                <mat-icon>{{ social.icon }}</mat-icon>
+              </a>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="footer-section">
+            <h3>Liên kết nhanh</h3>
+            <ul class="footer-links">
+              <li>
+                <a routerLink="/home">
+                  <mat-icon>chevron_right</mat-icon>
+                  Trang chủ
+                </a>
+              </li>
+              <li>
+                <a routerLink="/about">
+                  <mat-icon>chevron_right</mat-icon>
+                  Giới thiệu
+                </a>
+              </li>
+              <li>
+                <a routerLink="/features">
+                  <mat-icon>chevron_right</mat-icon>
+                  Tính năng
+                </a>
+              </li>
+              <li>
+                <a routerLink="/contact">
+                  <mat-icon>chevron_right</mat-icon>
+                  Liên hệ
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Contact Info -->
+          <div class="footer-section">
+            <h3>Liên hệ</h3>
+            <ul class="contact-info">
+              <li>
+                <mat-icon>location_on</mat-icon>
+                <span>300A Nguyễn Tất Thành, Q.4, TP.HCM</span>
+              </li>
+              <li>
+                <mat-icon>email</mat-icon>
+                <span>support@ntt.edu.vn</span>
+              </li>
+              <li>
+                <mat-icon>phone</mat-icon>
+                <span>(028) 3940 xxxx</span>
+              </li>
+              <li>
+                <mat-icon>schedule</mat-icon>
+                <span>8:00 - 17:00 (Thứ 2 - Thứ 6)</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Newsletter (Optional) -->
+          <div class="footer-section">
+            <h3>Nhận tin tức</h3>
+            <p>Đăng ký để nhận thông tin mới nhất từ NTT</p>
+            <div class="newsletter-form">
+              <mat-form-field appearance="outline" class="newsletter-input">
+                <mat-label>Email của bạn</mat-label>
+                <input matInput type="email" placeholder="email@example.com" />
+              </mat-form-field>
+              <button mat-raised-button color="accent">
+                <mat-icon>send</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+          <div class="footer-divider"></div>
+          <div class="footer-copyright">
+            <p>
+              &copy; {{ currentYear }} Trường Đại học Nguyễn Tất Thành. All rights
+              reserved.
+            </p>
+            <div class="footer-legal">
+              <a routerLink="/privacy">Chính sách bảo mật</a>
+              <span class="separator">|</span>
+              <a routerLink="/terms">Điều khoản sử dụng</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button
+      mat-fab
+      color="primary"
+      class="scroll-to-top"
+      (click)="scrollToTop()"
+      aria-label="Scroll to top"
+    >
+      <mat-icon>keyboard_arrow_up</mat-icon>
+    </button>
+  </mat-sidenav-content>
+</mat-sidenav-container>

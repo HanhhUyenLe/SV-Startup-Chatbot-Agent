@@ -1,0 +1,168 @@
+<div class="photo-upload-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <button mat-button (click)="cancel()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      Back
+    </button>
+    <h2>
+      <mat-icon>photo_camera</mat-icon>
+      Upload Student Photo
+    </h2>
+  </div>
+
+  <!-- Student Info Card -->
+  <mat-card class="student-info-card" *ngIf="studentName">
+    <mat-card-content>
+      <div class="student-info">
+        <mat-icon>person</mat-icon>
+        <div class="info-text">
+          <span class="label">Student:</span>
+          <span class="value">{{ studentName }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Current Photo Card -->
+  <mat-card class="current-photo-card" *ngIf="currentPhotoUrl">
+    <mat-card-content>
+      <div class="card-header">
+        <mat-icon>image</mat-icon>
+        <h3>Current Photo</h3>
+      </div>
+
+      <div class="photo-display">
+        <img [src]="getPhotoUrl(currentPhotoUrl)" alt="Student photo" class="current-photo">
+        <button mat-raised-button color="warn" (click)="deletePhoto()" [disabled]="isUploading">
+          <mat-icon>delete</mat-icon>
+          Delete Photo
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Upload Card -->
+  <mat-card class="upload-card">
+    <mat-card-content>
+      <div class="card-header">
+        <mat-icon>cloud_upload</mat-icon>
+        <h3>Upload New Photo</h3>
+      </div>
+
+      <!-- Instructions -->
+      <div class="instructions">
+        <p>
+          <mat-icon>info</mat-icon>
+          Upload a clear photo of the student (JPEG, PNG, or GIF). Maximum file size: 5MB.
+        </p>
+      </div>
+
+      <!-- Drag & Drop Zone (when no file selected) -->
+      <div class="drop-zone" 
+           *ngIf="!previewUrl"
+           [class.dragging]="isDragging"
+           [class.disabled]="isUploading"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)"
+           (click)="fileInput.click()">
+        <mat-icon>add_photo_alternate</mat-icon>
+        <p class="main-text">Drag & drop photo here</p>
+        <p class="sub-text">or click to browse</p>
+        <input #fileInput 
+               type="file" 
+               class="file-input"
+               accept="image/jpeg,image/jpg,image/png,image/gif"
+               (change)="onFileSelected($event)"
+               [disabled]="isUploading">
+      </div>
+
+      <!-- Image Preview (when file selected) -->
+      <div class="preview-section" *ngIf="previewUrl && !isUploading">
+        <div class="preview-header">
+          <h4>
+            <mat-icon>preview</mat-icon>
+            Preview
+          </h4>
+          <button mat-icon-button (click)="clearSelection()" matTooltip="Remove">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="preview-container">
+          <img [src]="previewUrl" alt="Preview" class="preview-image">
+        </div>
+
+        <div class="file-info">
+          <mat-icon>description</mat-icon>
+          <div class="info-details">
+            <div class="file-name">{{ selectedFile?.name }}</div>
+            <div class="file-size">{{ getFileSizeDisplay() }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Progress -->
+      <div class="upload-progress" *ngIf="isUploading">
+        <div class="progress-header">
+          <mat-spinner diameter="32"></mat-spinner>
+          <div class="progress-info">
+            <p class="progress-text">Uploading photo...</p>
+            <span class="progress-percent">{{ uploadProgress }}%</span>
+          </div>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="upload-actions">
+        <button mat-button (click)="cancel()" [disabled]="isUploading">
+          <mat-icon>cancel</mat-icon>
+          Cancel
+        </button>
+
+        <button mat-raised-button 
+                color="primary"
+                (click)="uploadPhoto()"
+                [disabled]="!selectedFile || isUploading">
+          <mat-icon>upload</mat-icon>
+          {{ isUploading ? 'Uploading...' : 'Upload Photo' }}
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tips Card -->
+  <mat-card class="tips-card">
+    <mat-card-content>
+      <div class="card-header">
+        <mat-icon>lightbulb</mat-icon>
+        <h3>Photo Tips</h3>
+      </div>
+
+      <ul class="tips-list">
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Use a clear, recent photo with good lighting
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Make sure the face is clearly visible
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Avoid photos with multiple people
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Use portrait orientation for best results
+        </li>
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          Supported formats: JPEG, PNG, GIF
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

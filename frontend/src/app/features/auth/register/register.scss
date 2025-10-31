@@ -1,0 +1,281 @@
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+
+  .register-card {
+    width: 100%;
+    max-width: 650px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+
+    mat-card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 12px 12px 0 0;
+      margin: -16px -16px 0 -16px;
+
+      .header-content {
+        width: 100%;
+        text-align: center;
+
+        .logo {
+          width: 80px;
+          height: 80px;
+          margin-bottom: 15px;
+        }
+
+        mat-card-title {
+          font-size: 28px;
+          font-weight: 600;
+          margin-bottom: 8px;
+          color: white;
+        }
+
+        mat-card-subtitle {
+          font-size: 16px;
+          opacity: 0.9;
+          color: rgba(255, 255, 255, 0.9);
+        }
+      }
+    }
+
+    mat-card-content {
+      padding: 30px;
+
+      mat-stepper {
+        background: transparent;
+
+        mat-step-header {
+          .mat-step-label {
+            font-size: 14px;
+            font-weight: 500;
+          }
+
+          &.cdk-keyboard-focused,
+          &.cdk-program-focused,
+          &:hover {
+            background-color: transparent;
+          }
+        }
+
+        form {
+          padding: 20px 0;
+
+          h3 {
+            margin: 0 0 24px 0;
+            color: #333;
+            font-size: 20px;
+            font-weight: 500;
+          }
+
+          mat-form-field {
+            margin-bottom: 16px;
+
+            mat-icon[matPrefix] {
+              color: #667eea;
+              margin-right: 8px;
+            }
+
+            .mat-mdc-form-field-hint {
+              font-size: 12px;
+              color: #666;
+            }
+
+            mat-error {
+              font-size: 12px;
+            }
+          }
+
+          .terms-section {
+            margin: 24px 0;
+            padding: 16px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+
+            mat-checkbox {
+              font-size: 14px;
+
+              a {
+                color: #667eea;
+                text-decoration: none;
+                font-weight: 500;
+
+                &:hover {
+                  text-decoration: underline;
+                }
+              }
+            }
+
+            .error-text {
+              color: #f44336;
+              font-size: 12px;
+              margin-top: 8px;
+              margin-left: 32px;
+            }
+          }
+
+          .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 24px;
+
+            button {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              padding: 0 24px;
+              height: 44px;
+
+              mat-icon {
+                font-size: 20px;
+                width: 20px;
+                height: 20px;
+              }
+
+              mat-spinner {
+                margin-right: 8px;
+              }
+
+              &[mat-raised-button] {
+                flex: 1;
+                font-weight: 500;
+              }
+
+              &[mat-button] {
+                color: #667eea;
+              }
+
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+              }
+            }
+          }
+        }
+      }
+
+      .login-link {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid #e0e0e0;
+        font-size: 14px;
+        color: #666;
+
+        a {
+          color: #667eea;
+          text-decoration: none;
+          font-weight: 600;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .register-container {
+    padding: 10px;
+
+    .register-card {
+      max-width: 100%;
+
+      mat-card-header {
+        padding: 20px;
+
+        .header-content {
+          .logo {
+            width: 60px;
+            height: 60px;
+          }
+
+          mat-card-title {
+            font-size: 22px;
+          }
+
+          mat-card-subtitle {
+            font-size: 14px;
+          }
+        }
+      }
+
+      mat-card-content {
+        padding: 20px;
+
+        mat-stepper {
+          form {
+            padding: 15px 0;
+
+            h3 {
+              font-size: 18px;
+              margin-bottom: 16px;
+            }
+
+            mat-form-field {
+              margin-bottom: 12px;
+            }
+
+            .button-group {
+              flex-direction: column;
+              gap: 12px;
+
+              button {
+                width: 100%;
+                justify-content: center;
+              }
+            }
+          }
+        }
+
+        .login-link {
+          margin-top: 16px;
+          padding-top: 16px;
+        }
+      }
+    }
+  }
+}
+
+// Custom stepper styling
+::ng-deep {
+  .register-container {
+    .mat-stepper-horizontal {
+      .mat-horizontal-stepper-header {
+        padding: 16px 24px;
+
+        .mat-step-icon {
+          background-color: #667eea;
+        }
+
+        .mat-step-icon-selected {
+          background-color: #667eea;
+        }
+
+        .mat-step-icon-state-edit {
+          background-color: #667eea;
+        }
+      }
+
+      .mat-horizontal-content-container {
+        padding: 0;
+      }
+    }
+
+    .mat-step-header .mat-step-icon-selected,
+    .mat-step-header .mat-step-icon-state-done,
+    .mat-step-header .mat-step-icon-state-edit {
+      background-color: #667eea;
+    }
+  }
+}

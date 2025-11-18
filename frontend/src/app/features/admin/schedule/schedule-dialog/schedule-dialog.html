@@ -1,0 +1,171 @@
+<div class="schedule-dialog">
+  <!-- Dialog Header -->
+  <h2 mat-dialog-title>
+    <mat-icon>{{ data.mode === 'create' ? 'add' : 'edit' }}</mat-icon>
+    {{ getTitle() }}
+  </h2>
+
+  <!-- Dialog Content -->
+  <mat-dialog-content>
+    <form [formGroup]="scheduleForm" class="schedule-form">
+      
+      <!-- Error Alert -->
+      @if (errorMessage()) {
+        <div class="error-alert">
+          <mat-icon>error</mat-icon>
+          <div>
+            <strong>{{ errorMessage() }}</strong>
+            @if (conflictDetails().length > 0) {
+              <div class="conflict-details">
+                @for (conflict of conflictDetails(); track conflict) {
+                  <div class="conflict-item">
+                    <strong>{{ conflict.type === 'ROOM_CONFLICT' ? 'Trùng phòng học' : 'Trùng giảng viên' }}</strong>
+                    <p>{{ conflict.message }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Course Selection -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Môn học</mat-label>
+        <mat-select formControlName="course_id">
+          @if (isLoadingData()) {
+            <mat-option disabled>Đang tải...</mat-option>
+          } @else {
+            @for (course of courses(); track course.id) {
+              <mat-option [value]="course.id">
+                {{ course.code }} - {{ course.name }} ({{ course.credits }} tín chỉ)
+              </mat-option>
+            }
+          }
+        </mat-select>
+        <mat-icon matPrefix>school</mat-icon>
+        @if (getFieldError('course_id')) {
+          <mat-error>{{ getFieldError('course_id') }}</mat-error>
+        }
+        <mat-hint>Chọn môn học từ danh sách</mat-hint>
+      </mat-form-field>
+
+      <!-- Instructor Selection (Optional) -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Giảng viên (Không bắt buộc)</mat-label>
+        <mat-select formControlName="instructor_id">
+          <mat-option [value]="null">-- Chưa phân công --</mat-option>
+          @if (isLoadingData()) {
+            <mat-option disabled>Đang tải...</mat-option>
+          } @else {
+            @for (instructor of instructors(); track instructor.id) {
+              <mat-option [value]="instructor.id">
+                {{ instructor.user?.full_name || instructor.instructor_code }} 
+                @if (instructor.department) {
+                  - {{ instructor.department }}
+                }
+              </mat-option>
+            }
+          }
+        </mat-select>
+        <mat-icon matPrefix>person</mat-icon>
+        <mat-hint>Có thể để trống nếu chưa phân công</mat-hint>
+      </mat-form-field>
+
+      <!-- Room -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phòng học</mat-label>
+        <input matInput formControlName="room" placeholder="Ví dụ: A101, B205">
+        <mat-icon matPrefix>meeting_room</mat-icon>
+        @if (getFieldError('room')) {
+          <mat-error>{{ getFieldError('room') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Day of Week -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Thứ</mat-label>
+        <mat-select formControlName="day_of_week">
+          @for (day of daysOfWeek; track day.value) {
+            <mat-option [value]="day.value">{{ day.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>calendar_today</mat-icon>
+        @if (getFieldError('day_of_week')) {
+          <mat-error>{{ getFieldError('day_of_week') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Time Row -->
+      <div class="time-row">
+        <mat-form-field appearance="outline" class="time-field">
+          <mat-label>Giờ bắt đầu</mat-label>
+          <input matInput type="time" step="1" formControlName="start_time" placeholder="08:00:00">
+          <mat-icon matPrefix>schedule</mat-icon>
+          @if (getFieldError('start_time')) {
+            <mat-error>{{ getFieldError('start_time') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <span class="time-separator">-</span>
+
+        <mat-form-field appearance="outline" class="time-field">
+          <mat-label>Giờ kết thúc</mat-label>
+          <input matInput type="time" step="1" formControlName="end_time" placeholder="10:00:00">
+          <mat-icon matPrefix>schedule</mat-icon>
+          @if (getFieldError('end_time')) {
+            <mat-error>{{ getFieldError('end_time') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Optional Fields Row -->
+      <div class="optional-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Học kỳ (Không bắt buộc)</mat-label>
+          <input matInput type="number" formControlName="semester" placeholder="1, 2, hoặc 3" min="1" max="3">
+          <mat-hint>Nhập số từ 1 đến 3</mat-hint>
+          @if (getFieldError('semester')) {
+            <mat-error>{{ getFieldError('semester') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Năm học (Không bắt buộc)</mat-label>
+          <input matInput type="number" formControlName="academic_year" placeholder="2024" min="2020" max="2100">
+          <mat-hint>Ví dụ: 2024, 2025</mat-hint>
+          @if (getFieldError('academic_year')) {
+            <mat-error>{{ getFieldError('academic_year') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Status -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Trạng thái</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statusOptions; track status.value) {
+            <mat-option [value]="status.value">{{ status.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>info</mat-icon>
+      </mat-form-field>
+
+    </form>
+  </mat-dialog-content>
+
+  <!-- Dialog Actions -->
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()" [disabled]="isLoading()">
+      Hủy
+    </button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isLoading() || scheduleForm.invalid">
+      @if (isLoading()) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
+        <mat-icon>{{ data.mode === 'create' ? 'add' : 'save' }}</mat-icon>
+      }
+      {{ data.mode === 'create' ? 'Tạo' : 'Cập nhật' }}
+    </button>
+  </mat-dialog-actions>
+</div>

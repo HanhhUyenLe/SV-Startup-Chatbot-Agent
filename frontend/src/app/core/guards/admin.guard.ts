@@ -19,7 +19,7 @@ export const adminGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  // Không có quyền admin, redirect về dashboard
-  router.navigate(['/dashboard']);
+  // Không có quyền admin, redirect về student home
+  router.navigate(['/student/home']);
   return false;
 };

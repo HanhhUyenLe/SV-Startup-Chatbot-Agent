@@ -1,0 +1,120 @@
+<div class="program-list-container">
+  <!-- Header Section -->
+  <section class="header-section">
+    <div class="header-content">
+      <h1 class="title">Khám phá ngành học</h1>
+      <p class="subtitle">
+        Khám phá hơn 20 ngành học đa dạng với chương trình đào tạo chất lượng cao,
+        đáp ứng nhu cầu thị trường lao động trong kỷ nguyên số
+      </p>
+    </div>
+  </section>
+
+  <!-- Filters Section -->
+  <section class="filters-section">
+    <div class="filters-container">
+      <!-- Category Chips -->
+      <div class="category-chips">
+        <mat-chip-listbox [(ngModel)]="selectedCategory">
+          <mat-chip-option 
+            *ngFor="let category of categories"
+            [value]="category.id"
+            [selected]="selectedCategory === category.id">
+            {{ category.name }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+
+      <!-- Search Input -->
+      <mat-form-field class="search-field" appearance="outline">
+        <mat-label>Tìm kiếm ngành học</mat-label>
+        <input 
+          matInput 
+          [(ngModel)]="searchQuery"
+          placeholder="Nhập tên ngành hoặc mã ngành...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <!-- Programs Grid -->
+  <section class="programs-section">
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isLoading()">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Đang tải danh sách ngành học...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-container" *ngIf="error() && !isLoading()">
+      <mat-icon class="error-icon">error_outline</mat-icon>
+      <h2>{{ error() }}</h2>
+      <button mat-flat-button color="primary" (click)="loadPrograms()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+
+    <!-- Programs Grid -->
+    <div class="programs-grid" *ngIf="!isLoading() && !error() && filteredPrograms.length > 0">
+      <mat-card *ngFor="let program of filteredPrograms" class="program-card">
+        <mat-card-header>
+          <div class="card-icon-container">
+            <mat-icon class="card-icon">school</mat-icon>
+          </div>
+          <mat-card-title>{{ program.name }}</mat-card-title>
+          <mat-card-subtitle>Mã ngành: {{ program.code }}</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p class="description">{{ program.description || 'Thông tin đang cập nhật' }}</p>
+          
+          <div class="program-info">
+            <div class="info-item">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ program.duration ? program.duration + ' năm' : '4 năm' }}</span>
+            </div>
+            <div class="info-item" *ngIf="program.degree_type">
+              <mat-icon>school</mat-icon>
+              <span>{{ program.degree_type === 'bachelor' ? 'Đại học' : (program.degree_type === 'master' ? 'Thạc sĩ' : 'Tiến sĩ') }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button 
+            mat-flat-button 
+            color="primary"
+            [routerLink]="['/programs', program.id]">
+            Xem chi tiết
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading() && !error() && filteredPrograms.length === 0">
+      <mat-icon class="empty-icon">search_off</mat-icon>
+      <h2>Không tìm thấy ngành học</h2>
+      <p>Vui lòng thử lại với từ khóa khác hoặc chọn danh mục khác</p>
+      <button mat-flat-button color="primary" (click)="selectedCategory = 'all'; searchQuery = ''">
+        <mat-icon>refresh</mat-icon>
+        Xem tất cả ngành học
+      </button>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <mat-icon class="cta-icon">chat</mat-icon>
+      <h2>Cần tư vấn chọn ngành?</h2>
+      <p>Hãy trò chuyện với AI Advisor của chúng tôi để được tư vấn miễn phí</p>
+      <button mat-flat-button color="accent" (click)="openChatbot()">
+        <mat-icon>smart_toy</mat-icon>
+        Trò chuyện ngay
+      </button>
+    </div>
+  </section>
+</div>

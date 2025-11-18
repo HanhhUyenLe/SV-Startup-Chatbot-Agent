@@ -11,6 +11,9 @@ const sequelize = new Sequelize(
     port: process.env.DB_PORT || 3306,
     dialect: 'mysql',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
+    dialectOptions: {
+      connectTimeout: 60000 // 60 seconds for XAMPP MySQL
+    },
     pool: {
       max: 10,
       min: 0,

@@ -233,13 +233,39 @@ class RentalSearcher:
         return any(kw in text_lower for kw in keywords)
     
     def _extract_price(self, text: str, price_type: str) -> Optional[int]:
-        """Extract min/max price from query"""
+        """
+        Extract min/max price from query
+        
+        CRITICAL FIX: "giá X triệu" means EXACT price (±0.5M range), not MAX!
+        """
         text_lower = text.lower()
         
         # Normalize Vietnamese accents for matching
         text_norm = text_lower.replace('ư', 'u').replace('ớ', 'o').replace('ị', 'i')
         
-        # Patterns for price
+        # CHECK FOR EXACT PRICE PATTERN FIRST (highest priority)
+        # "giá 3 triệu" → min=2.5M, max=3.5M (±0.5M tolerance)
+        exact_patterns = [
+            r'giá\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu)',
+            r'gia\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu)',
+            r'khoảng\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu)',
+            r'khoang\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu)'
+        ]
+        
+        for pattern in exact_patterns:
+            match = re.search(pattern, text_norm)
+            if match:
+                # EXACT price detected → return range
+                price_str = match.group(1).replace(',', '').replace('.', '')
+                exact_price = int(price_str) * 1_000_000
+                
+                # Return min/max with ±0.5M tolerance
+                if price_type == 'min':
+                    return int(exact_price - 500_000)  # -0.5M
+                else:  # max
+                    return int(exact_price + 500_000)  # +0.5M
+        
+        # If not exact price, check for range patterns
         if price_type == 'min':
             patterns = [
                 # NEW: Handle "2 triệu 5" format (2.5 million)
@@ -262,12 +288,7 @@ class RentalSearcher:
                 r'den\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',
                 r'dưới\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',
                 r'duoi\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',
-                r'<\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',
-                # CRITICAL FIX: Match "giá 5 triệu" (with Vietnamese accents)
-                r'giá\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',  # "giá 5 triệu" = max 5M
-                r'gia\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',  # "gia 5 trieu" = max 5M
-                r'khoảng\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)',
-                r'khoang\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)'
+                r'<\s*(\d+(?:[,\.]\d+)?)\s*(?:triệu|tr|trieu|million)'
             ]
         
         for pattern in patterns:
@@ -733,6 +754,13 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
     Returns:
         tuple: (formatted_response_string, list_of_rental_urls) or None
     """
+    # 🚨 CRITICAL DEBUG: Log function call
+    print(f"\n{'='*80}", flush=True)
+    print(f"🔥 RENTAL SEARCH CALLED", flush=True)
+    print(f"   Query: {user_input}", flush=True)
+    print(f"   Session ID: {session_id}", flush=True)
+    print(f"{'='*80}\n", flush=True)
+    
     import asyncio
     from agents.agent_tro import AgentTro
     from utils.session_context import (
@@ -747,7 +775,7 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
         if not initialize_rental_search():
             return None
     
-    # Check if this is a "load more" request
+        # Check if this is a "load more" request
     is_load_more = detect_load_more_intent(user_input)
     
     # DEBUG: Log session info
@@ -757,6 +785,19 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
     print(f"Query: '{user_input}'")
     print(f"Session ID: {session_id}")
     print(f"Is load more: {is_load_more}")
+    
+    # CRITICAL DEBUG: Check context BEFORE deciding
+    if session_id:
+        existing_context = session_manager.get_context(session_id)
+        if existing_context:
+            print(f"📋 EXISTING CONTEXT FOUND:")
+            print(f"   District: {existing_context.district}")
+            print(f"   Price: {existing_context.min_price} - {existing_context.max_price}")
+            print(f"   Shown URLs: {len(existing_context.shown_urls)} rentals")
+            print(f"   Last query: '{existing_context.last_query}'")
+        else:
+            print(f"⚠️ NO EXISTING CONTEXT for session {session_id}")
+    
     print(f"{'='*60}\n")
     
     if is_load_more:
@@ -809,23 +850,27 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
         max_area = params.get('max_area')
         
         # Get already-shown URLs for deduplication
+        # CRITICAL FIX: Always check context, not just for "load more"
         shown_urls = []
-        if session_id and is_load_more:
+        if session_id:
             context = session_manager.get_context(session_id)
-            shown_urls = context.shown_urls if context else []
-            print(f"📋 Retrieved context: {len(shown_urls)} URLs already shown")
             if context:
+                shown_urls = context.shown_urls if context.shown_urls else []
+                print(f"📋 Retrieved context: {len(shown_urls)} URLs already shown")
                 print(f"   Context district: {context.district}")
-                print(f"   Context shown_urls: {shown_urls[:2]}...")  # First 2 URLs
+                print(f"   Context shown_urls: {shown_urls[:2] if shown_urls else []}...")
             else:
-                print(f"⚠️ WARNING: No context found for session {session_id}!")
+                print(f"⚠️ No context found for session {session_id} (new session)")
         
         print(f"🔍 Scraping with params: district={district}, price={min_price}-{max_price}")
         print(f"   Excluding {len(shown_urls)} already-shown rentals")
         
-        # Run async scraping (2 sources: Alonhadat + Phongtro123)
-        # For load more, increase limit to get fresh results
-        limit = 15 if is_load_more else 10
+        # Run async scraping (3 sources: Phongtro123 + Alonhadat + Thuephongtro)
+        # INCREASED LIMIT: Scrape 50-100 phòng để đảm bảo đủ kết quả sau deduplication
+        # Lý do: Mỗi lần "tìm thêm" hiển thị 5 phòng → Cần buffer lớn
+        limit = 100 if is_load_more else 50
+        
+        print(f"   Scraping limit: {limit} phòng từ tất cả nguồn", flush=True)
         
         search_results = asyncio.run(
             agent.search_rentals(
@@ -834,7 +879,7 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
                 max_price=max_price,
                 min_area=min_area,
                 max_area=max_area,
-                limit=limit  # More results for pagination
+                limit=limit  # TĂNG GẤP ĐÔI để có nhiều phòng hơn
             )
         )
         
@@ -856,19 +901,28 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
         new_urls = []
         duplicates_found = 0
         
-        # DEBUG: Log shown_urls
-        if is_load_more and shown_urls:
-            print(f"🔍 DEBUG: Checking against {len(shown_urls)} shown URLs")
-            print(f"   First 3 shown URLs: {shown_urls[:3]}")
+        # DEBUG: ALWAYS log shown_urls (not just is_load_more)
+        print(f"🔍 DEBUG DEDUPLICATION:", flush=True)
+        print(f"   shown_urls count: {len(shown_urls)}", flush=True)
+        if shown_urls:
+            print(f"   First 2 shown URLs:", flush=True)
+            print(f"   - {shown_urls[0]}", flush=True)
+            if len(shown_urls) > 1:
+                print(f"   - {shown_urls[1]}", flush=True)
         
         for rental in rentals_raw:
             rental_url = rental['listing_url']
             
+            # DEBUG: Print EVERY URL being checked
+            print(f"   Checking: {rental_url[:80]}", flush=True)
+            
             # Skip if URL already shown (deduplication)
             if rental_url in shown_urls:
                 duplicates_found += 1
-                print(f"⚠️ DUPLICATE SKIP: {rental['title'][:50]}")
+                print(f"   ⚠️ DUPLICATE FOUND! Skipping: {rental['title'][:50]}", flush=True)
                 continue
+            else:
+                print(f"   ✅ NEW rental: {rental['title'][:50]}", flush=True)
             
             # Generate unique ID from URL hash
             rental_id = hash(rental_url) % (10 ** 8)  # 8-digit ID
@@ -891,19 +945,23 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
             # Track new URL
             new_urls.append(rental_url)
         
-        print(f"✅ After deduplication: {len(rentals_dict)} new rentals")
+        print(f"✅ After deduplication: {len(rentals_dict)} new rentals", flush=True)
         if duplicates_found > 0:
-            print(f"⚠️ Skipped {duplicates_found} duplicates")
+            print(f"⚠️ Skipped {duplicates_found} duplicates", flush=True)
         
         # Check if no new rentals found (all duplicates)
         if len(rentals_dict) == 0 and is_load_more:
             return (
-                "⚠️ **ĐÃ HẾT KẾT QUẢ**\n\n"
-                f"Đã hiển thị tất cả {len(shown_urls)} phòng trọ tìm được.\n\n"
-                "💡 **Gợi ý:**\n"
-                "• Thử tìm kiếm với điều kiện khác (quận khác, giá khác)\n"
-                "• Kiểm tra lại sau vài giờ (dữ liệu cập nhật liên tục)\n"
-                "• Tìm ở các quận lân cận có nhiều phòng hơn",
+                "📭 **ĐÃ XEM HẾT CÁC KẾT QUẢ ĐANG CÓ**\n\n"
+                f"✅ Bạn đã xem tất cả **{len(shown_urls)} phòng trọ** từ kết quả scraping hiện tại.\n\n"
+                "� **Các trang web phòng trọ cập nhật liên tục!**\n"
+                "Hãy thử:\n"
+                "• **Đợi 5-10 phút** rồi tìm lại (có thể có tin mới)\n"
+                "• **Tìm kiếm mới** với điều kiện khác (quận khác, giá khác, diện tích khác)\n"
+                "• **Mở rộng khu vực**: Thử các quận lân cận (Tân Bình, Tân Phú, Gò Vấp)\n"
+                "• **Điều chỉnh giá**: Nới rộng khoảng giá để có thêm lựa chọn\n\n"
+                "💡 **Lưu ý:** Scraper chỉ lấy được số lượng giới hạn từ các website trong mỗi lần cào. "
+                "Nếu muốn nhiều hơn, hãy thử tìm kiếm lại sau hoặc truy cập trực tiếp các website nguồn!",
                 []
             )
         
@@ -919,16 +977,30 @@ def search_rentals_for_chatbot(user_input: str, exclude_ids: List[int] = None, s
         
         # Save search context for future "tìm thêm" requests
         if session_id:
-            if is_load_more:
-                # Update existing context with new URLs
-                print(f"💾 UPDATING context for session {session_id}")
-                print(f"   Adding {len(new_urls_shown)} new URLs")
+            existing_context = session_manager.get_context(session_id)
+            
+            # Check if this is same search (same district + price range)
+            is_same_search = (
+                existing_context and
+                existing_context.district == district and
+                existing_context.min_price == min_price and
+                existing_context.max_price == max_price
+            )
+            
+            if is_same_search:
+                # UPDATE existing context (whether is_load_more or not)
+                print(f"💾 UPDATING context for session {session_id} (same search params)", flush=True)
+                print(f"   Current shown URLs: {len(existing_context.shown_urls)}", flush=True)
+                print(f"   Adding {len(new_urls_shown)} new URLs", flush=True)
                 session_manager.update_shown_urls(session_id, new_urls_shown)
                 updated_context = session_manager.get_context(session_id)
-                print(f"   Total URLs now: {len(updated_context.shown_urls) if updated_context else 0}")
+                print(f"   Total URLs now: {len(updated_context.shown_urls) if updated_context else 0}", flush=True)
             else:
-                # Create new context for new search
-                print(f"💾 CREATING NEW context for session {session_id}")
+                # Create NEW context (different search params)
+                print(f"💾 CREATING NEW context for session {session_id} (different search)", flush=True)
+                if existing_context:
+                    print(f"   Old: {existing_context.district}, {existing_context.min_price}-{existing_context.max_price}", flush=True)
+                print(f"   New: {district}, {min_price}-{max_price}", flush=True)
                 context = RentalSearchContext(
                     district=district,
                     min_price=min_price,

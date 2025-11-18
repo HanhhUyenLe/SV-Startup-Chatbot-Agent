@@ -4,10 +4,14 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const { sequelize, testConnection } = require('./config/database');
 const logger = require('./config/logger');
+
+// ✅ CRITICAL: Load all models and associations FIRST
+require('./models'); // This initializes all associations defined in models/index.js
+
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
 const { swaggerUi, swaggerSpec } = require('./config/swagger');
 
@@ -15,14 +19,18 @@ const { swaggerUi, swaggerSpec } = require('./config/swagger');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Security middleware
-app.use(helmet());
+// Security middleware - Allow loading images from uploads
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
 // CORS configuration
 const corsOptions = {
   origin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   credentials: true,
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 };
 app.use(cors(corsOptions));
 
@@ -60,6 +68,9 @@ if (process.env.NODE_ENV === 'development') {
   }));
 }
 
+// Serve static files (uploaded avatars)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({
@@ -78,12 +89,47 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 
 // API Routes
 app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/public', require('./routes/public.routes')); // Public APIs (no auth required)
+
+// ⚠️ IMPORTANT: Register specific student routes BEFORE general /api/students route
+// This prevents route conflicts where /api/students/* would catch all requests
+app.use('/api/students/schedule', require('./routes/schedule.routes')); // Student Schedule/Timetable (NEW!)
+app.use('/api/students/grades', require('./routes/grades.routes')); // Student Grades/Transcript (NEW!)
+app.use('/api/students/attendance', require('./routes/attendance.routes')); // Student Attendance Tracking (NEW!)
+app.use('/api/students/tuition', require('./routes/tuition.routes')); // Student Tuition/Payment (NEW!)
+app.use('/api/students/exams', require('./routes/exam.routes')); // Student Exam Schedule (NEW!)
+app.use('/api/students/scholarships', require('./routes/scholarship.routes')); // Student Scholarships (NEW!)
+app.use('/api/students/events', require('./routes/event.routes')); // Student Events (NEW!)
+
+// General student routes (must be AFTER specific routes)
 app.use('/api/students', require('./routes/student.routes'));
+app.use('/api/student/schedule', require('./routes/student-schedule.routes')); // Student Schedule API (Task 4)
+app.use('/api/student/attendance', require('./routes/student-attendance.routes')); // Student Attendance Stats (Task 4)
+app.use('/api/student/academic', require('./routes/student-academic.routes')); // Student Academic Stats (Task 4)
+app.use('/api/student/tuition', require('./routes/student-tuition.routes')); // Student Tuition Info (Task 4)
+app.use('/api/student/profile', require('./routes/student-profile.routes')); // Student Profile Management (Task 5)
+app.use('/api/student', require('./routes/student-api.routes')); // Student API (authenticated)
+app.use('/api/student/dashboard', require('./routes/student-dashboard.routes')); // Student Dashboard (NEW - Real Data)
+app.use('/api/student/library', require('./routes/student-library.routes')); // Student Library Resources (NEW!)
+app.use('/api/student-home', require('./routes/student-home.routes')); // Student Home Dashboard APIs (NEW!)
 app.use('/api/majors', require('./routes/major.routes'));
 app.use('/api/chat', require('./routes/chat.routes'));
 app.use('/api/news', require('./routes/news.routes'));
 app.use('/api/upload', require('./routes/upload.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
+app.use('/api/admin/students', require('./routes/admin/students.routes')); // Admin Students Management
+app.use('/api/admin/grades', require('./routes/admin-grades.routes')); // Admin Grades Management (NEW!)
+app.use('/api/admin/faculties', require('./routes/admin/faculties.routes')); // Admin Faculties Management
+app.use('/api/admin/majors', require('./routes/admin/majors.routes')); // Admin Majors Management
+app.use('/api/admin/instructors', require('./routes/admin/instructors.routes')); // Admin Instructors Management
+app.use('/api/admin/schedules', require('./routes/admin/schedules.routes')); // Admin Schedules Management
+app.use('/api/admin/attendance', require('./routes/admin/attendance.routes')); // Admin Attendance Tracking
+app.use('/api/admin/reports', require('./routes/admin/reports.routes')); // Admin Reports & Analytics
+app.use('/api/ai', require('./routes/ai.routes')); // AI Chat APIs
+
+// Public/Authenticated routes for dropdown data
+app.use('/api/courses', require('./routes/courses.routes')); // Courses lookup (for schedules)
+app.use('/api/instructors', require('./routes/instructors.routes')); // Instructors lookup (for schedules)
 
 // 404 handler
 app.use(notFoundHandler);

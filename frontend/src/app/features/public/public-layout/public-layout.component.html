@@ -7,7 +7,7 @@
     class="mobile-sidenav"
   >
     <div class="sidenav-header">
-      <img src="assets/images/logo.png" alt="NTT Logo" class="sidenav-logo" />
+      <img src="assets/images/logo.png.svg" alt="NTT Logo" class="sidenav-logo" />
       <h2>NTT Student Support</h2>
     </div>
 
@@ -52,8 +52,8 @@
         </button>
 
         <!-- Logo -->
-        <div class="navbar-logo" routerLink="/home">
-          <img src="assets/images/logo.png" alt="NTT Logo" class="logo-image" />
+        <div class="navbar-logo" routerLink="/landing-page">
+          <img src="assets/images/logo.png.svg" alt="NTT Logo" class="logo-image" />
           <span class="logo-text">NTT Student Support</span>
         </div>
 
@@ -124,7 +124,7 @@
             <h3>Liên kết nhanh</h3>
             <ul class="footer-links">
               <li>
-                <a routerLink="/home">
+                <a routerLink="/landing-page">
                   <mat-icon>chevron_right</mat-icon>
                   Trang chủ
                 </a>
@@ -217,5 +217,8 @@
     >
       <mat-icon>keyboard_arrow_up</mat-icon>
     </button>
+
+    <!-- 💬 PUBLIC CHATBOT - Always available for visitors -->
+    <app-public-chatbot></app-public-chatbot>
   </mat-sidenav-content>
 </mat-sidenav-container>

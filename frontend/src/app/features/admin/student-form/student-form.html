@@ -131,7 +131,7 @@
                 <mat-select formControlName="major_id">
                   <mat-option [value]="null">Not assigned</mat-option>
                   <mat-option *ngFor="let major of majors" [value]="major.id">
-                    {{ major.major_name }} ({{ major.major_code }})
+                    {{ major.name }} ({{ major.code }})
                   </mat-option>
                 </mat-select>
                 <mat-icon matPrefix>book</mat-icon>

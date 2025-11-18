@@ -1,0 +1,200 @@
+<div class="program-management-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1>
+      <mat-icon>school</mat-icon>
+      Quản lý Chương trình Đào tạo
+    </h1>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      Thêm Chương trình
+    </button>
+  </div>
+
+  <!-- Filters Card -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <!-- Search -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Tìm kiếm</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="onSearch()"
+            placeholder="Mã hoặc tên chương trình..."
+          />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Faculty Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Khoa/Viện</mat-label>
+          <mat-select [(ngModel)]="selectedFacultyId" (selectionChange)="onSearch()">
+            <mat-option [value]="null">Tất cả</mat-option>
+            @for (faculty of faculties(); track faculty.id) {
+              <mat-option [value]="faculty.id">{{ faculty.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Level Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Bậc đào tạo</mat-label>
+          <mat-select [(ngModel)]="selectedLevel" (selectionChange)="onSearch()">
+            <mat-option value="">Tất cả</mat-option>
+            <mat-option value="bachelor">Đại học</mat-option>
+            <mat-option value="master">Thạc sĩ</mat-option>
+            <mat-option value="phd">Tiến sĩ</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Status Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Trạng thái</mat-label>
+          <mat-select [(ngModel)]="selectedStatus" (selectionChange)="onSearch()">
+            <mat-option value="">Tất cả</mat-option>
+            <mat-option value="active">Đang hoạt động</mat-option>
+            <mat-option value="inactive">Tạm ngưng</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Clear Filters -->
+        <button
+          mat-stroked-button
+          color="warn"
+          (click)="clearFilters()"
+          matTooltip="Xóa bộ lọc"
+        >
+          <mat-icon>clear</mat-icon>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Programs Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Đang tải dữ liệu...</p>
+        </div>
+      } @else if (programs().length === 0) {
+        <div class="empty-state">
+          <mat-icon>school</mat-icon>
+          <h3>Không có chương trình đào tạo nào</h3>
+          <p>Nhấn "Thêm Chương trình" để bắt đầu</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table mat-table [dataSource]="programs()" class="programs-table">
+            <!-- Code Column -->
+            <ng-container matColumnDef="code">
+              <th mat-header-cell *matHeaderCellDef>Mã CT</th>
+              <td mat-cell *matCellDef="let program">
+                <strong>{{ program.code }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Name Column -->
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Tên chương trình</th>
+              <td mat-cell *matCellDef="let program">
+                {{ program.name }}
+              </td>
+            </ng-container>
+
+            <!-- Faculty Column -->
+            <ng-container matColumnDef="faculty">
+              <th mat-header-cell *matHeaderCellDef>Khoa/Viện</th>
+              <td mat-cell *matCellDef="let program">
+                {{ program.faculty?.name || 'N/A' }}
+              </td>
+            </ng-container>
+
+            <!-- Level Column -->
+            <ng-container matColumnDef="level">
+              <th mat-header-cell *matHeaderCellDef>Bậc</th>
+              <td mat-cell *matCellDef="let program">
+                <mat-chip [color]="program.level === 'bachelor' ? 'primary' : 'accent'">
+                  {{ getLevelLabel(program.level) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Duration Column -->
+            <ng-container matColumnDef="duration">
+              <th mat-header-cell *matHeaderCellDef>Thời gian</th>
+              <td mat-cell *matCellDef="let program">
+                {{ program.duration_years || 'N/A' }} năm
+              </td>
+            </ng-container>
+
+            <!-- Credits Column -->
+            <ng-container matColumnDef="credits">
+              <th mat-header-cell *matHeaderCellDef>Tín chỉ</th>
+              <td mat-cell *matCellDef="let program">
+                {{ program.total_credits || 'N/A' }}
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let program">
+                <mat-slide-toggle
+                  [checked]="program.status === 'active'"
+                  [color]="getStatusColor(program.status)"
+                  (change)="toggleStatus(program)"
+                  matTooltip="Bật/tắt chương trình"
+                >
+                  {{ program.status === 'active' ? 'Hoạt động' : 'Tạm ngưng' }}
+                </mat-slide-toggle>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+              <td mat-cell *matCellDef="let program">
+                <div class="actions-cell">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="openEditDialog(program)"
+                    matTooltip="Chỉnh sửa"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    (click)="deleteProgram(program)"
+                    matTooltip="Xóa chương trình"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator
+          [length]="totalItems"
+          [pageSize]="pageSize"
+          [pageIndex]="currentPage"
+          [pageSizeOptions]="[5, 10, 20, 50]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons
+        >
+        </mat-paginator>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

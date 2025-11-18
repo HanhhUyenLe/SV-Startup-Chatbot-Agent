@@ -1,0 +1,135 @@
+<div class="attendance-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>how_to_reg</mat-icon>
+      <h1>Điểm danh & Chuyên cần</h1>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="summary-cards" *ngIf="statistics">
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon primary">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <h3>Tỷ lệ tham dự</h3>
+        <div class="stat-value">{{ statistics.overallAttendanceRate | number:'1.0-0' }}%</div>
+        <p class="stat-label">Trung bình tất cả môn</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon accent">
+          <mat-icon>event_available</mat-icon>
+        </div>
+        <h3>Buổi có mặt</h3>
+        <div class="stat-value">{{ statistics.totalPresent }}</div>
+        <p class="stat-label">/ {{ statistics.totalSessions }} buổi học</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon warn">
+          <mat-icon>event_busy</mat-icon>
+        </div>
+        <h3>Buổi vắng</h3>
+        <div class="stat-value">{{ statistics.totalAbsent }}</div>
+        <p class="stat-label">Có phép: {{ statistics.totalExcused }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon success">
+          <mat-icon>access_time</mat-icon>
+        </div>
+        <h3>Đi muộn</h3>
+        <div class="stat-value">{{ statistics.totalLate }}</div>
+        <p class="stat-label">Cần cải thiện</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- At-Risk Courses Alert -->
+  <mat-card class="alert-card" *ngIf="statistics?.atRiskCourses?.length > 0">
+    <mat-card-content>
+      <div class="alert-header">
+        <mat-icon>warning</mat-icon>
+        <h3>Cảnh báo môn có nguy cơ</h3>
+      </div>
+      <div class="at-risk-courses">
+        <mat-chip-set>
+          <mat-chip *ngFor="let course of statistics?.atRiskCourses" color="warn">
+            {{ course.courseCode }} - {{ course.courseName }} ({{ course.attendanceRate | number:'1.0-0' }}%)
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Attendance by Course -->
+  <mat-card class="attendance-card">
+    <mat-card-header>
+      <mat-card-title>Chi tiết điểm danh theo môn học</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isLoading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+      </div>
+
+      <div *ngIf="!isLoading && courses.length > 0" class="courses-list">
+        <div *ngFor="let course of courses" class="course-item">
+          <div class="course-header">
+            <div class="course-info">
+              <h3>{{ course.courseCode }} - {{ course.courseName }}</h3>
+              <p>{{ course.credits }} tín chỉ</p>
+            </div>
+            <div class="course-stats">
+              <div class="stat-badge" [ngClass]="getAttendanceClass(course.attendanceRate)">
+                <mat-icon>{{ getAttendanceIcon(course.attendanceRate) }}</mat-icon>
+                {{ course.attendanceRate | number:'1.0-0' }}%
+              </div>
+            </div>
+          </div>
+
+          <div class="course-details">
+            <div class="detail-item">
+              <span class="label">Có mặt:</span>
+              <span class="value success">{{ course.presentCount }} buổi</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Vắng:</span>
+              <span class="value warn">{{ course.absentCount }} buổi</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Muộn:</span>
+              <span class="value accent">{{ course.lateCount }} buổi</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Có phép:</span>
+              <span class="value">{{ course.excusedCount }} buổi</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Tổng:</span>
+              <span class="value">{{ course.totalSessions }} buổi</span>
+            </div>
+          </div>
+
+          <button mat-stroked-button color="primary" class="view-details-btn">
+            <mat-icon>visibility</mat-icon>
+            Xem chi tiết
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && courses.length === 0" class="no-data">
+        <mat-icon>assignment</mat-icon>
+        <p>Chưa có dữ liệu điểm danh</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

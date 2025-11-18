@@ -26,6 +26,9 @@ from utils.search import search_brave, find_relevant_chunks
 from utils.pinecone_lazy import check_pinecone_health_lazy, search_simple_pinecone_lazy, get_pinecone_stats_lazy
 # Thêm import module rental search
 from utils.rental_search import search_rentals_for_chatbot, initialize_rental_search
+# Import AgentBus cho tìm tuyến xe
+from agents.agent_bus_simple import AgentBus
+import asyncio
 
 # Khởi tạo Flask app
 app = Flask(__name__)
@@ -121,6 +124,84 @@ except Exception as e:
     debug_logs.append(f"Lỗi khi tải lịch sử trò chuyện: {str(e)}")
 
 
+def detect_bus_route_intent(user_message: str):
+    """
+    Phát hiện xem user có muốn tìm tuyến xe bus không
+    
+    Returns:
+        dict hoặc None
+        - None: không phải intent tìm xe bus
+        - dict: {"from": "điểm đi", "to": "điểm đến"}
+    """
+    message_lower = user_message.lower()
+    
+    # Các từ khóa chỉ intent tìm xe bus
+    bus_keywords = [
+        'xe bus', 'xe buýt', 'xe buyt', 'tuyến xe', 'tuyến bus',
+        'đi xe bus', 'bắt xe', 'lên xe', 'busmap'
+    ]
+    
+    # Các từ khóa chỉ hành động "đi từ A đến B"
+    route_patterns = [
+        'đi từ', 'đi tu', 'từ', 'tu',
+        'làm sao đi', 'lam sao di',
+        'cách đi', 'cach di',
+        'hướng dẫn đi', 'huong dan di'
+    ]
+    
+    # Kiểm tra có từ khóa bus HOẶC từ khóa route
+    has_bus_keyword = any(keyword in message_lower for keyword in bus_keywords)
+    has_route_pattern = any(pattern in message_lower for pattern in route_patterns)
+    
+    if not (has_bus_keyword or has_route_pattern):
+        return None  # Không phải intent tìm xe bus
+    
+    # Trích xuất điểm đi và điểm đến
+    import re
+    
+    # Pattern 1: "từ A đến B"
+    pattern1 = r'từ\s+([^đ]+?)\s+đến\s+(.+?)(?:\?|$|bằng|bằng xe)'
+    pattern2 = r'tu\s+([^đd]+?)\s+den\s+(.+?)(?:\?|$|bang)'
+    
+    match = re.search(pattern1, message_lower) or re.search(pattern2, message_lower)
+    
+    if match:
+        from_loc = match.group(1).strip()
+        to_loc = match.group(2).strip()
+        
+        # Làm sạch các từ thừa
+        from_loc = from_loc.replace('điểm', '').replace('diem', '').strip()
+        to_loc = to_loc.replace('điểm', '').replace('diem', '').strip()
+        
+        return {
+            "from": from_loc,
+            "to": to_loc
+        }
+    
+    # Pattern 2: "đi A B" (không có từ "từ...đến")
+    if 'đi' in message_lower or 'di' in message_lower:
+        # Loại bỏ các từ không cần thiết
+        clean_msg = message_lower
+        for word in ['làm sao', 'lam sao', 'cách', 'cach', 'đi', 'di', 'bằng xe bus', 'bang xe bus', 'xe bus', 'xe buyt', '?']:
+            clean_msg = clean_msg.replace(word, ' ')
+        
+        # Tách thành các từ
+        words = [w.strip() for w in clean_msg.split() if w.strip()]
+        
+        # Nếu còn ít nhất 4 từ, coi như có 2 địa điểm
+        if len(words) >= 4:
+            mid_point = len(words) // 2
+            from_loc = ' '.join(words[:mid_point])
+            to_loc = ' '.join(words[mid_point:])
+            
+            return {
+                "from": from_loc,
+                "to": to_loc
+            }
+    
+    return None
+
+
 # Khởi tạo Pinecone và vector store
 pinecone_manager = None
 document_content = ""
@@ -181,6 +262,15 @@ try:
         debug_logs.append("⚠️ Không thể khởi tạo Rental Search Module")
 except Exception as e:
     debug_logs.append(f"Lỗi khởi tạo Rental Search: {str(e)}")
+
+# Khởi tạo Bus Agent
+try:
+    debug_logs.append("Đang khởi tạo Bus Agent...")
+    bus_agent = AgentBus()
+    debug_logs.append("✅ Bus Agent khởi tạo thành công")
+except Exception as e:
+    debug_logs.append(f"❌ Lỗi khởi tạo Bus Agent: {str(e)}")
+    bus_agent = None
 
 # Route chính hiển thị giao diện chat
 @app.route('/')
@@ -298,6 +388,84 @@ def chat():
         # Khởi tạo biến kết quả tìm kiếm
         docs_text = "Không tìm thấy tài liệu phù hợp."
 
+        # -1. ƯU TIÊN CAO NHẤT NHẤT: Kiểm tra intent tìm tuyến xe bus
+        bus_intent = detect_bus_route_intent(user_input)
+        
+        if bus_intent and bus_agent:
+            debug_logs.append(f"🚌 Phát hiện intent tìm xe bus: {bus_intent['from']} → {bus_intent['to']}")
+            
+            try:
+                # Gọi AgentBus để tìm tuyến
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+                bus_result = loop.run_until_complete(
+                    bus_agent.search_route(bus_intent['from'], bus_intent['to'])
+                )
+                loop.close()
+                
+                if bus_result['success']:
+                    # Format kết quả thành text đẹp
+                    from agents.agent_bus_simple import BusRoute
+                    
+                    answer_lines = [
+                        f"🚌 **Tìm tuyến xe bus: {bus_intent['from']} → {bus_intent['to']}**\n",
+                        f"✅ Tìm thấy {bus_result['total_routes']} tuyến đường:\n"
+                    ]
+                    
+                    for route_data in bus_result['routes']:
+                        route = BusRoute()
+                        route.option_id = route_data['option_id']
+                        route.total_time_min = route_data['total_time_min']
+                        route.total_distance_km = route_data['total_distance_km']
+                        route.total_transfers = route_data['total_transfers']
+                        route.total_cost_vnd = route_data['total_cost_vnd']
+                        route.steps = route_data['steps']
+                        
+                        answer_lines.append(route.format_for_chatbot())
+                        answer_lines.append("\n" + "="*60 + "\n")
+                    
+                    answer_lines.append("\n⚠️ **Lưu ý:** Dữ liệu tuyến xe được tạo tự động. Vui lòng kiểm tra lại thông tin trước khi đi.\n")
+                    answer_lines.append("💡 Bạn có thể hỏi thêm: 'Có tuyến nào nhanh hơn không?' hoặc 'Tuyến nào rẻ nhất?'")
+                    
+                    bus_answer = "\n".join(answer_lines)
+                    
+                    # Lưu vào lịch sử chat
+                    chat_item = {
+                        "question": user_input,
+                        "answer": bus_answer,
+                        "docs": f"Bus Route Search: {bus_intent['from']} → {bus_intent['to']}",
+                        "timestamp": datetime.datetime.now().isoformat()
+                    }
+                    
+                    session['chat_history'].append(chat_item)
+                    
+                    if session_id in server_conversation_store:
+                        server_conversation_store[session_id].append(chat_item)
+                    else:
+                        server_conversation_store[session_id] = [chat_item]
+                    
+                    session.modified = True
+                    
+                    try:
+                        with open(conversation_store_file, 'w', encoding='utf-8') as f:
+                            json.dump(server_conversation_store, f, ensure_ascii=False, indent=2)
+                    except Exception as e:
+                        debug_logs.append(f"Lỗi lưu conversation store: {str(e)}")
+                    
+                    return jsonify({
+                        "success": True,
+                        "answer": bus_answer,
+                        "docs": f"Bus Route Search: {bus_intent['from']} → {bus_intent['to']}",
+                        "chat_history": session.get('chat_history', []),
+                        "session_id": session_id,
+                        "debug": debug_logs
+                    })
+            
+            except Exception as e:
+                debug_logs.append(f"❌ Lỗi khi tìm tuyến xe bus: {str(e)}")
+                import traceback
+                debug_logs.append(f"Stack trace: {traceback.format_exc()}")
+        
         # 0. ƯU TIÊN CAO NHẤT: Kiểm tra intent tìm phòng trọ
         # Detect "tìm thêm" và sử dụng context từ query trước
         actual_query = user_input
@@ -529,7 +697,7 @@ def chat():
             "- Dùng bảng khi trình bày chi tiết, ví dụ:\n"
             "| **Tên ngành**      | **Mã ngành** | **Học phí**       |\n"
             "|--------------------|--------------|-------------------|\n"
-            "| Công nghệ thông tin| 7480201      | 140.613.000 VNĐ   |\n\n"
+            "|                     |             |              |\n\n"
         )
 
         # 4. Thêm hướng dẫn định dạng Markdown chi tiết (THÊM VÀO chứ không ghi đè)
@@ -561,11 +729,11 @@ def chat():
             "   - Ví dụ bảng đúng cách có kẻ khung đầy đủ:\n"
             "     | Tên ngành | Mã ngành | Học phí |\n"
             "     | --- | --- | --- |\n"
-            "     | Công nghệ thông tin | 7480201 | 140.613.000 VNĐ |\n"
-            "     | Ngôn ngữ Anh | 7220201 | 126.000.000 VNĐ |\n\n"
+            "     |                     |             |              |\n"
+            "     |                     |             |              |\n\n"
             "5. **Tiền tệ học phí**:\n"
             "   - Luôn ghi rõ đơn vị tiền tệ VNĐ khi đề cập đến học phí\n"
-            "   - Ví dụ: 'Học phí ngành Công nghệ thông tin là 140.613.000 VNĐ'\n\n"
+            "   - Ví dụ: 'Học phí ngành Công nghệ thông tin là... \n\n"
             "   - sử dụng dấu chấm (.) để phân cách hàng nghìn trong số tiền\n"
         )
 
@@ -779,9 +947,9 @@ def clear_history():
 @app.route('/api/quick_questions', methods=['GET'])
 def get_quick_questions():
     questions = [
-        "Ngành học nào đang hot hiện nay?",
-        "Học phí trường ĐH Nguyễn Tất Thành là bao nhiêu?",
-        "Điểm chuẩn ngành Công nghệ thông tin?",
+        "Tổng quan về trường Đại Học Nguyễn Tất Thành?",
+        "Học phí của các ngành tại trường ĐH Nguyễn Tất Thành là bao nhiêu?",
+        "Giới thiệu về ngành Công nghệ thông tin?",
         "Trường có chương trình học bổng không?", 
         "Thời gian đào tạo các ngành là bao lâu?",
         "Cơ hội việc làm sau khi tốt nghiệp?"

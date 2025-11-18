@@ -169,20 +169,84 @@ export class StudentForm implements OnInit {
     // Get form values
     const formValue = this.studentForm.getRawValue(); // getRawValue() includes disabled fields
 
+    // Format date_of_birth to ISO string if exists
+    if (formValue.date_of_birth) {
+      formValue.date_of_birth = new Date(formValue.date_of_birth).toISOString().split('T')[0];
+    }
+
+    // For update mode, only send allowed fields
     if (this.isEditMode && this.studentId) {
+      // Remove fields that shouldn't be updated or sent as empty
+      const updateData: any = {};
+      
+      // User fields (can be updated) - ONLY if not empty
+      if (formValue.full_name && formValue.full_name.trim()) {
+        updateData.full_name = formValue.full_name.trim();
+      }
+      if (formValue.email && formValue.email.trim()) {
+        updateData.email = formValue.email.trim();
+      }
+      
+      // Student fields (can be updated) - ONLY send if has valid value
+      if (formValue.major_id && formValue.major_id !== null && formValue.major_id !== 'null') {
+        updateData.major_id = parseInt(formValue.major_id, 10);
+      }
+      // Phone: ONLY send if not empty (backend validates 10-11 digits)
+      if (formValue.phone && formValue.phone.trim() && formValue.phone.trim().length >= 10) {
+        updateData.phone = formValue.phone.trim();
+      }
+      if (formValue.address && formValue.address.trim()) {
+        updateData.address = formValue.address.trim();
+      }
+      if (formValue.date_of_birth) {
+        updateData.date_of_birth = formValue.date_of_birth;
+      }
+      if (formValue.gender && formValue.gender !== 'null') {
+        updateData.gender = formValue.gender;
+      }
+      if (formValue.status && formValue.status !== 'null') {
+        updateData.status = formValue.status;
+      }
+      if (formValue.gpa !== null && formValue.gpa !== undefined && formValue.gpa !== '' && formValue.gpa !== 'null') {
+        const gpaNum = parseFloat(formValue.gpa);
+        if (!isNaN(gpaNum)) {
+          updateData.gpa = gpaNum;
+        }
+      }
+      if (formValue.enrollment_year && formValue.enrollment_year !== 'null') {
+        const year = parseInt(formValue.enrollment_year, 10);
+        if (!isNaN(year)) {
+          updateData.enrollment_year = year;
+        }
+      }
+
+      console.log('Form values:', formValue);
+      console.log('Sending update data to backend:', updateData);
+      console.log('Student ID:', this.studentId);
+
       // Update existing student
-      this.studentService.updateStudent(this.studentId, formValue).subscribe({
+      this.studentService.updateStudent(this.studentId, updateData).subscribe({
         next: (response: any) => {
           if (response.success) {
-            this.toastr.success('Student updated successfully', 'Success');
+            this.toastr.success('Cập nhật sinh viên thành công', 'Thành công');
             this.router.navigate(['/admin/students', this.studentId]);
           }
           this.isSaving = false;
         },
         error: (err: any) => {
           console.error('Error updating student:', err);
-          const errorMsg = err.error?.error?.message || 'Failed to update student';
-          this.toastr.error(errorMsg, 'Error');
+          console.error('Error details:', {
+            message: err.message,
+            error: err.error,
+            status: err.status
+          });
+          
+          // Get error message from interceptor or fallback
+          const errorMsg = err.message || err.error?.error?.message || 'Không thể cập nhật sinh viên';
+          this.toastr.error(errorMsg, 'Lỗi', { 
+            timeOut: 5000,
+            closeButton: true 
+          });
           this.isSaving = false;
         }
       });

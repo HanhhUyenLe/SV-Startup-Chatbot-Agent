@@ -3,8 +3,11 @@ import json
 import time
 from utils.tts_formatter import  process_vietnamese_only
 
-def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=4):
-    
+def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=2):
+    """
+    Gọi API LLM với retry logic tối ưu
+    IMPROVEMENT: Giảm max_retries từ 4 xuống 2 để tăng tốc độ phản hồi
+    """
     
     # Nếu không có trong cache, gọi API với retry logic
     for attempt in range(max_retries):
@@ -36,7 +39,7 @@ def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=4)
                 api_url, 
                 json=payload, 
                 headers=headers,
-                timeout=60
+                timeout=20  # GIẢM từ 60s xuống 20s để phản hồi nhanh hơn
             )
             
             debug.append(f"Response status: {response.status_code}")
@@ -44,15 +47,15 @@ def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=4)
             # Check for rate limiting (429)
             if response.status_code == 429:
                 if attempt < max_retries - 1:
-                    # Exponential backoff: 3s, 6s, 12s (more aggressive to avoid consecutive 429s)
-                    wait_time = 3 * (2 ** attempt)
+                    # GIẢM wait time: 2s, 4s thay vì 3s, 6s, 12s
+                    wait_time = 2 * (2 ** attempt)
                     debug.append(f"⏳ Rate limited (429). Waiting {wait_time}s before retry...")
                     time.sleep(wait_time)
                     continue  # Retry
                 else:
                     # Last attempt failed
                     debug.append("❌ Rate limit exceeded after all retries")
-                    return "Xin lỗi, hệ thống đang quá tải. Vui lòng đợi 10-15 giây rồi thử lại. 🙏"
+                    return "Xin lỗi, hệ thống đang quá tải. Vui lòng đợi 5-10 giây rồi thử lại. 🙏"
             
             response.raise_for_status()
             
@@ -88,7 +91,7 @@ def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=4)
         except requests.exceptions.RequestException as e:
             # Network errors, timeouts, etc.
             if attempt < max_retries - 1:
-                wait_time = 3 * (2 ** attempt)  # Same backoff: 3s, 6s, 12s
+                wait_time = 2 * (2 ** attempt)  # GIẢM backoff: 2s, 4s thay vì 3s, 6s, 12s
                 debug.append(f"⚠️ Request error: {e}. Retrying in {wait_time}s...")
                 time.sleep(wait_time)
                 continue

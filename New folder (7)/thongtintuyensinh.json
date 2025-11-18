@@ -1,0 +1,566 @@
+﻿--Khoi suc khoe data
+[
+  {
+    "stt": 1,
+    "nganh": "Y khoa",
+    "ma_nganh": "7720101",
+    "thoi_gian": "6",
+    "to_hop": ["B00", "D07", "B08"]
+  },
+  {
+    "stt": 2,
+    "nganh": "Y học dự phòng",
+    "ma_nganh": "7720110",
+    "thoi_gian": "6",
+    "to_hop": ["B00", "D07", "B08"]
+  },
+  {
+    "stt": 3,
+    "nganh": "Răng - Hàm - Mặt",
+    "ma_nganh": "7720501",
+    "thoi_gian": "6",
+    "to_hop": ["A00", "B00", "B08", "D07"]
+  },
+  {
+    "stt": 4,
+    "nganh": "Dược học (Quản lý và cung ứng thuốc / Sản xuất và phát triển thuốc / Dược lâm sàng)",
+    "ma_nganh": "7720201",
+    "thoi_gian": "5 - 5.5",
+    "to_hop": ["A00", "A01", "B00", "D07"]
+  },
+  {
+    "stt": 5,
+    "nganh": "Điều dưỡng (Điều dưỡng đa khoa / Hộ sinh / Gây mê hồi sức / Răng Hàm Mặt)",
+    "ma_nganh": "772030101",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "A01", "B00", "D07"]
+  },
+  {
+    "stt": 6,
+    "nganh": "Kỹ thuật xét nghiệm y học",
+    "ma_nganh": "7720601",
+    "thoi_gian": "4 - 4.5",
+    "to_hop": ["A00", "B00", "B08", "D07"]
+  },
+  {
+    "stt": 7,
+    "nganh": "Quản lý bệnh viện (Quản trị bệnh viện / Thư ký y khoa / Công tác xã hội bệnh viện / Marketing bệnh viện / Quản lý chất lượng bệnh viện)",
+    "ma_nganh": "7720802",
+    "thoi_gian": "3 - 4",
+    "to_hop": ["B00", "C00", "C04", "D01"]
+  },
+  {
+    "stt": 8,
+    "nganh": "Kỹ thuật Phục hồi chức năng",
+    "ma_nganh": "7720603",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "A01", "B00", "D07"]
+  },
+  {
+    "stt": 9,
+    "nganh": "Y học cổ truyền",
+    "ma_nganh": "7720115",
+    "thoi_gian": "6",
+    "to_hop": ["A00", "A01", "B00", "D07"]
+  },
+  {
+    "stt": 10,
+    "nganh": "Thú y (Bệnh học Động vật / Dược Thú y / Thú y thủy sản / Thú cưng)",
+    "ma_nganh": "7640101",
+    "thoi_gian": "4.5",
+    "to_hop": ["A00", "B00", "B08", "D07"]
+  }
+]
+--Khối ngành kinh tế
+[
+  {
+    "stt": 1,
+    "nganh": "Quản trị kinh doanh - Kinh doanh Tổng hợp - Kinh doanh Bất động sản - Kinh doanh Thương mại",
+    "ma_nganh": "7340101",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["C01", "C04", "D01", "X01"]
+  },
+  {
+    "stt": 2,
+    "nganh": "Quản trị kinh doanh (Chuẩn quốc tế)",
+    "ma_nganh": "7340101_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 3,
+    "nganh": "Quản trị kinh doanh dược mỹ phẩm và thực phẩm",
+    "ma_nganh": "7340101_KDTP",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "A01", "D01", "D07"]
+  },
+  {
+    "stt": 4,
+    "nganh": "Kinh doanh sáng tạo",
+    "ma_nganh": "7340101_KDST",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "D01", "C01", "C03"]
+  },
+  {
+    "stt": 5,
+    "nganh": "Quản trị doanh nghiệp và công nghệ",
+    "ma_nganh": "7340101_DNCN",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "D01", "C01", "C03"]
+  },
+  {
+    "stt": 6,
+    "nganh": "Quản trị nhân lực",
+    "ma_nganh": "7340404",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["C01", "C04", "D01", "X01"]
+  },
+  {
+    "stt": 7,
+    "nganh": "Marketing",
+    "ma_nganh": "7340115",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["C01", "C04", "D01", "X01"]
+  },
+  {
+    "stt": 8,
+    "nganh": "Marketing Số và Truyền thông Xã hội",
+    "ma_nganh": "7340115_DM",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "D01", "C01", "C03"]
+  },
+  {
+    "stt": 9,
+    "nganh": "Kinh doanh quốc tế",
+    "ma_nganh": "7340120",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "D01", "C01", "C03"]
+  },
+  {
+    "stt": 10,
+    "nganh": "Thương mại điện tử",
+    "ma_nganh": "7340122",
+    "thoi_gian": "3.5",
+    "to_hop": ["C01", "C04", "D01", "X01"]
+  },
+  {
+    "stt": 11,
+    "nganh": "Thương mại điện tử (Chuẩn quốc tế)",
+    "ma_nganh": "7340122_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 12,
+    "nganh": "Tài chính - Ngân hàng - Công nghệ tài chính",
+    "ma_nganh": "7340201",
+    "thoi_gian": "3",
+    "to_hop": ["A00", "A01", "D01", "D07"]
+  },
+  {
+    "stt": 13,
+    "nganh": "Kế toán",
+    "ma_nganh": "7340301",
+    "thoi_gian": "3",
+    "to_hop": ["A00", "A01", "D01", "D07"]
+  },
+  {
+    "stt": 14,
+    "nganh": "Kế toán (Chuẩn quốc tế)",
+    "ma_nganh": "7340301_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 15,
+    "nganh": "Luật - Luật hành chính - Luật dân sự - Luật hình sự",
+    "ma_nganh": "7380101",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C00", "C03", "X01"]
+  },
+  {
+    "stt": 16,
+    "nganh": "Luật kinh tế",
+    "ma_nganh": "7380107",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "C00", "C03", "X01"]
+  },
+  {
+    "stt": 17,
+    "nganh": "Luật kinh tế (Chuẩn quốc tế)",
+    "ma_nganh": "7380107_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 18,
+    "nganh": "Kinh tế số - Kinh doanh số",
+    "ma_nganh": "7310109",
+    "thoi_gian": "3.5",
+    "to_hop": ["D01", "C01", "C02", "C03", "C04", "X01"]
+  }
+]
+--khối ngành công nghệ
+[
+  {
+    "stt": 1,
+    "nganh": "Công nghệ sinh học - CNSH y dược và động vật - Nông nghiệp Công nghệ cao - Quản trị công nghệ sinh học",
+    "ma_nganh": "7420201",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "B00", "D07", "B08"]
+  },
+  {
+    "stt": 2,
+    "nganh": "Khoa học y sinh - Khoa học y sinh trong sức khỏe - Khoa học y sinh trong thẩm mỹ",
+    "ma_nganh": "7420204",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "B00", "A02", "B03", "C02", "C08", "D07", "B08", "X14", "X15", "X16"]
+  },
+  {
+    "stt": 3,
+    "nganh": "Mạng máy tính và truyền thông dữ liệu - Công nghệ kỹ thuật mạng - Quản trị hệ thống mạng - An ninh mạng",
+    "ma_nganh": "7480102",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "X02"]
+  },
+  {
+    "stt": 4,
+    "nganh": "Kỹ thuật phần mềm - Công nghệ kỹ thuật phần mềm - Quản trị dự án phần mềm - Thực tế ảo và Lập trình Games",
+    "ma_nganh": "7480103",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "D02"]
+  },
+  {
+    "stt": 5,
+    "nganh": "Công nghệ thông tin - Khoa học máy tính - Hệ thống thông tin - Kỹ thuật Công nghệ thông tin",
+    "ma_nganh": "7480201",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "X02"]
+  },
+  {
+    "stt": 6,
+    "nganh": "Công nghệ thông tin (Chuẩn quốc tế)",
+    "ma_nganh": "7480201_QT",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 7,
+    "nganh": "Công nghệ và đổi mới sáng tạo",
+    "ma_nganh": "7480201_CNST",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 8,
+    "nganh": "CNTT và Dữ liệu Tài nguyên môi trường",
+    "ma_nganh": "7480201_DLMT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "B00", "A01", "D01"]
+  },
+  {
+    "stt": 9,
+    "nganh": "Trí tuệ nhân tạo - Công nghệ Trí tuệ nhân tạo - Hệ thống thông minh - Thị giác máy tính",
+    "ma_nganh": "7480107",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "X02"]
+  },
+  {
+    "stt": 10,
+    "nganh": "Khoa học dữ liệu - Công nghệ Khoa học dữ liệu - Dữ liệu tài nguyên môi trường - Quản lý và khai thác dữ liệu",
+    "ma_nganh": "7460108",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "X02"]
+  },
+  {
+    "stt": 11,
+    "nganh": "Khoa học vật liệu - Vật liệu tiên tiến và Công nghệ nano",
+    "ma_nganh": "7440122",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "A01", "D07", "C01"]
+  },
+  {
+    "stt": 12,
+    "nganh": "Kỹ thuật điện, điện tử",
+    "ma_nganh": "751030101",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 13,
+    "nganh": "Tự động hóa",
+    "ma_nganh": "751030102",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 14,
+    "nganh": "Công nghệ vi mạch bán dẫn",
+    "ma_nganh": "751030103",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 15,
+    "nganh": "Cơ điện tử",
+    "ma_nganh": "751020301",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 16,
+    "nganh": "Robot và Trí tuệ nhân tạo",
+    "ma_nganh": "751020302",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  }
+]
+[
+  {
+    "stt": 17,
+    "nganh": "Công nghệ chế tạo máy số",
+    "ma_nganh": "751020303",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 18,
+    "nganh": "Cơ khí tự động",
+    "ma_nganh": "751020304",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 19,
+    "nganh": "Công nghệ kỹ thuật ô tô (Chuẩn quốc tế)",
+    "ma_nganh": "7510205_QT",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 20,
+    "nganh": "Công nghệ kỹ thuật ô tô",
+    "ma_nganh": "751020501",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 21,
+    "nganh": "Công nghệ ô tô điện",
+    "ma_nganh": "751020502",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 22,
+    "nganh": "Công nghệ thực phẩm - Dinh dưỡng và chế biến thực phẩm - Đảm bảo chất lượng, an toàn và truy xuất nguồn gốc thực phẩm",
+    "ma_nganh": "7540101",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "B00", "C02", "D07"]
+  },
+  {
+    "stt": 23,
+    "nganh": "Công nghệ kỹ thuật hóa học - Hóa học ứng dụng - Hóa dược mỹ phẩm",
+    "ma_nganh": "7510401",
+    "thoi_gian": "3.5 - 4",
+    "to_hop": ["A00", "B00", "C02", "D07"]
+  },
+  {
+    "stt": 24,
+    "nganh": "Logistics và quản lý chuỗi cung ứng",
+    "ma_nganh": "7510605",
+    "thoi_gian": "3.5",
+    "to_hop": ["C01", "C04", "D01", "X01"]
+  },
+  {
+    "stt": 25,
+    "nganh": "Logistics và quản lý chuỗi cung ứng (Chuẩn quốc tế)",
+    "ma_nganh": "7510605_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 26,
+    "nganh": "Công nghệ Logistics",
+    "ma_nganh": "7510605_KTCN",
+    "thoi_gian": "4",
+    "to_hop": ["A00", "A01", "D01", "A02", "A03", "A04", "C01", "D26", "D27", "D28", "D29", "D30", "X05", "X07", "X08", "X11", "X12", "X27", "X28"]
+  },
+  {
+    "stt": 27,
+    "nganh": "Kỹ thuật y sinh",
+    "ma_nganh": "7520212",
+    "thoi_gian": "4 - 4.5",
+    "to_hop": ["A00", "A01", "A02", "B00"]
+  },
+  {
+    "stt": 28,
+    "nganh": "Vật lý y khoa",
+    "ma_nganh": "7520403",
+    "thoi_gian": "3 - 4",
+    "to_hop": ["A00", "A01", "A02", "B00"]
+  },
+  {
+    "stt": 29,
+    "nganh": "Kiến trúc",
+    "ma_nganh": "7580101",
+    "thoi_gian": "4.5",
+    "to_hop": ["D01", "V01", "H01", "C04"]
+  },
+  {
+    "stt": 30,
+    "nganh": "Thiết kế nội thất",
+    "ma_nganh": "7580108",
+    "thoi_gian": "4",
+    "to_hop": ["D01", "V01", "H01", "C04"]
+  },
+  {
+    "stt": 31,
+    "nganh": "Kỹ thuật xây dựng",
+    "ma_nganh": "7580201",
+    "thoi_gian": "4 - 4.5",
+    "to_hop": ["A00", "A01", "D01", "X02"]
+  },
+  {
+    "stt": 32,
+    "nganh": "Quản lý tài nguyên và môi trường",
+    "ma_nganh": "7850101",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "B00", "D01", "C02"]
+  },
+  {
+    "stt": 33,
+    "nganh": "Hóa dược - Dược liệu và hợp chất thiên nhiên",
+    "ma_nganh": "7720203",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "A01", "B00", "D07"]
+  }
+]
+--khối xã hội và nhân văn
+[
+  {
+    "stt": 1,
+    "nganh": "Ngôn ngữ Anh - Phương pháp giảng dạy tiếng Anh - Biên phiên dịch - Tiếng Anh thương mại - Sư phạm mầm non",
+    "ma_nganh": "7220201",
+    "thoi_gian": "3.5",
+    "to_hop": ["C04", "D01", "C03", "X03", "X04"]
+  },
+  {
+    "stt": 2,
+    "nganh": "Ngôn ngữ Trung Quốc",
+    "ma_nganh": "7220204",
+    "thoi_gian": "3.5",
+    "to_hop": ["C04", "D01", "C03", "X03", "X04"]
+  },
+  {
+    "stt": 3,
+    "nganh": "Tâm lý học - Tham vấn và trị liệu tâm lý - Tham vấn và quản trị nhân sự",
+    "ma_nganh": "7310401",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["B00", "C00", "D01", "B03", "C03", "C04", "C08", "C12", "C13", "D13", "D14", "D15", "X01", "X70", "X74", "X78"]
+  },
+  {
+    "stt": 4,
+    "nganh": "Đông phương học - Hàn Quốc học - Nhật Bản học",
+    "ma_nganh": "7310608",
+    "thoi_gian": "3.5",
+    "to_hop": ["C04", "D01", "C03", "X03", "X04"]
+  },
+  {
+    "stt": 5,
+    "nganh": "Truyền thông đa phương tiện - Kỹ thuật truyền thông đa phương tiện - Truyền thông doanh nghiệp - Sáng tạo nội dung truyền thông số",
+    "ma_nganh": "7320104",
+    "thoi_gian": "3.5",
+    "to_hop": ["A01", "C00", "D01", "D15"]
+  },
+  {
+    "stt": 6,
+    "nganh": "Quan hệ công chúng",
+    "ma_nganh": "7320108",
+    "thoi_gian": "3",
+    "to_hop": ["A01", "C00", "D01", "D14"]
+  },
+  {
+    "stt": 7,
+    "nganh": "Du lịch - Quản lý du lịch - Hướng dẫn du lịch - Du lịch số",
+    "ma_nganh": "7810101",
+    "thoi_gian": "3",
+    "to_hop": ["C00", "D01", "A07", "C03", "C04", "D09", "D10", "D14", "D15", "X02", "X26", "X27", "X28"]
+  },
+  {
+    "stt": 8,
+    "nganh": "Quản trị khách sạn",
+    "ma_nganh": "7810201",
+    "thoi_gian": "3",
+    "to_hop": ["C00", "D01", "A07", "C03", "C04"]
+  },
+  {
+    "stt": 9,
+    "nganh": "Quản trị khách sạn (Chuẩn quốc tế)",
+    "ma_nganh": "7810201_QT",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "C01", "C03", "D01"]
+  },
+  {
+    "stt": 10,
+    "nganh": "Quản trị nhà hàng và dịch vụ ăn uống",
+    "ma_nganh": "7810202",
+    "thoi_gian": "3",
+    "to_hop": ["C00", "D01", "A07", "C03", "C04"]
+  }
+]
+--khối khoa học giáo dục
+[
+  {
+    "stt": 1,
+    "nganh": "Công nghệ giáo dục - Ứng dụng công nghệ vào giáo dục - Thiết kế và phát triển công nghệ giáo dục - Quản trị công nghệ giáo dục",
+    "ma_nganh": "7140103",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["A00", "A01", "D01", "B03", "C01", "C02", "X02", "X06", "X07", "X08", "X26", "X27", "X28"]
+  }
+]
+--khối ngành nghệ thuật và mỹ thuật
+[
+  {
+    "stt": 1,
+    "nganh": "Thanh nhạc",
+    "ma_nganh": "7210205",
+    "thoi_gian": "3",
+    "to_hop": ["N01"]
+  },
+  {
+    "stt": 2,
+    "nganh": "Piano",
+    "ma_nganh": "7210208",
+    "thoi_gian": "3",
+    "to_hop": ["N00"]
+  },
+  {
+    "stt": 3,
+    "nganh": "Diễn viên kịch - điện ảnh truyền hình",
+    "ma_nganh": "7210234",
+    "thoi_gian": "3.5",
+    "to_hop": ["N05"]
+  },
+  {
+    "stt": 4,
+    "nganh": "Thiết kế đồ họa",
+    "ma_nganh": "7210403",
+    "thoi_gian": "4",
+    "to_hop": ["D01", "C04", "V01", "H01"]
+  },
+  {
+    "stt": 5,
+    "nganh": "Thiết kế thời trang",
+    "ma_nganh": "7210404",
+    "thoi_gian": "3.5",
+    "to_hop": ["A00", "A01", "D01", "D14"]
+  },
+  {
+    "stt": 6,
+    "nganh": "Biên đạo múa",
+    "ma_nganh": "7210243",
+    "thoi_gian": "3 - 3.5",
+    "to_hop": ["N03"]
+  }
+]

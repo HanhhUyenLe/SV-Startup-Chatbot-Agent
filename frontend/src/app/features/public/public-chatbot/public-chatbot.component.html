@@ -1,0 +1,151 @@
+<div class="chatbot-container" [class.open]="isOpen()" [class.minimized]="isMinimized()">
+  <!-- Floating Button (when closed) -->
+  <button 
+    *ngIf="!isOpen()"
+    class="chat-fab" 
+    mat-fab 
+    color="primary"
+    (click)="toggleChat()"
+    aria-label="Mở chat tư vấn"
+  >
+    <mat-icon>chat</mat-icon>
+    <span class="chat-badge">💬</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div *ngIf="isOpen()" class="chat-window" [class.minimized]="isMinimized()">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="header-content">
+        <mat-icon class="robot-icon">smart_toy</mat-icon>
+        <div class="header-text">
+          <h3>Tư Vấn NTT</h3>
+          <p class="subtitle">
+            <span class="status-dot"></span>
+            Trực tuyến 24/7
+          </p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button 
+          mat-icon-button 
+          (click)="minimizeChat()"
+          aria-label="Thu nhỏ"
+          matTooltip="Thu nhỏ"
+        >
+          <mat-icon>minimize</mat-icon>
+        </button>
+        <button 
+          mat-icon-button 
+          (click)="closeChat()"
+          aria-label="Đóng"
+          matTooltip="Đóng"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="chat-messages" #messagesContainer>
+      <!-- Quick Questions (chỉ hiện khi chat trống) -->
+      <div *ngIf="showQuickQuestions" class="quick-questions">
+        <p class="quick-title">📋 Câu hỏi thường gặp:</p>
+        <div class="questions-grid">
+          <button 
+            *ngFor="let q of quickQuestions"
+            mat-stroked-button
+            class="quick-btn"
+            (click)="selectQuickQuestion(q)"
+          >
+            <mat-icon>{{ q.icon }}</mat-icon>
+            <span>{{ q.text }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="messages-list">
+        <div 
+          *ngFor="let msg of messages()" 
+          class="message"
+          [class.user-message]="msg.isUser"
+          [class.bot-message]="!msg.isUser"
+        >
+          <div class="message-avatar" *ngIf="!msg.isUser">
+            <mat-icon>smart_toy</mat-icon>
+          </div>
+          
+          <div class="message-content">
+            <div class="message-bubble">
+              <p [innerHTML]="msg.text | nl2br"></p>
+            </div>
+            <span class="message-time">{{ formatTime(msg.timestamp) }}</span>
+          </div>
+
+          <div class="message-avatar" *ngIf="msg.isUser">
+            <mat-icon>person</mat-icon>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div *ngIf="isTyping()" class="message bot-message typing">
+          <div class="message-avatar">
+            <mat-icon>smart_toy</mat-icon>
+          </div>
+          <div class="message-content">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input">
+      <div class="input-actions" *ngIf="messages().length > 1">
+        <button 
+          mat-icon-button 
+          (click)="clearHistory()"
+          matTooltip="Xóa lịch sử"
+          aria-label="Xóa lịch sử"
+        >
+          <mat-icon>delete_sweep</mat-icon>
+        </button>
+      </div>
+
+      <mat-form-field appearance="outline" class="message-input">
+        <input 
+          matInput
+          [(ngModel)]="currentMessage"
+          (keypress)="onKeyPress($event)"
+          placeholder="Nhập câu hỏi của bạn..."
+          [disabled]="isTyping()"
+        />
+      </mat-form-field>
+
+      <button 
+        mat-fab 
+        color="primary"
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="!currentMessage.trim() || isTyping()"
+        aria-label="Gửi tin nhắn"
+      >
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="chat-footer">
+      <p>
+        <mat-icon class="footer-icon">info</mat-icon>
+        Nếu cần hỗ trợ khẩn cấp, gọi: <strong>028.12345678</strong>
+      </p>
+    </div>
+  </div>
+</div>

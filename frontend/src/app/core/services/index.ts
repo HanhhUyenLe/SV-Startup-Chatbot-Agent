@@ -9,3 +9,4 @@ export * from './student.service';
 export * from './major.service';
 export * from './guide';
 export * from './chat.service';
+export * from './theme.service';

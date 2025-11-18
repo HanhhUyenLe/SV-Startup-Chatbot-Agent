@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpEventType } from '@angular/common/http';
@@ -50,7 +50,8 @@ export class PhotoUpload implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private http: HttpClient,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -78,11 +79,13 @@ export class PhotoUpload implements OnInit {
         if (response.success && response.data) {
           this.studentName = response.data.full_name || response.data.email;
           this.currentPhotoUrl = response.data.photo_url || null;
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.error('Failed to load student info:', error);
         this.toastr.error('Failed to load student information');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -151,6 +154,7 @@ export class PhotoUpload implements OnInit {
     const reader = new FileReader();
     reader.onload = (e: any) => {
       this.previewUrl = e.target.result;
+      this.cdr.detectChanges();
     };
     reader.readAsDataURL(file);
 
@@ -185,9 +189,11 @@ export class PhotoUpload implements OnInit {
         if (event.type === HttpEventType.UploadProgress) {
           // Calculate upload progress
           this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+          this.cdr.detectChanges();
         } else if (event.type === HttpEventType.Response) {
           // Upload complete
           this.isUploading = false;
+          this.cdr.detectChanges();
           
           if (event.body.success) {
             this.toastr.success('Photo uploaded successfully!');
@@ -205,6 +211,7 @@ export class PhotoUpload implements OnInit {
       },
       error: (error) => {
         this.isUploading = false;
+        this.cdr.detectChanges();
         console.error('Upload error:', error);
         
         const errorMessage = error.error?.error?.message || 
@@ -237,12 +244,14 @@ export class PhotoUpload implements OnInit {
         if (response.success) {
           this.toastr.success('Photo deleted successfully!');
           this.currentPhotoUrl = null;
+          this.cdr.detectChanges();
         } else {
           this.toastr.error(response.message || 'Failed to delete photo');
         }
       },
       error: (error) => {
         console.error('Delete error:', error);
+        this.cdr.detectChanges();
         const errorMessage = error.error?.error?.message || 
                             error.error?.message || 
                             'Failed to delete photo';
@@ -258,6 +267,7 @@ export class PhotoUpload implements OnInit {
     this.selectedFile = null;
     this.previewUrl = null;
     this.uploadProgress = 0;
+    this.cdr.detectChanges();
   }
 
   /**
@@ -286,7 +296,7 @@ export class PhotoUpload implements OnInit {
    */
   getPhotoUrl(url: string | null): string {
     if (!url) {
-      return 'assets/images/default-avatar.png';
+      return 'assets/images/default-avatar.svg';
     }
     
     // If URL is relative, prepend API base URL

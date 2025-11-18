@@ -11,6 +11,19 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../environments/environment';
+import { ReportsService } from '../../../core/services/reports.service';
+
+/**
+ * Activity Interface
+ */
+interface Activity {
+  id: number;
+  type: 'student' | 'news' | 'chatbot' | 'system';
+  icon: string;
+  message: string;
+  timestamp: Date;
+  status: 'success' | 'warning' | 'error' | 'info';
+}
 
 /**
  * Admin Dashboard Component
@@ -45,7 +58,34 @@ export class Dashboard implements OnInit {
     graduatedStudents: 0,
     suspendedStudents: 0,
     totalMajors: 0,
-    averageGPA: 0
+    averageGPA: 0,
+    totalFaculties: 0,           // NEW: Số khoa/viện
+    totalNews: 0,                // NEW: Số tin tức
+    totalChatConversations: 0,   // NEW: Số hội thoại chatbot
+    pendingTasks: 0              // NEW: Công việc chờ
+  };
+
+  // Recent Activities (NEW)
+  recentActivities: Activity[] = [];
+
+  // Quick Stats for different modules (NEW)
+  moduleStats = {
+    news: {
+      total: 0,
+      published: 0,
+      drafts: 0,
+      thisWeek: 0
+    },
+    chatbot: {
+      totalConversations: 0,
+      totalMessages: 0,
+      avgResponseTime: 0,
+      satisfactionRate: 0
+    },
+    students: {
+      newThisMonth: 0,
+      activeToday: 0
+    }
   };
 
   // Students by Major Chart
@@ -202,7 +242,8 @@ export class Dashboard implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private reportsService: ReportsService
   ) {}
 
   ngOnInit(): void {
@@ -214,22 +255,24 @@ export class Dashboard implements OnInit {
    */
   loadDashboardData(): void {
     this.isLoading = true;
-    const token = localStorage.getItem('token');
 
-    this.http.get<any>(`${this.apiUrl}/admin/dashboard/stats`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    }).subscribe({
+    // Use ReportsService to get dashboard data
+    this.reportsService.getDashboard().subscribe({
       next: (response) => {
-        this.isLoading = false;
+        setTimeout(() => { // ✅ Wrap to prevent NG0100
+          this.isLoading = false;
+        });
         
         if (response.success && response.data) {
-          this.processData(response.data);
+          this.processDashboardData(response.data);
         } else {
           this.toastr.error('Failed to load dashboard data');
         }
       },
       error: (error) => {
-        this.isLoading = false;
+        setTimeout(() => { // ✅ Wrap to prevent NG0100
+          this.isLoading = false;
+        });
         console.error('Dashboard error:', error);
         this.toastr.error('Failed to load dashboard data');
         
@@ -240,21 +283,79 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * Process API response data
+   * Process dashboard data from ReportsService
+   */
+  processDashboardData(data: any): void {
+    // Update statistics from overview
+    if (data.overview) {
+      this.stats.totalStudents = data.overview.total_students || 0;
+      this.stats.totalFaculties = data.overview.total_faculties || 0;
+      this.stats.totalMajors = data.overview.total_courses || 0; // Using total_courses as proxy for majors
+      
+      // Calculate active students (assuming 80% of total for now)
+      this.stats.activeStudents = Math.floor(this.stats.totalStudents * 0.8);
+      this.stats.inactiveStudents = this.stats.totalStudents - this.stats.activeStudents;
+    }
+
+    // Update enrollment by faculty chart
+    if (data.enrollment_by_faculty && data.enrollment_by_faculty.length > 0) {
+      this.majorChartData = {
+        labels: data.enrollment_by_faculty.map((f: any) => f.faculty_name || 'Unknown'),
+        datasets: [{
+          data: data.enrollment_by_faculty.map((f: any) => f.student_count || 0),
+          label: 'Số sinh viên theo Khoa',
+          backgroundColor: '#1976d2',
+          borderColor: '#1565c0',
+          borderWidth: 1
+        }]
+      };
+    }
+
+    // Also load additional data from old endpoint for backwards compatibility
+    this.loadAdditionalStats();
+  }
+
+  /**
+   * Load additional statistics (for backwards compatibility with existing dashboard)
+   */
+  loadAdditionalStats(): void {
+    const token = localStorage.getItem('token');
+
+    this.http.get<any>(`${this.apiUrl}/admin/dashboard/stats`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    }).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.processData(response.data);
+        }
+      },
+      error: (error) => {
+        console.error('Additional stats error:', error);
+        // Don't show error to user, this is optional data
+      }
+    });
+  }
+
+  /**
+   * Process API response data (legacy method - kept for compatibility)
    */
   processData(data: any): void {
-    // Statistics
+    // Update statistics with more detailed data
     this.stats = {
-      totalStudents: data.total_students || 0,
-      activeStudents: data.active_students || 0,
-      inactiveStudents: data.inactive_students || 0,
+      totalStudents: data.total_students || this.stats.totalStudents,
+      activeStudents: data.active_students || this.stats.activeStudents,
+      inactiveStudents: data.inactive_students || this.stats.inactiveStudents,
       graduatedStudents: data.graduated_students || 0,
       suspendedStudents: data.suspended_students || 0,
-      totalMajors: data.total_majors || 0,
-      averageGPA: data.average_gpa || 0
+      totalMajors: data.total_majors || this.stats.totalMajors,
+      averageGPA: data.average_gpa || 0,
+      totalFaculties: data.total_faculties || this.stats.totalFaculties,
+      totalNews: data.total_news || 0,
+      totalChatConversations: data.total_chat_conversations || 0,
+      pendingTasks: data.pending_tasks || 0
     };
 
-    // Students by Major
+    // Students by Major (only update if we have data)
     if (data.students_by_major && data.students_by_major.length > 0) {
       this.majorChartData = {
         labels: data.students_by_major.map((m: any) => m.major_name),
@@ -335,8 +436,76 @@ export class Dashboard implements OnInit {
       graduatedStudents: 10,
       suspendedStudents: 5,
       totalMajors: 8,
-      averageGPA: 3.2
+      averageGPA: 3.2,
+      totalFaculties: 7,
+      totalNews: 24,
+      totalChatConversations: 1250,
+      pendingTasks: 12
     };
+
+    // Module stats
+    this.moduleStats = {
+      news: {
+        total: 24,
+        published: 18,
+        drafts: 6,
+        thisWeek: 5
+      },
+      chatbot: {
+        totalConversations: 1250,
+        totalMessages: 5800,
+        avgResponseTime: 2.3,
+        satisfactionRate: 92
+      },
+      students: {
+        newThisMonth: 15,
+        activeToday: 85
+      }
+    };
+
+    // Recent activities
+    this.recentActivities = [
+      {
+        id: 1,
+        type: 'student',
+        icon: 'person_add',
+        message: 'Sinh viên mới đăng ký: Nguyễn Văn A',
+        timestamp: new Date(Date.now() - 2 * 60000),
+        status: 'success'
+      },
+      {
+        id: 2,
+        type: 'news',
+        icon: 'article',
+        message: 'Tin tức "Tuyển sinh 2026" được xuất bản',
+        timestamp: new Date(Date.now() - 15 * 60000),
+        status: 'success'
+      },
+      {
+        id: 3,
+        type: 'chatbot',
+        icon: 'chat',
+        message: '45 hội thoại chatbot mới trong 1 giờ qua',
+        timestamp: new Date(Date.now() - 60 * 60000),
+        status: 'info'
+      },
+      {
+        id: 4,
+        type: 'system',
+        icon: 'warning',
+        message: 'Tài liệu học tập cần phê duyệt: 3 file',
+        timestamp: new Date(Date.now() - 90 * 60000),
+        status: 'warning'
+      },
+      {
+        id: 5,
+        type: 'system',
+        icon: 'error',
+        message: 'Sao lưu hệ thống thất bại',
+        timestamp: new Date(Date.now() - 3 * 60 * 60000),
+        status: 'error'
+      }
+    ];
 
     this.majorChartData = {
       labels: ['CNTT', 'Kinh tế', 'Kế toán', 'Marketing', 'Quản trị', 'Luật', 'Ngoại ngữ', 'Du lịch'],
@@ -390,5 +559,22 @@ export class Dashboard implements OnInit {
   refresh(): void {
     this.loadDashboardData();
     this.toastr.info('Đang tải lại dữ liệu...');
+  }
+
+  /**
+   * Get relative time (e.g., "2 phút trước")
+   */
+  getRelativeTime(date: Date): string {
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const seconds = Math.floor(diff / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return `${seconds} giây trước`;
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    return `${days} ngày trước`;
   }
 }

@@ -1,57 +1,9 @@
 const { Op } = require('sequelize');
-const { DataTypes, Model } = require('sequelize');
-const { sequelize } = require('../config/database');
 const logger = require('../config/logger');
 const { getPaginationParams, paginatedResponse } = require('../utils/pagination');
 
-// Define Major model inline (chưa có file riêng)
-
-class Major extends Model {}
-Major.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      primaryKey: true,
-      autoIncrement: true
-    },
-    faculty_id: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    major_name: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-      field: 'name'  // Map to 'name' column in database
-    },
-    code: {
-      type: DataTypes.STRING(20),
-      allowNull: false,
-      unique: true
-    },
-    description: {
-      type: DataTypes.TEXT,
-      allowNull: true
-    },
-    duration: {
-      type: DataTypes.INTEGER,
-      defaultValue: 4
-    },
-    degree_type: {
-      type: DataTypes.ENUM('bachelor', 'master', 'doctor'),
-      defaultValue: 'bachelor'
-    },
-    status: {
-      type: DataTypes.ENUM('active', 'inactive'),
-      defaultValue: 'active'
-    }
-  },
-  {
-    sequelize,
-    tableName: 'majors',
-    timestamps: true,
-    underscored: true
-  }
-);
+// ✅ Import Major model từ models/index.js
+const { Major } = require('../models');
 
 /**
  * Get all majors
@@ -76,7 +28,7 @@ const getAllMajors = async (req, res, next) => {
 
     if (search) {
       where[Op.or] = [
-        { major_name: { [Op.like]: `%${search}%` } },
+        { name: { [Op.like]: `%${search}%` } },
         { code: { [Op.like]: `%${search}%` } }
       ];
     }

@@ -1,0 +1,17 @@
+# Placeholder for images folder
+
+## Required Images:
+- ntt-logo.png (60x60px recommended)
+- default-avatar.png (200x200px recommended)
+
+## Usage:
+Place your logo and default avatar images in this folder.
+
+### Quick Setup:
+1. Add `ntt-logo.png` - University logo for sidebar
+2. Add `default-avatar.png` - Default user avatar
+
+### Image Specifications:
+- Logo: Square, transparent background, PNG format
+- Avatar: Square, neutral background, PNG format
+- Max file size: 200KB each

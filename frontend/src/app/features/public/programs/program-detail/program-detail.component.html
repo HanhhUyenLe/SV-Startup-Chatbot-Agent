@@ -1,0 +1,231 @@
+<div class="program-detail-container">
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Đang tải thông tin ngành học...</p>
+  </div>
+
+  <!-- Not Found Message -->
+  <div *ngIf="notFound && !isLoading" class="not-found">
+    <mat-icon class="not-found-icon">search_off</mat-icon>
+    <h2>Không tìm thấy ngành học</h2>
+    <p>{{ errorMessage || 'Ngành học bạn tìm kiếm không tồn tại hoặc chưa có thông tin chi tiết.' }}</p>
+    <button mat-raised-button color="primary" routerLink="/programs">
+      <mat-icon>arrow_back</mat-icon>
+      Quay lại danh sách ngành học
+    </button>
+  </div>
+
+  <!-- Program Detail Content -->
+  <div *ngIf="program && !isLoading">
+    <!-- Hero Section with Breadcrumb -->
+    <section class="hero-section">
+      <div class="breadcrumb">
+        <a routerLink="/">Trang chủ</a>
+        <mat-icon>chevron_right</mat-icon>
+        <a routerLink="/programs">Ngành học</a>
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ program.major_name }}</span>
+      </div>
+
+      <div class="hero-content">
+        <div class="icon-container">
+          <mat-icon>school</mat-icon>
+        </div>
+        <h1 class="title">{{ program.major_name }}</h1>
+        <p class="code">Mã ngành: {{ program.major_code }}</p>
+        <p class="faculty">{{ program.faculty_name }}</p>
+        
+        <div class="quick-info">
+          <div class="info-badge">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ program.duration }}</span>
+          </div>
+          <div class="info-badge" *ngIf="program.tuition_fee">
+            <mat-icon>payments</mat-icon>
+            <span>{{ program.tuition_fee }}</span>
+          </div>
+          <div class="info-badge">
+            <mat-icon>workspace_premium</mat-icon>
+            <span>{{ program.degree_type }}</span>
+          </div>
+          <div class="info-badge" *ngIf="program.campus_location">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ program.campus_location }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs Section -->
+    <section class="tabs-section">
+      <mat-tab-group animationDuration="300ms" class="program-tabs">
+      
+      <!-- Tab 1: Overview -->
+      <mat-tab label="Tổng quan">
+        <div class="tab-content">
+          <!-- Introduction -->
+          <mat-card class="info-card" *ngIf="program.introduction">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>info</mat-icon>
+              <mat-card-title>Giới thiệu ngành học</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.introduction | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Specializations -->
+          <mat-card class="info-card" *ngIf="program.specializations && program.specializations.length > 0">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>category</mat-icon>
+              <mat-card-title>Chuyên ngành</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="skills-grid">
+                <mat-chip *ngFor="let spec of program.specializations" class="skill-chip">
+                  {{ spec }}
+                </mat-chip>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Learning Environment -->
+          <mat-card class="info-card" *ngIf="program.learning_environment">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>school</mat-icon>
+              <mat-card-title>Môi trường học tập</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.learning_environment | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Program Description -->
+      <mat-tab label="Chương trình đào tạo">
+        <div class="tab-content">
+          <mat-card class="info-card" *ngIf="program.program_description">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>menu_book</mat-icon>
+              <mat-card-title>Nội dung chương trình</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.program_description | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="curriculum-note" *ngIf="program.faculty_phone || program.faculty_website">
+            <mat-icon>info</mat-icon>
+            <p>
+              <strong>Thông tin chi tiết:</strong> 
+              <span *ngIf="program.faculty_phone">Liên hệ: {{ program.faculty_phone }}</span>
+              <span *ngIf="program.faculty_website"> - Website: 
+                <a [href]="program.faculty_website" target="_blank">{{ program.faculty_website }}</a>
+              </span>
+            </p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Careers -->
+      <mat-tab label="Nghề nghiệp">
+        <div class="tab-content">
+          <div class="careers-header">
+            <h2>Cơ hội nghề nghiệp</h2>
+            <p>Sinh viên tốt nghiệp có thể làm việc tại các vị trí sau:</p>
+          </div>
+
+          <mat-card class="info-card" *ngIf="program.career_opportunities">
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.career_opportunities | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="careers-note" *ngIf="!program.career_opportunities">
+            <mat-icon>work_outline</mat-icon>
+            <p>Thông tin về cơ hội nghề nghiệp sẽ được cập nhật sớm.</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 4: Images Gallery -->
+      <mat-tab label="Hình ảnh" *ngIf="program.images && program.images.length > 0">
+        <div class="tab-content">
+          <div class="images-grid">
+            <div *ngFor="let image of program.images" class="image-item">
+              <img [src]="image" [alt]="program.major_name" />
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 5: Admission -->
+      <mat-tab label="Tuyển sinh">
+        <div class="tab-content">
+          <div class="admission-header">
+            <h2>Thông tin tuyển sinh</h2>
+          </div>
+
+          <!-- Admission Methods -->
+          <mat-card class="info-card" *ngIf="program.admission_methods">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>how_to_reg</mat-icon>
+              <mat-card-title>Phương thức xét tuyển</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.admission_methods | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Admission Criteria -->
+          <mat-card class="info-card" *ngIf="program.admission_criteria">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>fact_check</mat-icon>
+              <mat-card-title>Tiêu chí xét tuyển</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description" [innerHTML]="program.admission_criteria | nl2br"></p>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="admission-actions">
+            <button mat-raised-button color="primary" (click)="registerNow()">
+              <mat-icon>app_registration</mat-icon>
+              Đăng ký xét tuyển
+            </button>
+            <button mat-stroked-button color="accent" (click)="openChatbot()">
+              <mat-icon>support_agent</mat-icon>
+              Tư vấn trực tuyến
+            </button>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+    </section>
+
+    <!-- Contact CTA Section -->
+    <section class="cta-section" *ngIf="program.faculty_phone || program.faculty_website">
+      <div class="cta-content">
+        <h2>Cần thêm thông tin?</h2>
+        <p>Liên hệ với {{ program.faculty_name }} để được tư vấn chi tiết</p>
+        <div class="cta-actions">
+          <a *ngIf="program.faculty_phone" mat-raised-button color="primary" [href]="'tel:' + program.faculty_phone">
+            <mat-icon>phone</mat-icon>
+            {{ program.faculty_phone }}
+          </a>
+          <a *ngIf="program.faculty_website" mat-stroked-button [href]="program.faculty_website" target="_blank">
+            <mat-icon>language</mat-icon>
+            Trang web khoa
+          </a>
+          <button mat-stroked-button (click)="openChatbot()">
+            <mat-icon>chat</mat-icon>
+            Chat với trợ lý ảo
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

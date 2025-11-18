@@ -104,6 +104,22 @@ export class AuthService {
   }
 
   /**
+   * Fetch current user from API
+   * Used to refresh user data with full details (including student info)
+   */
+  fetchCurrentUser(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(`${this.apiUrl}/auth/me`).pipe(
+      tap(response => {
+        if (response.success && response.data) {
+          // Update current user with full details
+          localStorage.setItem('current_user', JSON.stringify(response.data));
+          this.currentUserSubject.next(response.data);
+        }
+      })
+    );
+  }
+
+  /**
    * Kiểm tra role của user
    */
   hasRole(role: string): boolean {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -35,7 +35,7 @@ import { Major } from '../../../shared/models/major.model';
 export class StudentDetail implements OnInit {
   student: Student | null = null;
   major: Major | null = null;
-  isLoading = true;
+  isLoading = false; // Start as false to avoid initial change detection error
   error: string | null = null;
 
   constructor(
@@ -44,16 +44,21 @@ export class StudentDetail implements OnInit {
     private studentService: StudentService,
     private majorService: MajorService,
     private dialog: MatDialog,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     const studentId = this.route.snapshot.paramMap.get('id');
     if (studentId) {
+      // Set loading in next tick to avoid change detection error
+      this.isLoading = true;
+      this.cdr.detectChanges();
+      
       this.loadStudent(+studentId);
     } else {
       this.error = 'Invalid student ID';
-      this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -71,16 +76,19 @@ export class StudentDetail implements OnInit {
             this.loadMajor(this.student.major_id);
           } else {
             this.isLoading = false;
+            this.cdr.detectChanges();
           }
         } else {
           this.error = 'Student not found';
           this.isLoading = false;
+          this.cdr.detectChanges();
         }
       },
       error: (err: any) => {
         console.error('Error loading student:', err);
         this.error = err.error?.error?.message || 'Failed to load student information';
         this.isLoading = false;
+        this.cdr.detectChanges();
         if (this.error) {
           this.toastr.error(this.error, 'Error');
         }
@@ -95,10 +103,12 @@ export class StudentDetail implements OnInit {
           this.major = response.data;
         }
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: (err: any) => {
         console.error('Error loading major:', err);
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -123,11 +133,13 @@ export class StudentDetail implements OnInit {
             this.toastr.success('Student deleted successfully', 'Success');
             this.router.navigate(['/admin/students']);
           }
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Error deleting student:', err);
           const errorMsg = err.error?.error?.message || 'Failed to delete student';
           this.toastr.error(errorMsg, 'Error');
+          this.cdr.detectChanges();
         }
       });
     }
@@ -180,7 +192,7 @@ export class StudentDetail implements OnInit {
 
   getPhotoUrl(photoUrl?: string): string {
     if (!photoUrl) {
-      return 'assets/images/default-avatar.png';
+      return 'assets/images/default-avatar.svg';
     }
     // If it's a relative path, prepend the backend URL
     if (photoUrl.startsWith('/uploads/')) {

@@ -11,7 +11,9 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const loadingService = inject(LoadingService);
   
   // Bỏ qua loading cho một số request
-  if (req.url.includes('/chat') || req.headers.has('X-Skip-Loading')) {
+  if (req.url.includes('/chat') || 
+      req.url.includes('/news') ||  // Skip loading for news to prevent overlay
+      req.headers.has('X-Skip-Loading')) {
     return next(req);
   }
   

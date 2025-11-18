@@ -1,0 +1,141 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <h1 class="hero-title">Tin tức & Sự kiện</h1>
+    <p class="hero-subtitle">
+      Cập nhật những tin tức mới nhất về hoạt động, sự kiện và thành tựu của trường
+    </p>
+  </div>
+</section>
+
+<!-- Featured Articles -->
+<section class="featured-section">
+  <div class="container">
+    <h2 class="section-title">Tin nổi bật</h2>
+    
+    <div class="featured-grid">
+      <mat-card *ngFor="let article of featuredArticles" class="featured-card">
+        <div class="featured-image" [style.background-image]="'url(' + article.image + ')'">
+          <mat-chip class="category-chip" [style.background-color]="getCategoryInfo(article.category).color">
+            <mat-icon>{{ getCategoryInfo(article.category).icon }}</mat-icon>
+            {{ getCategoryInfo(article.category).label }}
+          </mat-chip>
+        </div>
+        <mat-card-content>
+          <h3 class="article-title">{{ article.title }}</h3>
+          <p class="article-excerpt">{{ article.excerpt }}</p>
+          <div class="article-meta">
+            <span class="meta-item">
+              <mat-icon>calendar_today</mat-icon>
+              {{ formatDate(article.date) }}
+            </span>
+            <span class="meta-item">
+              <mat-icon>visibility</mat-icon>
+              {{ formatViews(article.views) }} lượt xem
+            </span>
+          </div>
+          <button mat-raised-button color="primary" class="read-more-btn">
+            <mat-icon>arrow_forward</mat-icon>
+            Đọc thêm
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</section>
+
+<!-- Category Filter -->
+<section class="filter-section">
+  <div class="container">
+    <h2 class="section-title">Khám phá theo danh mục</h2>
+    
+    <div class="category-chips">
+      <mat-chip 
+        *ngFor="let category of categories"
+        [class.selected]="selectedCategory === category.value"
+        (click)="selectCategory(category.value)"
+        class="category-chip-filter">
+        <mat-icon [style.color]="category.color">{{ category.icon }}</mat-icon>
+        {{ category.label }}
+        <span class="chip-count" *ngIf="category.value === 'all'">({{ totalArticles }})</span>
+      </mat-chip>
+    </div>
+  </div>
+</section>
+
+<!-- Articles Grid -->
+<section class="articles-section">
+  <div class="container">
+    <div class="articles-grid">
+      <mat-card *ngFor="let article of displayedArticles" class="article-card">
+        <div class="article-image" [style.background-image]="'url(' + article.image + ')'">
+          <mat-chip class="article-category" [style.background-color]="getCategoryInfo(article.category).color">
+            {{ getCategoryInfo(article.category).label }}
+          </mat-chip>
+        </div>
+        <mat-card-content>
+          <div class="article-date">
+            <mat-icon>schedule</mat-icon>
+            {{ formatDate(article.date) }}
+          </div>
+          <h3 class="article-title">{{ article.title }}</h3>
+          <p class="article-excerpt">{{ article.excerpt }}</p>
+          <div class="article-footer">
+            <div class="article-stats">
+              <span class="stat-item">
+                <mat-icon>person</mat-icon>
+                {{ article.author }}
+              </span>
+              <span class="stat-item">
+                <mat-icon>visibility</mat-icon>
+                {{ formatViews(article.views) }}
+              </span>
+            </div>
+            <button mat-button color="primary" class="read-btn">
+              Đọc tiếp
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="displayedArticles.length === 0" class="no-results">
+      <mat-icon>search_off</mat-icon>
+      <p>Không tìm thấy tin tức nào trong danh mục này</p>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator
+      *ngIf="totalArticles > pageSize"
+      [length]="totalArticles"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[6, 12, 24]"
+      [pageIndex]="pageIndex"
+      (page)="onPageChange($event)"
+      class="custom-paginator">
+    </mat-paginator>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <mat-icon class="cta-icon">notifications_active</mat-icon>
+    <h2 class="cta-title">Nhận thông báo tin tức mới</h2>
+    <p class="cta-text">
+      Đăng ký nhận email để không bỏ lỡ những tin tức và sự kiện quan trọng từ nhà trường
+    </p>
+    <div class="cta-buttons">
+      <button mat-raised-button class="subscribe-btn">
+        <mat-icon>email</mat-icon>
+        Đăng ký nhận tin
+      </button>
+      <button mat-raised-button color="primary">
+        <mat-icon>rss_feed</mat-icon>
+        Theo dõi RSS
+      </button>
+    </div>
+  </div>
+</section>

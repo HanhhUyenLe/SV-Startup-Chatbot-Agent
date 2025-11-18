@@ -1,0 +1,165 @@
+<div class="grades-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>assessment</mat-icon>
+      <h1>Bảng điểm & Kết quả học tập</h1>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary">
+        <mat-icon>download</mat-icon>
+        Xuất bảng điểm
+      </button>
+    </div>
+  </div>
+
+  <!-- GPA Summary Cards -->
+  <div class="summary-cards" *ngIf="statistics">
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon primary">
+          <mat-icon>school</mat-icon>
+        </div>
+        <h3>GPA Tích lũy</h3>
+        <div class="stat-value">{{ statistics.cumulativeGPA | number:'1.2-2' }}</div>
+        <p class="stat-label">Xếp loại: {{ statistics.academicStanding }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon accent">
+          <mat-icon>local_library</mat-icon>
+        </div>
+        <h3>Tín chỉ tích lũy</h3>
+        <div class="stat-value">{{ statistics.totalCredits }}</div>
+        <p class="stat-label">Đã hoàn thành</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon success">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <h3>Môn đạt</h3>
+        <div class="stat-value">{{ statistics.coursesCompleted }}</div>
+        <p class="stat-label">Tổng {{ statistics.totalCourses }} môn</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="stat-icon warn">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <h3>Tỷ lệ đạt</h3>
+        <div class="stat-value">{{ statistics.passRate | number:'1.0-0' }}%</div>
+        <p class="stat-label">Điểm trung bình: {{ statistics.averageGrade | number:'1.2-2' }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- GPA History Chart (Placeholder for Chart.js) -->
+  <mat-card class="chart-card" *ngIf="gpaHistory.length > 0">
+    <mat-card-header>
+      <mat-card-title>Biểu đồ GPA theo học kỳ</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="chart-container">
+        <div class="gpa-timeline">
+          <div *ngFor="let item of gpaHistory" class="gpa-item">
+            <div class="gpa-bar" [style.height.%]="(item.semesterGPA / 4) * 100">
+              <span class="gpa-value">{{ item.semesterGPA | number:'1.2-2' }}</span>
+            </div>
+            <div class="gpa-label">{{ item.label }}</div>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Grades by Semester -->
+  <mat-card class="grades-card">
+    <mat-card-header>
+      <mat-card-title>Bảng điểm chi tiết</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isLoading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+      </div>
+
+      <div *ngIf="!isLoading && semesters.length > 0">
+        <div *ngFor="let semester of semesters" class="semester-section">
+          <div class="semester-header">
+            <h2>Học kỳ {{ semester.semester }} - Năm học {{ semester.academicYear }}</h2>
+            <div class="semester-stats">
+              <mat-chip color="primary">GPA: {{ semester.gpa | number:'1.2-2' }}</mat-chip>
+              <mat-chip color="accent">Tín chỉ: {{ semester.earnedCredits }}/{{ semester.totalCredits }}</mat-chip>
+            </div>
+          </div>
+
+          <table mat-table [dataSource]="semester.courses" class="grades-table">
+            <ng-container matColumnDef="courseCode">
+              <th mat-header-cell *matHeaderCellDef>Mã môn</th>
+              <td mat-cell *matCellDef="let grade">{{ grade.courseCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="courseName">
+              <th mat-header-cell *matHeaderCellDef>Tên môn học</th>
+              <td mat-cell *matCellDef="let grade">{{ grade.courseName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="credits">
+              <th mat-header-cell *matHeaderCellDef>TC</th>
+              <td mat-cell *matCellDef="let grade">{{ grade.credits }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="midterm">
+              <th mat-header-cell *matHeaderCellDef>Giữa kỳ</th>
+              <td mat-cell *matCellDef="let grade">{{ grade.midtermScore || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="final">
+              <th mat-header-cell *matHeaderCellDef>Cuối kỳ</th>
+              <td mat-cell *matCellDef="let grade">{{ grade.finalScore || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="overall">
+              <th mat-header-cell *matHeaderCellDef>Tổng kết</th>
+              <td mat-cell *matCellDef="let grade">
+                <strong>{{ grade.overallScore | number:'1.1-1' }}</strong>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="letterGrade">
+              <th mat-header-cell *matHeaderCellDef>Xếp loại</th>
+              <td mat-cell *matCellDef="let grade">
+                <mat-chip [color]="getGradeColor(grade.letterGrade)">
+                  {{ grade.letterGrade }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let grade">
+                <mat-chip [color]="getStatusColor(grade.status)">
+                  {{ grade.status === 'passed' ? 'Đạt' : 'Không đạt' }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && semesters.length === 0" class="no-data">
+        <mat-icon>assignment</mat-icon>
+        <p>Chưa có dữ liệu điểm</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

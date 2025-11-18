@@ -1,0 +1,170 @@
+<div class="schedule-management-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1>
+      <mat-icon>schedule</mat-icon>
+      Quản lý Lịch Học
+    </h1>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      Tạo Lịch Học
+    </button>
+  </div>
+
+  <!-- Filters Card -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Tìm phòng học</mat-label>
+          <input matInput [(ngModel)]="searchRoom" placeholder="Nhập tên phòng..." (keyup.enter)="applyFilters()">
+          <mat-icon matPrefix>meeting_room</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Thứ</mat-label>
+          <mat-select [(ngModel)]="searchDay">
+            <mat-option *ngFor="let day of daysOfWeek" [value]="day.value">
+              {{ day.label }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>calendar_today</mat-icon>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-raised-button color="primary" (click)="applyFilters()">
+            <mat-icon>search</mat-icon>
+            Tìm kiếm
+          </button>
+          <button mat-button (click)="resetFilters()">
+            <mat-icon>clear</mat-icon>
+            Xóa lọc
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Schedules Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Đang tải dữ liệu...</p>
+        </div>
+      } @else if (schedules().length === 0) {
+        <div class="empty-state">
+          <mat-icon>event_busy</mat-icon>
+          <h3>Chưa có lịch học nào</h3>
+          <p>Nhấn "Tạo Lịch Học" để thêm lịch học mới</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table mat-table [dataSource]="schedules()" class="schedules-table">
+            
+            <!-- Course Column -->
+            <ng-container matColumnDef="course">
+              <th mat-header-cell *matHeaderCellDef>Môn học</th>
+              <td mat-cell *matCellDef="let schedule">
+                <div class="course-info">
+                  <div class="course-name">{{ schedule.course?.name || 'N/A' }}</div>
+                  <div class="course-code">{{ schedule.course?.code || '' }}</div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Instructor Column -->
+            <ng-container matColumnDef="instructor">
+              <th mat-header-cell *matHeaderCellDef>Giảng viên</th>
+              <td mat-cell *matCellDef="let schedule">
+                <div class="instructor-info">
+                  {{ schedule.instructor?.user?.full_name || 'Chưa phân công' }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Room Column -->
+            <ng-container matColumnDef="room">
+              <th mat-header-cell *matHeaderCellDef>Phòng</th>
+              <td mat-cell *matCellDef="let schedule">
+                <div class="room-badge">
+                  <mat-icon>meeting_room</mat-icon>
+                  {{ schedule.room }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Day Column -->
+            <ng-container matColumnDef="day">
+              <th mat-header-cell *matHeaderCellDef>Thứ</th>
+              <td mat-cell *matCellDef="let schedule">
+                <span class="day-badge">{{ getDayLabel(schedule.day_of_week) }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Time Column -->
+            <ng-container matColumnDef="time">
+              <th mat-header-cell *matHeaderCellDef>Giờ học</th>
+              <td mat-cell *matCellDef="let schedule">
+                <div class="time-range">
+                  <mat-icon>access_time</mat-icon>
+                  {{ formatTime(schedule.start_time) }} - {{ formatTime(schedule.end_time) }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let schedule">
+                <span class="status-badge" [class]="schedule.status">
+                  @switch (schedule.status) {
+                    @case ('active') { Đang hoạt động }
+                    @case ('cancelled') { Đã hủy }
+                    @case ('completed') { Hoàn thành }
+                    @default { {{ schedule.status }} }
+                  }
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+              <td mat-cell *matCellDef="let schedule">
+                <div class="action-buttons">
+                  <button mat-icon-button 
+                          color="primary" 
+                          (click)="openEditDialog(schedule)"
+                          matTooltip="Chỉnh sửa">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button 
+                          color="warn" 
+                          (click)="deleteSchedule(schedule)"
+                          matTooltip="Xóa">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+
+          <!-- Pagination -->
+          <mat-paginator
+            [length]="totalRecords()"
+            [pageSize]="pageSize()"
+            [pageIndex]="currentPage() - 1"
+            [pageSizeOptions]="[10, 20, 50, 100]"
+            (page)="onPageChange($event)"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

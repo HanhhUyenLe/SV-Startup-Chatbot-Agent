@@ -74,4 +74,6 @@ const Major = sequelize.define('Major', {
   updatedAt: 'updated_at'
 });
 
+// Note: Associations are defined in models/index.js to avoid circular dependencies
+
 module.exports = Major;

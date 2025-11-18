@@ -1,0 +1,386 @@
+@import '../../../../../styles/design-tokens';
+
+.program-list-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding-bottom: $spacing-8;
+}
+
+/* ========================
+   Header Section
+======================== */
+.header-section {
+  padding: $spacing-8 $spacing-4;
+  text-align: center;
+  color: white;
+  background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, transparent 100%);
+
+  @media (max-width: 768px) {
+    padding: $spacing-6 $spacing-3;
+  }
+}
+
+.header-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.title {
+  font-family: $font-heading;
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 0 0 $spacing-3 0;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+
+  @media (max-width: 768px) {
+    font-size: 2rem;
+  }
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  opacity: 0.95;
+  margin: 0;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
+}
+
+/* ========================
+   Filters Section
+======================== */
+.filters-section {
+  padding: $spacing-4;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.filters-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: $spacing-4;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: $spacing-3;
+  }
+}
+
+.category-chips {
+  flex: 1;
+
+  mat-chip-listbox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-2;
+  }
+
+  mat-chip-option {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    &.mat-mdc-chip-selected {
+      background: white;
+      color: $primary-500;
+      border-color: white;
+      font-weight: 600;
+    }
+  }
+}
+
+.search-field {
+  width: 300px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: $radius-md;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+
+  ::ng-deep {
+    .mat-mdc-text-field-wrapper {
+      background: transparent;
+    }
+
+    .mat-mdc-form-field-focus-overlay {
+      background: transparent;
+    }
+  }
+}
+
+/* ========================
+   Programs Grid
+======================== */
+.programs-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $spacing-6 $spacing-4;
+
+  @media (max-width: 768px) {
+    padding: $spacing-4 $spacing-3;
+  }
+}
+
+.programs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: $spacing-4;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: $spacing-3;
+  }
+}
+
+.program-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: $radius-lg;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  overflow: visible;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+  }
+
+  mat-card-header {
+    padding: $spacing-4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: $spacing-2;
+  }
+
+  mat-card-content {
+    padding: 0 $spacing-4 $spacing-4;
+  }
+
+  mat-card-actions {
+    padding: 0 $spacing-4 $spacing-4;
+    margin: 0;
+  }
+}
+
+.featured-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  padding: $spacing-1 $spacing-2;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(245, 87, 108, 0.3);
+  z-index: 1;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.card-icon-container {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $primary-500 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.card-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: white;
+}
+
+mat-card-title {
+  font-family: $font-heading;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0;
+}
+
+mat-card-subtitle {
+  font-size: 0.875rem;
+  color: $primary-500;
+  margin: 0;
+}
+
+.description {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: $text-secondary;
+  margin: 0 0 $spacing-3 0;
+  min-height: 60px;
+}
+
+.program-info {
+  display: flex;
+  gap: $spacing-3;
+  padding-top: $spacing-3;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+  font-size: 0.875rem;
+  color: $text-secondary;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $primary-500;
+  }
+}
+
+mat-card-actions {
+  button {
+    width: 100%;
+    height: 44px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-1;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+/* ========================
+   Empty State
+======================== */
+.empty-state {
+  text-align: center;
+  padding: $spacing-8 $spacing-4;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: $radius-lg;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  @media (max-width: 768px) {
+    padding: $spacing-6 $spacing-3;
+  }
+}
+
+.empty-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  color: rgba(0, 0, 0, 0.3);
+  margin: 0 auto $spacing-3;
+}
+
+.empty-state h2 {
+  font-family: $font-heading;
+  font-size: 1.5rem;
+  color: $text-primary;
+  margin: 0 0 $spacing-2 0;
+}
+
+.empty-state p {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0 0 $spacing-4 0;
+}
+
+.empty-state button {
+  mat-icon {
+    margin-right: $spacing-1;
+  }
+}
+
+/* ========================
+   CTA Section
+======================== */
+.cta-section {
+  max-width: 800px;
+  margin: $spacing-6 auto 0;
+  padding: 0 $spacing-4;
+
+  @media (max-width: 768px) {
+    margin-top: $spacing-4;
+    padding: 0 $spacing-3;
+  }
+}
+
+.cta-content {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: $radius-lg;
+  padding: $spacing-6;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  @media (max-width: 768px) {
+    padding: $spacing-4;
+  }
+}
+
+.cta-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: $primary-500;
+  margin: 0 auto $spacing-3;
+}
+
+.cta-content h2 {
+  font-family: $font-heading;
+  font-size: 1.75rem;
+  color: $text-primary;
+  margin: 0 0 $spacing-2 0;
+
+  @media (max-width: 768px) {
+    font-size: 1.5rem;
+  }
+}
+
+.cta-content p {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0 0 $spacing-4 0;
+}
+
+.cta-content button {
+  height: 48px;
+  padding: 0 $spacing-6;
+  font-size: 1rem;
+  font-weight: 600;
+
+  mat-icon {
+    margin-right: $spacing-1;
+  }
+}

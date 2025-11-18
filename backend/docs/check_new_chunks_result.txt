@@ -1,9 +1,0 @@
-Traceback (most recent call last):
-  File "E:\DATT\chatbot_ui\backend\test_check_new_chunks_in_pinecone.py", line 94, in <module>
-    check_new_chunks()
-  File "E:\DATT\chatbot_ui\backend\test_check_new_chunks_in_pinecone.py", line 30, in check_new_chunks
-    print("\U0001f50d T∞m 5 chunks t\u1eeb tuition_2025.txt trong Pinecone\n")
-  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
-    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f50d' in position 0: character maps to <undefined>

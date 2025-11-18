@@ -1,0 +1,489 @@
+<div class="reports-container">
+  <mat-card class="header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>assessment</mat-icon>
+        Báo cáo & Thống kê
+      </mat-card-title>
+      <mat-card-subtitle>
+        Xem các báo cáo chi tiết về sinh viên, khóa học, giảng viên và điểm danh
+      </mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <mat-tab-group class="reports-tabs" animationDuration="300ms">
+    
+    <!-- System Overview Tab -->
+    <mat-tab label="Tổng quan Hệ thống">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Tổng quan Hệ thống</mat-card-title>
+            <div class="card-actions">
+              <mat-form-field appearance="outline" class="semester-filter">
+                <mat-label>Học kỳ</mat-label>
+                <input matInput [(ngModel)]="systemFilters.semester" placeholder="VD: HK1-2024">
+              </mat-form-field>
+              <button mat-raised-button color="primary" (click)="loadSystemOverview()">
+                <mat-icon>refresh</mat-icon>
+                Tải dữ liệu
+              </button>
+            </div>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div *ngIf="loadingStates.systemOverview" class="loading-spinner">
+              <mat-spinner diameter="50"></mat-spinner>
+              <p>Đang tải dữ liệu...</p>
+            </div>
+
+            <div *ngIf="!loadingStates.systemOverview && systemOverviewData" class="overview-grid">
+              <!-- Students Section -->
+              <mat-card class="stat-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon color="primary">school</mat-icon>
+                    Sinh viên
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span class="stat-label">Tổng số:</span>
+                    <span class="stat-value">{{ systemOverviewData.statistics.students.total | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Đang học:</span>
+                    <span class="stat-value active">{{ systemOverviewData.statistics.students.active | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Tạm nghỉ:</span>
+                    <span class="stat-value inactive">{{ systemOverviewData.statistics.students.inactive | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Đã tốt nghiệp:</span>
+                    <span class="stat-value graduated">{{ systemOverviewData.statistics.students.graduated | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Instructors Section -->
+              <mat-card class="stat-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon color="accent">person</mat-icon>
+                    Giảng viên
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span class="stat-label">Tổng số:</span>
+                    <span class="stat-value">{{ systemOverviewData.statistics.instructors.total | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Đang làm việc:</span>
+                    <span class="stat-value active">{{ systemOverviewData.statistics.instructors.active | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Courses Section -->
+              <mat-card class="stat-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon color="primary">menu_book</mat-icon>
+                    Khóa học
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span class="stat-label">Tổng số:</span>
+                    <span class="stat-value">{{ systemOverviewData.statistics.courses.total | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Đang hoạt động:</span>
+                    <span class="stat-value active">{{ systemOverviewData.statistics.courses.active | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Faculties Section -->
+              <mat-card class="stat-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon color="accent">business</mat-icon>
+                    Khoa/Viện
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span class="stat-label">Tổng số:</span>
+                    <span class="stat-value">{{ systemOverviewData.statistics.faculties.total | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Đang hoạt động:</span>
+                    <span class="stat-value active">{{ systemOverviewData.statistics.faculties.active | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Attendance Section -->
+              <mat-card class="stat-card full-width">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon color="primary">fact_check</mat-icon>
+                    Điểm danh
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span class="stat-label">Tổng số bản ghi:</span>
+                    <span class="stat-value">{{ systemOverviewData.statistics.attendance.total_records | number }}</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Tỷ lệ điểm danh:</span>
+                    <span class="stat-value">
+                      <mat-progress-bar 
+                        mode="determinate" 
+                        [value]="systemOverviewData.statistics.attendance.attendance_rate"
+                        color="primary">
+                      </mat-progress-bar>
+                      {{ systemOverviewData.statistics.attendance.attendance_rate | number:'1.1-1' }}%
+                    </span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Student Performance Tab -->
+    <mat-tab label="Thành tích Sinh viên">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Báo cáo Thành tích Sinh viên</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Filters -->
+            <div class="filters-row">
+              <mat-form-field appearance="outline">
+                <mat-label>ID Sinh viên</mat-label>
+                <input matInput type="number" [(ngModel)]="studentPerformanceFilters.student_id">
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>ID Ngành</mat-label>
+                <input matInput type="number" [(ngModel)]="studentPerformanceFilters.major_id">
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Học kỳ</mat-label>
+                <input matInput [(ngModel)]="studentPerformanceFilters.semester" placeholder="HK1-2024">
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Trạng thái</mat-label>
+                <mat-select [(ngModel)]="studentPerformanceFilters.status">
+                  <mat-option value="">Tất cả</mat-option>
+                  <mat-option value="active">Đang học</mat-option>
+                  <mat-option value="inactive">Tạm nghỉ</mat-option>
+                  <mat-option value="graduated">Đã tốt nghiệp</mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <button mat-raised-button color="primary" (click)="loadStudentPerformance()">
+                <mat-icon>search</mat-icon>
+                Tìm kiếm
+              </button>
+              
+              <button mat-button (click)="clearFilters('student')">
+                <mat-icon>clear</mat-icon>
+                Xóa bộ lọc
+              </button>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loadingStates.studentPerformance" class="loading-spinner">
+              <mat-spinner diameter="50"></mat-spinner>
+            </div>
+
+            <!-- Data Table -->
+            <div *ngIf="!loadingStates.studentPerformance && studentPerformanceData.length > 0" class="table-container">
+              <table mat-table [dataSource]="studentPerformanceData" class="full-width-table">
+                <ng-container matColumnDef="student_code">
+                  <th mat-header-cell *matHeaderCellDef>Mã SV</th>
+                  <td mat-cell *matCellDef="let row">{{ row.student_code }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="full_name">
+                  <th mat-header-cell *matHeaderCellDef>Họ tên</th>
+                  <td mat-cell *matCellDef="let row">{{ row.full_name }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="major">
+                  <th mat-header-cell *matHeaderCellDef>Ngành</th>
+                  <td mat-cell *matCellDef="let row">{{ row.major || 'N/A' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="attendance_rate">
+                  <th mat-header-cell *matHeaderCellDef>Tỷ lệ điểm danh</th>
+                  <td mat-cell *matCellDef="let row">
+                    <mat-progress-bar 
+                      mode="determinate" 
+                      [value]="row.attendance.attendance_rate"
+                      [color]="row.attendance.attendance_rate >= 80 ? 'primary' : 'warn'">
+                    </mat-progress-bar>
+                    {{ row.attendance.attendance_rate | number:'1.1-1' }}%
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+                  <td mat-cell *matCellDef="let row">
+                    <span [class]="'status-badge status-' + row.status">
+                      {{ row.status === 'active' ? 'Đang học' : 
+                         row.status === 'inactive' ? 'Tạm nghỉ' : 
+                         row.status === 'graduated' ? 'Đã tốt nghiệp' : row.status }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="studentPerformanceColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: studentPerformanceColumns;"></tr>
+              </table>
+            </div>
+
+            <div *ngIf="!loadingStates.studentPerformance && studentPerformanceData.length === 0" class="no-data">
+              <mat-icon>info</mat-icon>
+              <p>Không có dữ liệu. Nhấn "Tìm kiếm" để tải dữ liệu.</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Enrollment Trends Tab -->
+    <mat-tab label="Xu hướng Nhập học">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Xu hướng Nhập học theo Năm</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Filters -->
+            <div class="filters-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Năm từ</mat-label>
+                <input matInput type="number" [(ngModel)]="enrollmentFilters.year_from" placeholder="2020">
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Năm đến</mat-label>
+                <input matInput type="number" [(ngModel)]="enrollmentFilters.year_to" placeholder="2024">
+              </mat-form-field>
+              
+              <button mat-raised-button color="primary" (click)="loadEnrollmentTrends()">
+                <mat-icon>refresh</mat-icon>
+                Tải dữ liệu
+              </button>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loadingStates.enrollmentTrends" class="loading-spinner">
+              <mat-spinner diameter="50"></mat-spinner>
+            </div>
+
+            <!-- Chart -->
+            <div *ngIf="!loadingStates.enrollmentTrends && enrollmentTrendsData" class="chart-container">
+              <canvas 
+                baseChart
+                [data]="enrollmentChart"
+                [options]="enrollmentChartOptions"
+                [type]="enrollmentChartType">
+              </canvas>
+            </div>
+
+            <!-- Data Summary -->
+            <div *ngIf="!loadingStates.enrollmentTrends && enrollmentTrendsData" class="summary-grid">
+              <mat-card *ngFor="let trend of enrollmentTrendsData.trends" class="trend-card">
+                <mat-card-header>
+                  <mat-card-title>Năm {{ trend.year }}</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span>Tổng:</span>
+                    <strong>{{ trend.total }}</strong>
+                  </div>
+                  <div class="stat-row">
+                    <span>Đang học:</span>
+                    <strong class="active">{{ trend.active }}</strong>
+                  </div>
+                  <div class="stat-row">
+                    <span>Đã tốt nghiệp:</span>
+                    <strong class="graduated">{{ trend.graduated }}</strong>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Attendance Summary Tab -->
+    <mat-tab label="Tổng hợp Điểm danh">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Tổng hợp Điểm danh</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Filters -->
+            <div class="filters-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Từ ngày</mat-label>
+                <input matInput [matDatepicker]="pickerFrom" [(ngModel)]="attendanceFilters.date_from">
+                <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFrom></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Đến ngày</mat-label>
+                <input matInput [matDatepicker]="pickerTo" [(ngModel)]="attendanceFilters.date_to">
+                <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+                <mat-datepicker #pickerTo></mat-datepicker>
+              </mat-form-field>
+              
+              <button mat-raised-button color="primary" (click)="loadAttendanceSummary()">
+                <mat-icon>refresh</mat-icon>
+                Tải dữ liệu
+              </button>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loadingStates.attendanceSummary" class="loading-spinner">
+              <mat-spinner diameter="50"></mat-spinner>
+            </div>
+
+            <!-- Statistics -->
+            <div *ngIf="!loadingStates.attendanceSummary && attendanceSummaryData" class="stats-grid">
+              <mat-card class="stat-card">
+                <mat-card-content>
+                  <div class="stat-item">
+                    <span class="stat-label">Tổng số buổi:</span>
+                    <span class="stat-value">{{ attendanceSummaryData.overall_statistics.total_records | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="stat-card">
+                <mat-card-content>
+                  <div class="stat-item">
+                    <span class="stat-label">Có mặt:</span>
+                    <span class="stat-value active">{{ attendanceSummaryData.overall_statistics.present | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="stat-card">
+                <mat-card-content>
+                  <div class="stat-item">
+                    <span class="stat-label">Vắng:</span>
+                    <span class="stat-value inactive">{{ attendanceSummaryData.overall_statistics.absent | number }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="stat-card">
+                <mat-card-content>
+                  <div class="stat-item">
+                    <span class="stat-label">Tỷ lệ điểm danh:</span>
+                    <span class="stat-value">
+                      {{ attendanceSummaryData.overall_statistics.overall_attendance_rate | number:'1.1-1' }}%
+                    </span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+
+            <!-- Chart -->
+            <div *ngIf="!loadingStates.attendanceSummary && attendanceSummaryData" class="chart-container">
+              <canvas 
+                baseChart
+                [data]="attendanceChart"
+                [options]="attendanceChartOptions"
+                [type]="attendanceChartType">
+              </canvas>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Faculty Statistics Tab -->
+    <mat-tab label="Thống kê Khoa">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Thống kê theo Khoa/Viện</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Actions -->
+            <div class="filters-row">
+              <button mat-raised-button color="primary" (click)="loadFacultyStatistics()">
+                <mat-icon>refresh</mat-icon>
+                Tải dữ liệu
+              </button>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loadingStates.facultyStatistics" class="loading-spinner">
+              <mat-spinner diameter="50"></mat-spinner>
+            </div>
+
+            <!-- Chart -->
+            <div *ngIf="!loadingStates.facultyStatistics && facultyStatisticsData" class="chart-container">
+              <canvas 
+                baseChart
+                [data]="facultyChart"
+                [options]="facultyChartOptions"
+                [type]="facultyChartType">
+              </canvas>
+            </div>
+
+            <!-- Faculty Details -->
+            <div *ngIf="!loadingStates.facultyStatistics && facultyStatisticsData" class="faculty-grid">
+              <mat-card *ngFor="let faculty of facultyStatisticsData.faculties" class="faculty-card">
+                <mat-card-header>
+                  <mat-card-title>{{ faculty.faculty_name }}</mat-card-title>
+                  <mat-card-subtitle>{{ faculty.faculty_code }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="stat-row">
+                    <span>Số ngành:</span>
+                    <strong>{{ faculty.statistics.total_majors }}</strong>
+                  </div>
+                  <div class="stat-row">
+                    <span>Số sinh viên:</span>
+                    <strong>{{ faculty.statistics.total_students }}</strong>
+                  </div>
+                  <div class="stat-row">
+                    <span>TB/Ngành:</span>
+                    <strong>{{ faculty.statistics.average_students_per_major | number:'1.0-0' }}</strong>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

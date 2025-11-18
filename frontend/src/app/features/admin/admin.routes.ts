@@ -50,6 +50,34 @@ export const adminRoutes: Routes = [
       {
         path: 'majors',
         loadComponent: () => import('./major-management/major-management.component').then(m => m.MajorManagementComponent)
+      },
+      {
+        path: 'faculties',
+        loadComponent: () => import('./faculty-management/faculty-management.component').then(m => m.FacultyManagementComponent)
+      },
+      {
+        path: 'programs',
+        loadComponent: () => import('./program-management/program-management.component').then(m => m.ProgramManagementComponent)
+      },
+      {
+        path: 'courses',
+        loadComponent: () => import('./course-management/course-management.component').then(m => m.CourseManagementComponent)
+      },
+      {
+        path: 'schedules',
+        loadChildren: () => import('./schedule/schedule-module').then(m => m.ScheduleModule)
+      },
+      {
+        path: 'chatbot-analytics',
+        loadComponent: () => import('./chatbot-analytics/chatbot-analytics.component').then(m => m.ChatbotAnalyticsComponent)
+      },
+      {
+        path: 'knowledge-base',
+        loadComponent: () => import('./knowledge-base/knowledge-base.component').then(m => m.KnowledgeBaseComponent)
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./reports/reports').then(m => m.ReportsComponent)
       }
       // TODO: Add these routes after creating components:
       // {

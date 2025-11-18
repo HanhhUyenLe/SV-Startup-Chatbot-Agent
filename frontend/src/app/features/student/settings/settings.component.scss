@@ -1,0 +1,297 @@
+.settings-container {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.settings-header {
+  margin-bottom: 32px;
+  padding: 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  color: white;
+  box-shadow: 0 4px 16px rgba(103, 126, 234, 0.3);
+
+  h1 {
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 32px;
+    font-weight: 600;
+
+    mat-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.95;
+  }
+}
+
+.settings-tabs {
+  ::ng-deep {
+    .mat-mdc-tab-labels {
+      background: white;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .mat-mdc-tab-label {
+      font-size: 16px;
+      font-weight: 500;
+    }
+  }
+}
+
+.tab-content {
+  padding: 24px 0;
+}
+
+.settings-card {
+  mat-card-header {
+    margin-bottom: 24px;
+
+    [mat-card-avatar] {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      width: 56px;
+      height: 56px;
+    }
+
+    mat-card-title {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    mat-card-subtitle {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+    margin-top: 24px;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 160px;
+
+      mat-spinner {
+        margin: 0;
+      }
+    }
+  }
+}
+
+// Password Strength
+.password-strength {
+  margin: -12px 0 20px 0;
+
+  .strength-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .strength-bar {
+    height: 6px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+
+    .strength-fill {
+      height: 100%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+      border-radius: 3px;
+    }
+  }
+}
+
+// Preferences
+.preference-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  gap: 24px;
+
+  .preference-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #667eea;
+      flex-shrink: 0;
+    }
+
+    div {
+      strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 4px;
+        color: #333;
+      }
+
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: rgba(0, 0, 0, 0.6);
+      }
+    }
+  }
+
+  mat-form-field {
+    width: 180px;
+    margin: 0;
+  }
+
+  mat-slide-toggle {
+    ::ng-deep {
+      .mdc-switch {
+        --mdc-switch-selected-track-color: #667eea;
+        --mdc-switch-selected-handle-color: #667eea;
+      }
+    }
+  }
+}
+
+mat-divider {
+  margin: 0;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 16px;
+  }
+
+  .settings-header {
+    padding: 24px;
+
+    h1 {
+      font-size: 28px;
+    }
+  }
+
+  .settings-card {
+    mat-card-content {
+      padding: 16px;
+    }
+
+    .form-actions {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .preference-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    .preference-label {
+      width: 100%;
+    }
+
+    mat-form-field,
+    mat-slide-toggle {
+      width: 100%;
+      margin: 0;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-container {
+    padding: 12px;
+  }
+
+  .settings-header {
+    padding: 20px;
+
+    h1 {
+      font-size: 24px;
+      gap: 8px;
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .settings-card {
+    mat-card-content {
+      padding: 12px;
+    }
+  }
+
+  .settings-tabs {
+    ::ng-deep {
+      .mat-mdc-tab-label {
+        font-size: 14px;
+        padding: 0 16px;
+      }
+    }
+  }
+
+  .preference-item {
+    padding: 16px 0;
+
+    .preference-label {
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+
+      div {
+        strong {
+          font-size: 15px;
+        }
+
+        p {
+          font-size: 13px;
+        }
+      }
+    }
+  }
+}

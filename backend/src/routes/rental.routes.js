@@ -4,6 +4,7 @@
  */
 
 const express = require('express');
+
 const router = express.Router();
 const rentalController = require('../controllers/rental.controller');
 const { authenticate, isAdmin } = require('../middlewares/auth.middleware');

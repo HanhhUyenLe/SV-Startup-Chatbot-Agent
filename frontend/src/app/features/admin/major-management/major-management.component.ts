@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -82,6 +82,7 @@ export class MajorManagementComponent implements OnInit {
   private router = inject(Router);
   private toastr = inject(ToastrService);
   private dialog = inject(MatDialog);
+  private cdr = inject(ChangeDetectorRef);
 
   // Table configuration
   displayedColumns: string[] = ['id', 'code', 'name', 'degree_type', 'duration', 'student_count', 'status', 'actions'];
@@ -146,7 +147,9 @@ export class MajorManagementComponent implements OnInit {
         },
         error: (error) => {
           console.error('Load majors error:', error);
-          this.toastr.error('Không thể tải danh sách ngành', 'Lỗi');
+          setTimeout(() => {
+            this.toastr.error('Không thể tải danh sách ngành', 'Lỗi');
+          });
           this.isLoading = false;
         }
       });
@@ -191,7 +194,9 @@ export class MajorManagementComponent implements OnInit {
    * Create new major (placeholder - would open dialog or navigate to form)
    */
   createMajor(): void {
-    this.toastr.info('Tính năng tạo ngành mới đang được phát triển', 'Thông báo');
+    setTimeout(() => {
+      this.toastr.info('Tính năng tạo ngành mới đang được phát triển', 'Thông báo');
+    });
     // TODO: Open dialog or navigate to create form
     // this.router.navigate(['/admin/majors/create']);
   }
@@ -207,7 +212,10 @@ export class MajorManagementComponent implements OnInit {
    * Edit major (placeholder)
    */
   editMajor(major: Major): void {
-    this.toastr.info('Tính năng chỉnh sửa ngành đang được phát triển', 'Thông báo');
+    // Wrap toastr in setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      this.toastr.info('Tính năng chỉnh sửa ngành đang được phát triển', 'Thông báo');
+    });
     // TODO: Open dialog or navigate to edit form
     // this.router.navigate(['/admin/majors', major.id, 'edit']);
   }
@@ -217,10 +225,12 @@ export class MajorManagementComponent implements OnInit {
    */
   deleteMajor(major: Major): void {
     if (major.student_count && major.student_count > 0) {
-      this.toastr.warning(
-        `Không thể xóa ngành "${major.major_name}" vì có ${major.student_count} sinh viên đang theo học`,
-        'Cảnh báo'
-      );
+      setTimeout(() => {
+        this.toastr.warning(
+          `Không thể xóa ngành "${major.major_name}" vì có ${major.student_count} sinh viên đang theo học`,
+          'Cảnh báo'
+        );
+      });
       return;
     }
 
@@ -235,13 +245,17 @@ export class MajorManagementComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.toastr.success('Đã xóa ngành thành công', 'Thành công');
-            this.loadMajors();
+            setTimeout(() => {
+              this.toastr.success('Đã xóa ngành thành công', 'Thành công');
+              this.loadMajors();
+            });
           }
         },
         error: (error) => {
           console.error('Delete major error:', error);
-          this.toastr.error('Không thể xóa ngành', 'Lỗi');
+          setTimeout(() => {
+            this.toastr.error('Không thể xóa ngành', 'Lỗi');
+          });
         }
       });
   }
@@ -262,13 +276,17 @@ export class MajorManagementComponent implements OnInit {
     ).subscribe({
       next: (response) => {
         if (response.success) {
-          this.toastr.success(`Đã ${action} ngành thành công`, 'Thành công');
-          this.loadMajors();
+          setTimeout(() => {
+            this.toastr.success(`Đã ${action} ngành thành công`, 'Thành công');
+            this.loadMajors();
+          });
         }
       },
       error: (error) => {
         console.error('Toggle status error:', error);
-        this.toastr.error(`Không thể ${action} ngành`, 'Lỗi');
+        setTimeout(() => {
+          this.toastr.error(`Không thể ${action} ngành`, 'Lỗi');
+        });
       }
     });
   }

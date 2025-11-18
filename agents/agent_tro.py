@@ -354,24 +354,36 @@ class AgentTro:
             # ❌ Disabled: Chotot (API returns furniture/sales, not rooms)
             # ❌ Disabled: Muaban (React rendering, needs Selenium)
             
-            # INCREASED LIMITS: Mỗi nguồn cào 20+ phòng mỗi quận
-            # Target: 20 phòng/nguồn × 3 nguồn = 60 phòng/quận
+            # INCREASED LIMITS: Mỗi nguồn cào nhiều phòng hơn
+            # Target: Tùy theo limit parameter (20-100)
             # 
-            # Thực tế:
-            # - Thuephongtro: 20 phòng/trang (OK)
-            # - Alonhadat: 20 phòng/trang (OK, không pagination)
-            # - Phongtro123: Có duplicates cao (100 → 18 unique)
-            #   → Cần tăng limit lên 120 để đạt ~20 unique
+            # Phân bổ theo nguồn:
+            # - Phongtro123: Có duplicates cao → Cần 6x limit
+            # - Alonhadat: Limit thực tế ~2.5x
+            # - Thuephongtro: Limit thực tế ~1.5x
+            
+            # DYNAMIC LIMITS: Tăng theo limit parameter
             if district:
-                # Có filter quận: mỗi nguồn cào 20+ phòng
-                phongtro_limit = 120   # 120 raw → ~20 unique (do 82% duplicates)
-                alonhadat_limit = 50   # 50 limit → 20 actual (website limit)
-                thuephongtro_limit = 30  # 30 limit → 20 actual
+                # Có filter quận
+                phongtro_limit = min(limit * 6, 500)      # Max 500 để tránh scrape quá lâu
+                alonhadat_limit = min(limit * 2.5, 150)
+                thuephongtro_limit = min(limit * 1.5, 100)
             else:
-                # Không filter: tăng gấp đôi
-                phongtro_limit = 200   # Tăng để đạt nhiều unique hơn
-                alonhadat_limit = 80
-                thuephongtro_limit = 50
+                # Không filter: tăng thêm 50%
+                phongtro_limit = min(limit * 9, 800)
+                alonhadat_limit = min(limit * 3.5, 200)
+                thuephongtro_limit = min(limit * 2, 150)
+            
+            # Convert to int
+            phongtro_limit = int(phongtro_limit)
+            alonhadat_limit = int(alonhadat_limit)
+            thuephongtro_limit = int(thuephongtro_limit)
+            
+            print(f"🌐 SCRAPING LIMITS:", flush=True)
+            print(f"   Phongtro123: {phongtro_limit}", flush=True)
+            print(f"   Alonhadat: {alonhadat_limit}", flush=True)
+            print(f"   Thuephongtro: {thuephongtro_limit}", flush=True)
+            print(f"   Total target: {limit} phòng", flush=True)
             
             tasks = [
                 # self._scrape_chotot(district, min_price, max_price, min_area, max_area, extended_limit),  # DISABLED: Unsuitable API
@@ -418,17 +430,46 @@ class AgentTro:
             if keyword_removed > 0:
                 logger.info(f"❌ Keyword filter removed {keyword_removed} spam/invalid listings")
             
-            # Step 2: Price & Area filtering (CRITICAL FIX - Apply user's criteria!)
+            # Step 2: District, Price & Area filtering (CRITICAL FIX - Apply user's criteria!)
             criteria_filtered = keyword_filtered
             criteria_removed = 0
+            district_removed = 0
             
-            if min_price or max_price or min_area or max_area:
-                logger.info(f"🔍 Applying price/area criteria: price={min_price}-{max_price}, area={min_area}-{max_area}")
+            if district or min_price or max_price or min_area or max_area:
+                logger.info(f"🔍 Applying filters: district={district}, price={min_price}-{max_price}, area={min_area}-{max_area}")
                 
                 before_count = len(criteria_filtered)
                 criteria_filtered = []
                 
+                # Normalize district query for comparison
+                normalized_query_district = None
+                if district:
+                    normalized_query_district = unicodedata.normalize('NFC', district).lower().strip()
+                
                 for rental in keyword_filtered:
+                    # District filtering (CRITICAL FIX: Filter out wrong districts!)
+                    if district:
+                        normalized_rental_district = unicodedata.normalize('NFC', rental.district).lower().strip()
+                        
+                        # Check if districts match (substring or exact)
+                        district_match = (
+                            normalized_query_district in normalized_rental_district or
+                            normalized_rental_district in normalized_query_district
+                        )
+                        
+                        # Also try extracting district number for comparison
+                        if not district_match:
+                            query_num = re.search(r'qu[aậ]n\s*(\d{1,2})', normalized_query_district)
+                            rental_num = re.search(r'qu[aậ]n\s*(\d{1,2})', normalized_rental_district)
+                            
+                            if query_num and rental_num:
+                                district_match = (query_num.group(1) == rental_num.group(1))
+                        
+                        if not district_match:
+                            district_removed += 1
+                            logger.debug(f"❌ District mismatch: '{rental.title[:40]}' - '{normalized_rental_district}' != '{normalized_query_district}'")
+                            continue
+                    
                     # Price filtering
                     if min_price and rental.price < min_price:
                         criteria_removed += 1
@@ -451,9 +492,11 @@ class AgentTro:
                     # Passed all filters
                     criteria_filtered.append(rental)
                 
+                if district_removed > 0:
+                    logger.info(f"🗺️ District filter removed {district_removed} rentals (wrong district)")
                 if criteria_removed > 0:
                     logger.info(f"✂️ Criteria filter removed {criteria_removed} rentals (price/area mismatch)")
-                    logger.info(f"✅ {len(criteria_filtered)} rentals match user's criteria")
+                logger.info(f"✅ {len(criteria_filtered)} rentals match user's criteria")
             
             # Step 3: LLM validation (intelligent, final quality check)
             if self.use_llm and self.openai_client:
@@ -2188,15 +2231,26 @@ class AgentTro:
         Validate if rental is actually a room rental (not job post, product sale, etc.)
         
         Strategy (OPTIMIZED v2):
-        1. Title length validation (10-200 chars)
-        2. Whitelist override check
-        3. Blacklist keywords check
-        4. Required keywords check
-        5. Price validation (500k-25M VND)
+        1. URL Blacklist check (specific spam/promoted listings)
+        2. Title length validation (10-200 chars)
+        3. Whitelist override check
+        4. Blacklist keywords check
+        5. Required keywords check
+        6. Price validation (500k-25M VND)
         
         Returns:
             True if valid rental, False if spam/irrelevant
         """
+        
+        # 0. URL BLACKLIST - Block specific spam/promoted listings
+        BLACKLISTED_URLS = [
+            'phongtro123.com/cuc-pham-ktx-phong-tro-sang-xin-min-gia-sieu-re-thu-duc',  # Always shows up in wrong districts
+        ]
+        
+        for blacklisted_url in BLACKLISTED_URLS:
+            if rental.listing_url and blacklisted_url in rental.listing_url:
+                logger.debug(f"❌ Rejected (URL blacklisted): {rental.title[:50]} - {rental.listing_url}")
+                return False
         
         title_lower = rental.title.lower().strip()
         

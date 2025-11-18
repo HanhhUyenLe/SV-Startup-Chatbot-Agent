@@ -1,0 +1,353 @@
+<!-- ========================================
+     STUDENT PROFILE PAGE
+     - Photo section with upload
+     - Personal info (editable)
+     - Academic info (read-only)
+     - Change password button
+     ======================================== -->
+
+<div class="profile-container">
+  
+  <!-- ============ LOADING STATE ============ -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Đang tải thông tin...</p>
+    </div>
+  }
+
+  <!-- ============ PROFILE CONTENT ============ -->
+  @if (!isLoading() && currentUser()) {
+    <div class="profile-content">
+
+      <!-- LEFT COLUMN: Photo & Quick Info -->
+      <div class="profile-sidebar">
+        
+        <!-- Photo Card -->
+        <mat-card class="photo-card">
+          <mat-card-content>
+            <div class="photo-section">
+              <!-- Avatar Display -->
+              <div class="avatar-container">
+                @if (photoPreview()) {
+                  <img [src]="photoPreview()" alt="Avatar" class="avatar-image" />
+                } @else {
+                  <div class="avatar-placeholder">
+                    <mat-icon>person</mat-icon>
+                    <span>{{ getUserInitials() }}</span>
+                  </div>
+                }
+                
+                <!-- Upload Progress Overlay -->
+                @if (isUploadingPhoto()) {
+                  <div class="upload-overlay">
+                    <mat-spinner diameter="40"></mat-spinner>
+                  </div>
+                }
+              </div>
+
+              <!-- Photo Actions -->
+              <div class="photo-actions">
+                <input
+                  type="file"
+                  #photoInput
+                  accept="image/jpeg,image/jpg,image/png,image/gif"
+                  (change)="onPhotoSelected($event)"
+                  hidden
+                />
+                
+                <button
+                  mat-raised-button
+                  color="primary"
+                  (click)="photoInput.click()"
+                  [disabled]="isUploadingPhoto()"
+                >
+                  <mat-icon>upload</mat-icon>
+                  Chọn ảnh
+                </button>
+
+                @if (selectedPhotoFile) {
+                  <button
+                    mat-raised-button
+                    color="accent"
+                    (click)="uploadAvatar()"
+                    [disabled]="isUploadingPhoto()"
+                  >
+                    <mat-icon>save</mat-icon>
+                    Lưu ảnh
+                  </button>
+                }
+              </div>
+
+              <p class="photo-hint">
+                <mat-icon>info</mat-icon>
+                JPG, PNG, GIF. Tối đa 2MB
+              </p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Quick Info Card -->
+        <mat-card class="quick-info-card">
+          <mat-card-header>
+            <mat-card-title>Thông tin nhanh</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="info-item">
+              <mat-icon>badge</mat-icon>
+              <div>
+                <label>Mã sinh viên</label>
+                <span>{{ currentUser()?.student?.student_code || 'N/A' }}</span>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="info-item">
+              <mat-icon>school</mat-icon>
+              <div>
+                <label>Năm học</label>
+                <span>Năm {{ getYearLevel() }}</span>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="info-item">
+              <mat-icon>class</mat-icon>
+              <div>
+                <label>Ngành</label>
+                <span>{{ currentUser()?.student?.major?.name || 'Chưa xác định' }}</span>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="info-item">
+              <mat-icon>verified</mat-icon>
+              <div>
+                <label>Trạng thái</label>
+                <mat-chip [color]="statusColors[currentUser()?.student?.status || 'active']">
+                  {{ statusLabels[currentUser()?.student?.status || 'active'] }}
+                </mat-chip>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- RIGHT COLUMN: Profile Form -->
+      <div class="profile-main">
+        
+        <!-- Personal Info Card -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div class="card-header-content">
+              <div>
+                <mat-card-title>Thông tin cá nhân</mat-card-title>
+                <mat-card-subtitle>Cập nhật thông tin liên hệ của bạn</mat-card-subtitle>
+              </div>
+              
+              <div class="header-actions">
+                @if (!isEditMode()) {
+                  <button mat-raised-button color="primary" (click)="toggleEditMode()">
+                    <mat-icon>edit</mat-icon>
+                    Chỉnh sửa
+                  </button>
+                } @else {
+                  <button mat-button (click)="toggleEditMode()">
+                    <mat-icon>close</mat-icon>
+                    Hủy
+                  </button>
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="saveProfile()"
+                    [disabled]="profileForm.invalid || isSaving()"
+                  >
+                    @if (isSaving()) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    } @else {
+                      <mat-icon>save</mat-icon>
+                    }
+                    Lưu thay đổi
+                  </button>
+                }
+              </div>
+            </div>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="profileForm" class="profile-form">
+              
+              <!-- Full Name -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Họ và tên</mat-label>
+                <input matInput formControlName="full_name" />
+                <mat-icon matPrefix>person</mat-icon>
+                @if (profileForm.get('full_name')?.hasError('required')) {
+                  <mat-error>Họ tên là bắt buộc</mat-error>
+                }
+                @if (profileForm.get('full_name')?.hasError('minlength')) {
+                  <mat-error>Họ tên phải có ít nhất 3 ký tự</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Email (Read-only) -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" readonly />
+                <mat-icon matPrefix>email</mat-icon>
+                <mat-hint>Email không thể thay đổi</mat-hint>
+              </mat-form-field>
+
+              <!-- Phone -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Số điện thoại</mat-label>
+                <input matInput formControlName="phone" type="tel" placeholder="0123456789" />
+                <mat-icon matPrefix>phone</mat-icon>
+                @if (profileForm.get('phone')?.hasError('pattern')) {
+                  <mat-error>Số điện thoại phải có 10 chữ số</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Date of Birth -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Ngày sinh</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="date_of_birth" />
+                <mat-icon matPrefix>cake</mat-icon>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+              </mat-form-field>
+
+              <!-- Gender -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Giới tính</mat-label>
+                <mat-select formControlName="gender">
+                  @for (option of genderOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>wc</mat-icon>
+              </mat-form-field>
+
+              <!-- Address -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Địa chỉ</mat-label>
+                <textarea
+                  matInput
+                  formControlName="address"
+                  rows="3"
+                  placeholder="Nhập địa chỉ hiện tại"
+                ></textarea>
+                <mat-icon matPrefix>home</mat-icon>
+              </mat-form-field>
+
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Academic Info Card (Read-only) -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>Thông tin học tập</mat-card-title>
+            <mat-card-subtitle>Thông tin này không thể chỉnh sửa</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="readonly-grid">
+              
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>badge</mat-icon>
+                  Mã sinh viên
+                </label>
+                <span>{{ currentUser()?.student?.student_code || 'N/A' }}</span>
+              </div>
+
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>calendar_today</mat-icon>
+                  Năm nhập học
+                </label>
+                <span>{{ currentUser()?.student?.enrollment_year || 'N/A' }}</span>
+              </div>
+
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>school</mat-icon>
+                  Năm học hiện tại
+                </label>
+                <span>Năm {{ getYearLevel() }}</span>
+              </div>
+
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>class</mat-icon>
+                  Ngành học
+                </label>
+                <span>{{ currentUser()?.student?.major?.name || 'Chưa xác định' }}</span>
+              </div>
+
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>grade</mat-icon>
+                  GPA
+                </label>
+                <span>{{ currentUser()?.student?.gpa ? (+currentUser()!.student!.gpa).toFixed(2) : 'N/A' }}</span>
+              </div>
+
+              <div class="readonly-item">
+                <label>
+                  <mat-icon>verified</mat-icon>
+                  Trạng thái
+                </label>
+                <mat-chip [color]="statusColors[currentUser()?.student?.status || 'active']">
+                  {{ statusLabels[currentUser()?.student?.status || 'active'] }}
+                </mat-chip>
+              </div>
+
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Security Card -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>Bảo mật</mat-card-title>
+            <mat-card-subtitle>Quản lý mật khẩu và bảo mật tài khoản</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="security-section">
+              <div class="security-item">
+                <mat-icon>lock</mat-icon>
+                <div class="security-info">
+                  <h4>Mật khẩu</h4>
+                  <p>Đổi mật khẩu để bảo mật tài khoản</p>
+                </div>
+                <button mat-raised-button color="primary" (click)="openChangePasswordDialog()">
+                  <mat-icon>key</mat-icon>
+                  Đổi mật khẩu
+                </button>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="security-item">
+                <mat-icon>schedule</mat-icon>
+                <div class="security-info">
+                  <h4>Đăng nhập gần nhất</h4>
+                  <p>{{ currentUser()?.last_login ? (currentUser()?.last_login | date:'dd/MM/yyyy HH:mm') : 'Chưa có thông tin' }}</p>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+
+    </div>
+  }
+
+</div>

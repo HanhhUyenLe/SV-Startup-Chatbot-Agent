@@ -1,0 +1,250 @@
+/**
+ * Student Layout Styles
+ * 
+ * Responsive layout với:
+ * - Desktop: Sidebar fixed bên trái (240px)
+ * - Tablet: Sidebar collapse, hover to expand
+ * - Mobile: Hamburger menu, overlay sidebar
+ */
+
+.sidenav-container {
+  height: 100vh;
+  overflow: hidden;
+}
+
+// ==================== SIDEBAR ====================
+.sidenav {
+  width: 240px;
+  box-shadow: 3px 0 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+
+  // Sidebar Header
+  .sidenav-header {
+    padding: 24px 16px;
+    text-align: center;
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    color: white;
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 8px;
+      border-radius: 50%;
+      object-fit: contain;
+      background-color: white;
+      padding: 4px;
+    }
+
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .student-code {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+  }
+
+  // Navigation List
+  mat-nav-list {
+    padding-top: 16px;
+    flex: 1;
+    overflow-y: auto;
+
+    a {
+      margin: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+
+      &:hover:not(.active) {
+        background-color: rgba(0, 0, 0, 0.04);
+      }
+
+      // Active route
+      &.active {
+        background-color: rgba(25, 118, 210, 0.1);
+        color: #1976d2;
+        
+        mat-icon {
+          color: #1976d2;
+        }
+      }
+
+      // Logout button special styling
+      &.logout-button {
+        color: #f44336;
+        
+        mat-icon {
+          color: #f44336;
+        }
+
+        &:hover {
+          background-color: rgba(244, 67, 54, 0.1);
+        }
+      }
+    }
+  }
+
+  // Sidebar Footer
+  .sidenav-footer {
+    padding: 16px;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+    background-color: #fafafa;
+
+    p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: #757575;
+    }
+
+    .copyright {
+      font-weight: 500;
+    }
+
+    .version {
+      opacity: 0.7;
+    }
+  }
+}
+
+// ==================== TOOLBAR ====================
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  .toolbar-title {
+    font-weight: 500;
+    font-size: 18px;
+
+    @media (max-width: 600px) {
+      font-size: 16px;
+    }
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  // User Button
+  .user-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .user-name {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      @media (max-width: 768px) {
+        display: none;
+      }
+    }
+
+    mat-icon {
+      margin-left: -4px;
+    }
+  }
+}
+
+// ==================== USER MENU ====================
+.user-menu-header {
+  padding: 16px !important;
+  cursor: default;
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    strong {
+      font-size: 14px;
+      color: #212121;
+    }
+
+    small {
+      font-size: 12px;
+      color: #757575;
+    }
+  }
+}
+
+// ==================== MAIN CONTENT ====================
+.main-content {
+  padding: 24px;
+  min-height: calc(100vh - 64px);
+  background-color: #fafafa;
+  overflow-y: auto;
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+
+  // Loading State
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    gap: 16px;
+
+    p {
+      color: #757575;
+      margin: 0;
+    }
+  }
+}
+
+// ==================== UTILITY CLASSES ====================
+.my-3 {
+  margin: 16px 0;
+}
+
+// ==================== RESPONSIVE ADJUSTMENTS ====================
+
+// Tablet
+@media (max-width: 960px) {
+  .sidenav {
+    width: 220px;
+  }
+}
+
+// Mobile
+@media (max-width: 600px) {
+  .main-content {
+    padding: 12px;
+  }
+
+  .toolbar {
+    .toolbar-title {
+      font-size: 14px;
+    }
+  }
+}
+
+// ==================== DARK MODE SUPPORT (Future) ====================
+@media (prefers-color-scheme: dark) {
+  // TODO: Implement dark mode styles
+  // .sidenav {
+  //   background-color: #1e1e1e;
+  //   color: #fff;
+  // }
+}

@@ -22,7 +22,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 // Services & Models
-import { StudentService, MajorService } from '../../../core/services';
+import { StudentService, MajorService, LoadingService } from '../../../core/services';
 import { BatchUpdateDialog } from '../batch-update-dialog/batch-update-dialog';
 import { Student } from '../../../shared/models/student.model';
 import { Major } from '../../../shared/models/major.model';
@@ -57,6 +57,7 @@ import { ApiResponse } from '../../../shared/models/api-response.model';
 export class StudentList implements OnInit {
   private studentService = inject(StudentService);
   private majorService = inject(MajorService);
+  private loadingService = inject(LoadingService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
@@ -97,6 +98,10 @@ export class StudentList implements OnInit {
   sortOrder = signal<'asc' | 'desc'>('desc');
 
   ngOnInit(): void {
+    // Force reset loading overlay (safety)
+    this.loadingService.reset();
+    console.log('🔄 StudentList initialized - loading reset');
+    
     this.loadMajors();
     this.loadStudents();
   }
@@ -418,5 +423,53 @@ export class StudentList implements OnInit {
       'suspended': 'Đình chỉ'
     };
     return labelMap[status] || status;
+  }
+
+  /**
+   * Get full photo URL
+   */
+  getPhotoUrl(photoUrl?: string): string {
+    if (!photoUrl) {
+      return 'assets/images/default-avatar.svg';
+    }
+    // If it's a relative path, prepend the backend URL
+    if (photoUrl.startsWith('/uploads/')) {
+      return `http://localhost:3000${photoUrl}`;
+    }
+    return photoUrl;
+  }
+
+  /**
+   * Handle image load error
+   */
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+    // The placeholder will show instead
+  }
+
+  /**
+   * Format GPA value (handle string/number conversion)
+   */
+  formatGPA(gpa: any): string {
+    if (gpa === null || gpa === undefined || gpa === '') {
+      return 'N/A';
+    }
+    const numGPA = typeof gpa === 'string' ? parseFloat(gpa) : gpa;
+    if (isNaN(numGPA)) {
+      return 'N/A';
+    }
+    return numGPA.toFixed(2);
+  }
+
+  /**
+   * Get GPA numeric value for comparison
+   */
+  getGPAValue(gpa: any): number {
+    if (gpa === null || gpa === undefined || gpa === '') {
+      return 0;
+    }
+    const numGPA = typeof gpa === 'string' ? parseFloat(gpa) : gpa;
+    return isNaN(numGPA) ? 0 : numGPA;
   }
 }

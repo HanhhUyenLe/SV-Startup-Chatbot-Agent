@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -73,7 +73,8 @@ export class StudentDetail implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private studentService: StudentService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private cdr: ChangeDetectorRef
   ) {
     this.studentForm = this.fb.group({
       student_code: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,20}$/)]],
@@ -114,11 +115,13 @@ export class StudentDetail implements OnInit {
           this.populateForm(response.data);
         }
         this.isLoading.set(false);
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Failed to load student:', error);
         this.toastr.error('Không thể tải thông tin sinh viên', 'Lỗi');
         this.isLoading.set(false);
+        this.cdr.detectChanges();
         this.router.navigate(['/admin/students']);
       }
     });
@@ -150,6 +153,7 @@ export class StudentDetail implements OnInit {
     if (student.photo_url) {
       this.photoPreview = student.photo_url;
     }
+    this.cdr.detectChanges();
   }
 
   toggleEditMode(): void {
@@ -185,6 +189,7 @@ export class StudentDetail implements OnInit {
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.photoPreview = e.target.result;
+        this.cdr.detectChanges();
       };
       reader.readAsDataURL(file);
     }
@@ -205,11 +210,13 @@ export class StudentDetail implements OnInit {
           this.selectedFile = null;
         }
         this.isSaving.set(false);
+        this.cdr.detectChanges();
       },
       error: (error: any) => {
         console.error('Photo upload failed:', error);
         this.toastr.error('Không thể tải ảnh lên', 'Lỗi');
         this.isSaving.set(false);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -224,21 +231,51 @@ export class StudentDetail implements OnInit {
     this.isSaving.set(true);
     const formData = this.studentForm.value;
 
+    // Format date_of_birth to ISO string if exists
+    if (formData.date_of_birth) {
+      formData.date_of_birth = new Date(formData.date_of_birth).toISOString().split('T')[0];
+    }
+
     if (this.studentId) {
-      // Update existing student
-      this.studentService.updateStudent(this.studentId, formData).subscribe({
+      // Update existing student - only send allowed fields
+      const updateData: any = {};
+      
+      // User fields (can be updated)
+      if (formData.full_name) updateData.full_name = formData.full_name;
+      if (formData.email) updateData.email = formData.email;
+      
+      // Student fields (can be updated)
+      if (formData.major_id) updateData.major_id = parseInt(formData.major_id, 10);
+      if (formData.phone) updateData.phone = formData.phone;
+      if (formData.address) updateData.address = formData.address;
+      if (formData.date_of_birth) updateData.date_of_birth = formData.date_of_birth;
+      if (formData.gender) updateData.gender = formData.gender;
+      if (formData.status) updateData.status = formData.status;
+      if (formData.gpa !== null && formData.gpa !== undefined && formData.gpa !== '') {
+        updateData.gpa = parseFloat(formData.gpa);
+      }
+      if (formData.enrollment_year) updateData.enrollment_year = parseInt(formData.enrollment_year, 10);
+
+      this.studentService.updateStudent(this.studentId, updateData).subscribe({
         next: (response) => {
           if (response.success) {
             this.toastr.success('Đã cập nhật thông tin sinh viên', 'Thành công');
             this.isEditMode.set(false);
-            this.loadStudent();
+            this.isSaving.set(false);
+            // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+            setTimeout(() => {
+              this.loadStudent();
+            }, 0);
+          } else {
+            this.isSaving.set(false);
           }
-          this.isSaving.set(false);
+          this.cdr.detectChanges();
         },
         error: (error) => {
           console.error('Update failed:', error);
           this.toastr.error('Không thể cập nhật thông tin', 'Lỗi');
           this.isSaving.set(false);
+          this.cdr.detectChanges();
         }
       });
     } else {
@@ -250,11 +287,13 @@ export class StudentDetail implements OnInit {
             this.router.navigate(['/admin/students', response.data.id]);
           }
           this.isSaving.set(false);
+          this.cdr.detectChanges();
         },
         error: (error) => {
           console.error('Create failed:', error);
           this.toastr.error('Không thể tạo sinh viên', 'Lỗi');
           this.isSaving.set(false);
+          this.cdr.detectChanges();
         }
       });
     }
@@ -274,10 +313,12 @@ export class StudentDetail implements OnInit {
           this.toastr.success('Đã xóa sinh viên', 'Thành công');
           this.router.navigate(['/admin/students']);
         }
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Delete failed:', error);
         this.toastr.error('Không thể xóa sinh viên', 'Lỗi');
+        this.cdr.detectChanges();
       }
     });
   }

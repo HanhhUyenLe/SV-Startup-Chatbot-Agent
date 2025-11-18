@@ -1,0 +1,409 @@
+@import '../../../../styles/design-tokens.scss';
+
+.hero-section {
+  background: $primary-gradient;
+  padding: $spacing-24 $spacing-6;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  .hero-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 80px;
+    color: $white;
+    margin: 0 auto $spacing-6;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .hero-title {
+    font-size: $font-4xl;
+    font-weight: 700;
+    color: $white;
+    margin: 0 0 $spacing-4;
+  }
+
+  .hero-subtitle {
+    font-size: $font-lg;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+}
+
+.features-section {
+  padding: $spacing-20 $spacing-6;
+  background: $bg-page;
+
+  .section-title {
+    font-size: $font-3xl;
+    font-weight: 700;
+    color: $text-primary;
+    text-align: center;
+    margin: 0 0 $spacing-3;
+  }
+
+  .section-subtitle {
+    font-size: $font-lg;
+    color: $text-secondary;
+    text-align: center;
+    margin: 0 0 $spacing-12;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: $spacing-8;
+  }
+
+  .feature-card {
+    padding: $spacing-8;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-md;
+    transition: $transition-medium;
+    border: 2px solid transparent;
+
+    &:hover {
+      transform: translateY(-8px);
+      box-shadow: $shadow-xl;
+      border-color: $primary-start;
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: $radius-full;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto $spacing-6;
+
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        color: $white;
+      }
+    }
+
+    .feature-title {
+      font-size: $font-xl;
+      font-weight: 600;
+      color: $text-primary;
+      text-align: center;
+      margin: 0 0 $spacing-3;
+    }
+
+    .feature-description {
+      font-size: $font-base;
+      color: $text-secondary;
+      text-align: center;
+      margin: 0 0 $spacing-6;
+    }
+
+    .feature-benefits {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 $spacing-6;
+
+      li {
+        display: flex;
+        align-items: flex-start;
+        gap: $spacing-2;
+        padding: $spacing-2 0;
+        font-size: $font-sm;
+        color: $text-secondary;
+
+        mat-icon {
+          color: $success;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    .learn-more-btn {
+      width: 100%;
+      font-weight: 600;
+
+      mat-icon {
+        margin-left: $spacing-2;
+      }
+    }
+  }
+}
+
+.platform-section {
+  padding: $spacing-20 $spacing-6;
+  background: $white;
+
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: $spacing-10;
+  }
+
+  .platform-card {
+    border-radius: $radius-lg;
+    overflow: hidden;
+    box-shadow: $shadow-lg;
+    transition: $transition-medium;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: $shadow-xl;
+    }
+
+    .platform-image {
+      height: 300px;
+      background: linear-gradient(135deg, rgba($primary-start, 0.1) 0%, rgba($primary-end, 0.1) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 3px solid $primary-start;
+
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    mat-card-content {
+      padding: $spacing-8;
+
+      .platform-title {
+        font-size: $font-2xl;
+        font-weight: 600;
+        color: $text-primary;
+        margin: 0 0 $spacing-3;
+      }
+
+      .platform-description {
+        font-size: $font-base;
+        color: $text-secondary;
+        margin: 0 0 $spacing-4;
+      }
+
+      .platform-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+          display: flex;
+          align-items: center;
+          gap: $spacing-2;
+          padding: $spacing-2 0;
+          font-size: $font-sm;
+          color: $text-secondary;
+
+          mat-icon {
+            color: $primary-start;
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+      }
+    }
+  }
+}
+
+.tech-section {
+  padding: $spacing-20 $spacing-6;
+  background: linear-gradient(180deg, $white 0%, rgba($primary-start, 0.03) 100%);
+
+  .tech-tabs {
+    margin-top: $spacing-8;
+
+    ::ng-deep .mat-mdc-tab-label {
+      min-width: 150px;
+      font-weight: 600;
+
+      mat-icon {
+        margin-right: $spacing-2;
+      }
+    }
+  }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: $spacing-6;
+    padding: $spacing-8 0;
+  }
+
+  .tech-card {
+    padding: $spacing-6;
+    text-align: center;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+    transition: $transition-medium;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: $shadow-md;
+    }
+
+    .tech-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: $primary-start;
+      margin: 0 auto $spacing-4;
+    }
+
+    .tech-name {
+      font-size: $font-lg;
+      font-weight: 600;
+      color: $text-primary;
+      margin: 0 0 $spacing-2;
+    }
+
+    .tech-description {
+      font-size: $font-sm;
+      color: $text-secondary;
+      margin: 0;
+    }
+  }
+}
+
+.benefits-section {
+  padding: $spacing-20 $spacing-6;
+  background: $white;
+
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: $spacing-8;
+  }
+
+  .benefit-item {
+    text-align: center;
+    padding: $spacing-6;
+
+    .benefit-icon {
+      width: 64px;
+      height: 64px;
+      font-size: 64px;
+      color: $primary-start;
+      margin: 0 auto $spacing-4;
+    }
+
+    h3 {
+      font-size: $font-xl;
+      font-weight: 600;
+      color: $text-primary;
+      margin: 0 0 $spacing-2;
+    }
+
+    p {
+      font-size: $font-base;
+      color: $text-secondary;
+      margin: 0;
+    }
+  }
+}
+
+.cta-section {
+  background: $primary-gradient;
+  padding: $spacing-24 $spacing-6;
+  text-align: center;
+
+  .cta-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 80px;
+    color: $white;
+    margin: 0 auto $spacing-6;
+    animation: rotate 3s linear infinite;
+  }
+
+  .cta-title {
+    font-size: $font-4xl;
+    font-weight: 700;
+    color: $white;
+    margin: 0 0 $spacing-4;
+  }
+
+  .cta-text {
+    font-size: $font-lg;
+    color: rgba(255, 255, 255, 0.95);
+    margin: 0 0 $spacing-8;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: $spacing-4;
+    justify-content: center;
+
+    button {
+      padding: $spacing-4 $spacing-8;
+      font-weight: 600;
+      border-radius: $radius-full;
+      box-shadow: $shadow-lg;
+
+      mat-icon {
+        margin-right: $spacing-2;
+      }
+
+      &.cta-btn-primary:hover {
+        transform: translateY(-4px);
+        box-shadow: $shadow-xl;
+      }
+
+      &.cta-btn-secondary {
+        background: $white;
+        color: $primary-start;
+
+        &:hover {
+          transform: translateY(-4px);
+        }
+      }
+    }
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: $spacing-16 $spacing-4;
+
+    .hero-title {
+      font-size: $font-2xl;
+    }
+  }
+
+  .features-section,
+  .platform-section,
+  .tech-section,
+  .benefits-section {
+    padding: $spacing-12 $spacing-4;
+  }
+
+  .features-grid,
+  .platform-grid,
+  .benefits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-buttons {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

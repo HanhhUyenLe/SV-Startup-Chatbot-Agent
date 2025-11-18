@@ -56,21 +56,59 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Graduated Students Card -->
-    <mat-card class="stat-card graduated-card">
+    <!-- Total Faculties Card (NEW) -->
+    <mat-card class="stat-card faculties-card">
       <mat-card-header>
-        <div class="stat-icon graduated-icon">
-          <mat-icon>workspace_premium</mat-icon>
+        <div class="stat-icon faculties-icon">
+          <mat-icon>business</mat-icon>
         </div>
       </mat-card-header>
       <mat-card-content>
-        <div class="stat-value">{{ stats.graduatedStudents }}</div>
-        <div class="stat-label">Đã tốt nghiệp</div>
-        @if (stats.totalStudents > 0) {
-          <div class="stat-percentage">
-            {{ (stats.graduatedStudents / stats.totalStudents * 100).toFixed(1) }}%
-          </div>
-        }
+        <div class="stat-value">{{ stats.totalFaculties }}</div>
+        <div class="stat-label">Khoa/Viện</div>
+        <a routerLink="/admin/faculties" class="stat-link">Xem chi tiết →</a>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Total Majors Card -->
+    <mat-card class="stat-card majors-card">
+      <mat-card-header>
+        <div class="stat-icon majors-icon">
+          <mat-icon>category</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.totalMajors }}</div>
+        <div class="stat-label">Ngành học</div>
+        <a routerLink="/admin/majors" class="stat-link">Quản lý →</a>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Total News Card (NEW) -->
+    <mat-card class="stat-card news-card">
+      <mat-card-header>
+        <div class="stat-icon news-icon">
+          <mat-icon>article</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.totalNews }}</div>
+        <div class="stat-label">Tin tức</div>
+        <div class="stat-badge">+{{ moduleStats.news.thisWeek }} tuần này</div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Chatbot Conversations Card (NEW) -->
+    <mat-card class="stat-card chatbot-card">
+      <mat-card-header>
+        <div class="stat-icon chatbot-icon">
+          <mat-icon>chat</mat-icon>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="stat-value">{{ stats.totalChatConversations }}</div>
+        <div class="stat-label">Hội thoại Chatbot</div>
+        <div class="stat-badge success">{{ moduleStats.chatbot.satisfactionRate }}% hài lòng</div>
       </mat-card-content>
     </mat-card>
 
@@ -82,7 +120,7 @@
         </div>
       </mat-card-header>
       <mat-card-content>
-        <div class="stat-value">{{ stats.averageGPA.toFixed(2) }}</div>
+        <div class="stat-value">{{ (+stats.averageGPA).toFixed(2) }}</div>
         <div class="stat-label">GPA trung bình</div>
         <div class="gpa-rating" [ngClass]="{
           'excellent': stats.averageGPA >= 3.5,
@@ -107,66 +145,50 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Total Majors Card -->
-    <mat-card class="stat-card majors-card">
+    <!-- Pending Tasks Card (NEW) -->
+    <mat-card class="stat-card pending-card">
       <mat-card-header>
-        <div class="stat-icon majors-icon">
-          <mat-icon>category</mat-icon>
+        <div class="stat-icon pending-icon">
+          <mat-icon>pending_actions</mat-icon>
         </div>
       </mat-card-header>
       <mat-card-content>
-        <div class="stat-value">{{ stats.totalMajors }}</div>
-        <div class="stat-label">Tổng số ngành</div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Inactive Students Card -->
-    <mat-card class="stat-card inactive-card">
-      <mat-card-header>
-        <div class="stat-icon inactive-icon">
-          <mat-icon>pause_circle</mat-icon>
-        </div>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="stat-value">{{ stats.inactiveStudents }}</div>
-        <div class="stat-label">Tạm nghỉ</div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Suspended Students Card -->
-    <mat-card class="stat-card suspended-card">
-      <mat-card-header>
-        <div class="stat-icon suspended-icon">
-          <mat-icon>block</mat-icon>
-        </div>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="stat-value">{{ stats.suspendedStudents }}</div>
-        <div class="stat-label">Đình chỉ</div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Quick Actions Card -->
-    <mat-card class="stat-card actions-card">
-      <mat-card-header>
-        <div class="stat-icon actions-icon">
-          <mat-icon>bolt</mat-icon>
-        </div>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="quick-actions">
-          <button mat-stroked-button routerLink="/admin/students" color="primary">
-            <mat-icon>list</mat-icon>
-            Danh sách
-          </button>
-          <button mat-stroked-button routerLink="/admin/students/import" color="accent">
-            <mat-icon>upload_file</mat-icon>
-            Import
-          </button>
-        </div>
+        <div class="stat-value">{{ stats.pendingTasks }}</div>
+        <div class="stat-label">Công việc chờ</div>
+        @if (stats.pendingTasks > 0) {
+          <div class="stat-badge warning">Cần xử lý</div>
+        } @else {
+          <div class="stat-badge success">Hoàn thành</div>
+        }
       </mat-card-content>
     </mat-card>
   </div>
+
+  <!-- Recent Activities Section (NEW) -->
+  @if (recentActivities && recentActivities.length > 0) {
+    <div class="section-title">
+      <mat-icon>history</mat-icon>
+      <h2>Hoạt động gần đây</h2>
+    </div>
+
+    <mat-card class="activities-card">
+      <mat-card-content>
+        <div class="activities-list">
+          @for (activity of recentActivities; track activity.id) {
+            <div class="activity-item" [ngClass]="'status-' + activity.status">
+              <div class="activity-icon" [ngClass]="'icon-' + activity.status">
+                <mat-icon>{{ activity.icon }}</mat-icon>
+              </div>
+              <div class="activity-content">
+                <div class="activity-message">{{ activity.message }}</div>
+                <div class="activity-time">{{ getRelativeTime(activity.timestamp) }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
 
   <!-- Charts Section -->
   <div class="charts-section">

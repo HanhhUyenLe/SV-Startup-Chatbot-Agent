@@ -137,8 +137,8 @@
               <div class="academic-stats">
                 <!-- GPA Display -->
                 <div class="gpa-display">
-                  <div class="gpa-value" [style.color]="getGpaColor(studentData()!.gpa || 0) === 'primary' ? '#667eea' : (getGpaColor(studentData()!.gpa || 0) === 'accent' ? '#4caf50' : '#ff9800')">
-                    {{ studentData()!.gpa?.toFixed(2) || '0.00' }}
+                  <div class="gpa-value" [style.color]="getGpaColor(studentData()?.gpa || 0) === 'primary' ? '#667eea' : (getGpaColor(studentData()?.gpa || 0) === 'accent' ? '#4caf50' : '#ff9800')">
+                    {{ studentData()?.gpa ? (+(studentData()?.gpa || 0)).toFixed(2) : '0.00' }}
                   </div>
                   <div class="gpa-label">GPA</div>
                   

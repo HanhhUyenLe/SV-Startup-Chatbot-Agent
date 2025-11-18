@@ -53,37 +53,94 @@ class SessionContextManager:
     """
     Manages rental search contexts across sessions
     Singleton pattern for global access
+    
+    CRITICAL FIX: Auto-persist to file to survive Flask restarts
     """
     
     _instance = None
+    _persist_file = "rental_session_contexts.json"  # Auto-save location
     
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._contexts = {}  # {session_id: RentalSearchContext}
+            cls._instance._load_from_file()  # Auto-load on init
         return cls._instance
+    
+    def _load_from_file(self):
+        """Auto-load contexts from file on initialization"""
+        try:
+            self.import_from_file(self._persist_file)
+            print(f"✅ Loaded {len(self._contexts)} session contexts from {self._persist_file}")
+        except Exception as e:
+            print(f"⚠️ Could not load session contexts: {e}")
+    
+    def _save_to_file(self):
+        """Auto-save contexts to file after each modification"""
+        try:
+            self.export_to_file(self._persist_file)
+        except Exception as e:
+            print(f"⚠️ Could not save session contexts: {e}")
     
     def get_context(self, session_id: str) -> Optional[RentalSearchContext]:
         """Get search context for session"""
         return self._contexts.get(session_id)
     
     def set_context(self, session_id: str, context: RentalSearchContext):
-        """Save search context for session"""
+        """Save search context for session (with auto-persist)"""
         self._contexts[session_id] = context
+        self._save_to_file()  # Auto-save after modification
     
     def clear_context(self, session_id: str):
-        """Clear search context for session"""
+        """Clear search context for session (with auto-persist)"""
         if session_id in self._contexts:
             del self._contexts[session_id]
+            self._save_to_file()  # Auto-save after modification
     
     def update_shown_urls(self, session_id: str, new_urls: List[str]):
-        """Add newly shown rental URLs to context"""
+        """Add newly shown rental URLs to context (with auto-persist)
+        
+        CRITICAL FIX: Tạo object MỚI thay vì modify in-place
+        để tránh race condition với JSON serialization
+        """
         context = self.get_context(session_id)
+        
         if context:
-            context.shown_urls.extend(new_urls)
+            # ✅ FIX: Tạo list MỚI thay vì extend in-place
+            old_urls = context.shown_urls if context.shown_urls else []
+            new_combined = old_urls + new_urls  # Tạo list mới!
+            
+            print(f"📝 UPDATE: {len(old_urls)} old + {len(new_urls)} new = {len(new_combined)} total URLs", flush=True)
+            
+            # Tạo context object MỚI với list mới
+            updated_context = RentalSearchContext(
+                district=context.district,
+                min_price=context.min_price,
+                max_price=context.max_price,
+                min_area=context.min_area,
+                max_area=context.max_area,
+                ward=context.ward,
+                street=context.street,
+                shown_urls=new_combined,  # ✅ List mới!
+                last_query=context.last_query
+            )
+            
+            # Save context mới
+            self.set_context(session_id, updated_context)
+            
+            # Verify sau khi save
+            reloaded = self.get_context(session_id)
+            if reloaded:
+                actual_count = len(reloaded.shown_urls) if reloaded.shown_urls else 0
+                print(f"✅ VERIFIED: Context saved with {actual_count} URLs", flush=True)
+                if actual_count != len(new_combined):
+                    print(f"⚠️ WARNING: Expected {len(new_combined)} URLs, got {actual_count}!", flush=True)
         else:
-            # Create new context with just URLs
-            self._contexts[session_id] = RentalSearchContext(shown_urls=new_urls)
+            # Create new context
+            print(f"📝 CREATE NEW: {len(new_urls)} URLs", flush=True)
+            new_context = RentalSearchContext(shown_urls=new_urls)
+            self.set_context(session_id, new_context)
+
     
     def get_shown_urls(self, session_id: str) -> List[str]:
         """Get list of already-shown rental URLs"""

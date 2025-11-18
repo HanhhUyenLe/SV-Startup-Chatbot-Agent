@@ -1,0 +1,234 @@
+<!-- ========================================
+     STUDENT PORTAL - PUBLIC MARKETING PAGE
+     Purpose: Attract & inform prospective students
+     Content: Feature showcase, chatbot demo, CTA
+     NO student data - purely informational
+     ======================================== -->
+
+<div class="student-portal-landing">
+  
+  <!-- ============ HERO SECTION ============ -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <mat-icon>verified</mat-icon>
+        <span>Nguyen Tat Thanh University</span>
+      </div>
+      
+      <h1 class="hero-title">
+        Chào mừng đến<br>
+        <span class="gradient-text">NTT Student Portal</span>
+      </h1>
+      
+      <p class="hero-subtitle">
+        Hệ thống quản lý học tập thông minh với AI Chatbot hỗ trợ 24/7<br>
+        Giúp sinh viên theo dõi học tập, thanh toán học phí và nhiều hơn nữa
+      </p>
+      
+      <div class="hero-cta">
+        <button mat-raised-button color="primary" routerLink="/login" class="cta-primary">
+          <mat-icon>login</mat-icon>
+          Đăng nhập ngay
+        </button>
+        <button mat-stroked-button (click)="scrollToFeatures()" class="cta-secondary">
+          <mat-icon>arrow_downward</mat-icon>
+          Khám phá tính năng
+        </button>
+      </div>
+      
+      <div class="hero-stats">
+        <div class="stat-item">
+          <strong>15,000+</strong>
+          <span>Sinh viên sử dụng</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>50+</strong>
+          <span>Khoa & ngành đào tạo</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>24/7</strong>
+          <span>Hỗ trợ AI Chatbot</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES SHOWCASE ============ -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <h2>
+        <mat-icon>star</mat-icon>
+        Tính năng nổi bật
+      </h2>
+      <p>Mọi thứ bạn cần để quản lý học tập hiệu quả</p>
+    </div>
+    
+    <div class="features-grid">
+      @for (feature of features; track feature.title) {
+        <mat-card class="feature-card" [style.border-top]="'4px solid ' + feature.color">
+          <mat-card-content>
+            <div class="feature-icon" [style.background]="feature.color + '20'">
+              <mat-icon [style.color]="feature.color">{{ feature.icon }}</mat-icon>
+            </div>
+            
+            <h3>{{ feature.title }}</h3>
+            <p class="feature-description">{{ feature.description }}</p>
+            
+            <ul class="feature-benefits">
+              @for (benefit of feature.benefits; track $index) {
+                <li>
+                  <mat-icon>check_circle</mat-icon>
+                  {{ benefit }}
+                </li>
+              }
+            </ul>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- ============ CHATBOT DEMO SECTION ============ -->
+  <section class="chatbot-demo-section" id="chatbot-demo">
+    <div class="section-header">
+      <h2>
+        <mat-icon>smart_toy</mat-icon>
+        Trải nghiệm Chatbot AI
+      </h2>
+      <p>Chatbot thông minh trả lời mọi thắc mắc của bạn - thử ngay không cần đăng nhập!</p>
+    </div>
+    
+    <div class="chatbot-demo-content">
+      <div class="demo-info">
+        <mat-card>
+          <mat-card-content>
+            <h3>💬 Chatbot có thể giúp bạn:</h3>
+            <ul class="chatbot-capabilities">
+              <li>
+                <mat-icon>help_outline</mat-icon>
+                <span>Tư vấn chọn ngành, chọn môn học</span>
+              </li>
+              <li>
+                <mat-icon>search</mat-icon>
+                <span>Tra cứu thông tin chương trình đào tạo</span>
+              </li>
+              <li>
+                <mat-icon>calendar_today</mat-icon>
+                <span>Hướng dẫn đăng ký lịch học</span>
+              </li>
+              <li>
+                <mat-icon>school</mat-icon>
+                <span>Giải đáp thắc mắc về học phí, học bổng</span>
+              </li>
+              <li>
+                <mat-icon>support_agent</mat-icon>
+                <span>Hỗ trợ 24/7 bằng tiếng Việt</span>
+              </li>
+            </ul>
+            
+            <button mat-raised-button color="accent" (click)="scrollToChatbot()">
+              <mat-icon>chat</mat-icon>
+              Mở Chatbot ngay
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      
+      <!-- ✅ INTEGRATED: Public Chatbot Widget -->
+      <div class="demo-widget">
+        <app-public-chatbot></app-public-chatbot>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="testimonials-section">
+    <div class="section-header">
+      <h2>
+        <mat-icon>rate_review</mat-icon>
+        Sinh viên nói gì về Portal
+      </h2>
+      <p>Phản hồi từ cộng đồng sinh viên NTT</p>
+    </div>
+    
+    <div class="testimonials-grid">
+      @for (testimonial of testimonials; track testimonial.name) {
+        <mat-card class="testimonial-card">
+          <mat-card-content>
+            <div class="testimonial-header">
+              <div class="testimonial-avatar">
+                <mat-icon>account_circle</mat-icon>
+              </div>
+              <div class="testimonial-info">
+                <strong>{{ testimonial.name }}</strong>
+                <p>{{ testimonial.major }} - K{{ testimonial.year }}</p>
+              </div>
+              <div class="testimonial-rating">
+                @for (star of [1,2,3,4,5]; track $index) {
+                  <mat-icon [class.filled]="star <= testimonial.rating">star</mat-icon>
+                }
+              </div>
+            </div>
+            
+            <p class="testimonial-quote">
+              <mat-icon class="quote-icon">format_quote</mat-icon>
+              {{ testimonial.quote }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- ============ CTA SECTION ============ -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <mat-icon class="cta-icon">rocket_launch</mat-icon>
+      <h2>Sẵn sàng bắt đầu?</h2>
+      <p>Đăng nhập ngay để trải nghiệm đầy đủ tính năng của Student Portal</p>
+      
+      <div class="cta-buttons">
+        <button mat-raised-button color="primary" routerLink="/login" class="btn-large">
+          <mat-icon>login</mat-icon>
+          Đăng nhập Student Portal
+        </button>
+        <button mat-stroked-button routerLink="/register" class="btn-large">
+          <mat-icon>person_add</mat-icon>
+          Đăng ký tài khoản
+        </button>
+      </div>
+      
+      <p class="cta-help">
+        <mat-icon>help_outline</mat-icon>
+        Cần hỗ trợ? <a href="mailto:support@ntt.edu.vn">Liên hệ chúng tôi</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="portal-footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <mat-icon>school</mat-icon>
+        <span>NTT Student Portal</span>
+      </div>
+      
+      <div class="footer-links">
+        <a href="#">Về chúng tôi</a>
+        <span>•</span>
+        <a href="#">Điều khoản sử dụng</a>
+        <span>•</span>
+        <a href="#">Chính sách bảo mật</a>
+        <span>•</span>
+        <a href="#">Liên hệ</a>
+      </div>
+      
+      <p class="footer-copyright">
+        © 2025 Nguyen Tat Thanh University. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+</div>

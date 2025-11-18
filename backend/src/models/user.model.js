@@ -1,5 +1,4 @@
 const { DataTypes, Model } = require('sequelize');
-const bcrypt = require('bcrypt');
 const { sequelize } = require('../config/database');
 
 /**
@@ -8,10 +7,12 @@ const { sequelize } = require('../config/database');
  */
 class User extends Model {
   /**
-   * Check if password matches
+   * Check if password matches (plaintext comparison)
+   * ⚠️ WARNING: No encryption - for development only!
    */
   async comparePassword(candidatePassword) {
-    return bcrypt.compare(candidatePassword, this.password);
+    // So sánh trực tiếp password không mã hóa
+    return candidatePassword === this.password;
   }
 
   /**
@@ -108,17 +109,14 @@ User.init(
     timestamps: true,
     underscored: true,
     hooks: {
-      // Hash password before creating user
+      // ⚠️ Password NOT hashed - stored as plaintext for development
       beforeCreate: async (user) => {
-        if (user.password) {
-          user.password = await bcrypt.hash(user.password, 10);
-        }
+        // Không hash password - lưu trực tiếp
+        // Password đã là plaintext, không cần xử lý gì
       },
-      // Hash password before updating user
       beforeUpdate: async (user) => {
-        if (user.changed('password')) {
-          user.password = await bcrypt.hash(user.password, 10);
-        }
+        // Không hash password - lưu trực tiếp
+        // Password đã là plaintext, không cần xử lý gì
       }
     }
   }

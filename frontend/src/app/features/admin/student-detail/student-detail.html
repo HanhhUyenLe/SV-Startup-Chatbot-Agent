@@ -130,8 +130,8 @@
               <div class="info-content">
                 <span class="info-label">Major</span>
                 <span class="info-value">
-                  {{ major?.major_name || 'N/A' }}
-                  <span *ngIf="major?.major_code" class="text-muted">({{ major?.major_code }})</span>
+                  {{ major?.name || 'N/A' }}
+                  <span *ngIf="major?.code" class="text-muted">({{ major?.code }})</span>
                 </span>
               </div>
             </div>
@@ -149,7 +149,7 @@
               <div class="info-content">
                 <span class="info-label">GPA</span>
                 <span class="info-value" [ngClass]="getGPAColor(student.gpa)">
-                  {{ student.gpa !== null && student.gpa !== undefined ? student.gpa.toFixed(2) : 'N/A' }}
+                  {{ student.gpa !== null && student.gpa !== undefined ? (+student.gpa).toFixed(2) : 'N/A' }}
                 </span>
               </div>
             </div>

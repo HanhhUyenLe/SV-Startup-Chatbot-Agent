@@ -1,0 +1,403 @@
+<div class="knowledge-base">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <mat-icon class="header-icon">book</mat-icon>
+        <div>
+          <h1>Quản lý Knowledge Base</h1>
+          <p class="subtitle">Quản lý cặp Q&A cho Chatbot AI</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="accent" (click)="openTestDialog()">
+          <mat-icon>science</mat-icon>
+          Test Chatbot
+        </button>
+        <button mat-raised-button (click)="importFromExcel()">
+          <mat-icon>upload</mat-icon>
+          Import Excel
+        </button>
+        <button mat-raised-button (click)="exportToExcel()">
+          <mat-icon>download</mat-icon>
+          Xuất Excel
+        </button>
+        <button mat-raised-button color="primary" (click)="openAddDialog()">
+          <mat-icon>add</mat-icon>
+          Thêm Q&A
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Bar -->
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+  }
+
+  <!-- Stats Cards -->
+  <div class="stats-cards">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon total">
+          <mat-icon>library_books</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Tổng số Q&A</div>
+          <div class="stat-value">{{ qaPairs().length }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon active">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Đang hoạt động</div>
+          <div class="stat-value">{{ getTotalActive() }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon draft">
+          <mat-icon>draft</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Nháp</div>
+          <div class="stat-value">{{ getTotalDraft() }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon usage">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Lượt sử dụng</div>
+          <div class="stat-value">{{ getTotalUsage() }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon satisfaction">
+          <mat-icon>star</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Độ hài lòng TB</div>
+          <div class="stat-value">{{ getAvgSatisfaction().toFixed(1) }}/5</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Toolbar -->
+  <mat-card class="toolbar-card">
+    <mat-card-content>
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Tìm kiếm</mat-label>
+          <input matInput placeholder="Tìm câu hỏi, câu trả lời, từ khóa..." (input)="onSearch($event)">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Danh mục</mat-label>
+          <mat-select [value]="selectedCategory()" (selectionChange)="onCategoryChange($event.value)">
+            <mat-option value="all">Tất cả</mat-option>
+            @for (category of categories(); track category.id) {
+              <mat-option [value]="category.name">
+                {{ category.name }} ({{ category.count }})
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Trạng thái</mat-label>
+          <mat-select [value]="selectedStatus()" (selectionChange)="onStatusChange($event.value)">
+            <mat-option value="all">Tất cả</mat-option>
+            <mat-option value="active">Hoạt động</mat-option>
+            <mat-option value="draft">Nháp</mat-option>
+            <mat-option value="inactive">Đình chỉ</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Q&A Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      @if (paginatedPairs().length > 0) {
+        <div class="table-container">
+          <table mat-table [dataSource]="paginatedPairs()" class="qa-table">
+            <!-- ID Column -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>ID</th>
+              <td mat-cell *matCellDef="let pair">#{{ pair.id }}</td>
+            </ng-container>
+
+            <!-- Question Column -->
+            <ng-container matColumnDef="question">
+              <th mat-header-cell *matHeaderCellDef>Câu hỏi & Câu trả lời</th>
+              <td mat-cell *matCellDef="let pair" class="question-cell">
+                <div class="question-text">{{ pair.question }}</div>
+                <div class="answer-text">{{ pair.answer.substring(0, 100) }}{{ pair.answer.length > 100 ? '...' : '' }}</div>
+              </td>
+            </ng-container>
+
+            <!-- Category Column -->
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>Danh mục</th>
+              <td mat-cell *matCellDef="let pair">
+                <mat-chip class="category-chip">{{ pair.category }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Keywords Column -->
+            <ng-container matColumnDef="keywords">
+              <th mat-header-cell *matHeaderCellDef>Từ khóa</th>
+              <td mat-cell *matCellDef="let pair">
+                <div class="keywords-list">
+                  @for (keyword of pair.keywords.slice(0, 3); track keyword) {
+                    <mat-chip class="keyword-chip">{{ keyword }}</mat-chip>
+                  }
+                  @if (pair.keywords.length > 3) {
+                    <span class="more-keywords">+{{ pair.keywords.length - 3 }}</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Usage Count Column -->
+            <ng-container matColumnDef="usageCount">
+              <th mat-header-cell *matHeaderCellDef>Lượt dùng</th>
+              <td mat-cell *matCellDef="let pair">
+                <div class="usage-count">{{ pair.usageCount }}</div>
+              </td>
+            </ng-container>
+
+            <!-- Satisfaction Column -->
+            <ng-container matColumnDef="satisfaction">
+              <th mat-header-cell *matHeaderCellDef>Đánh giá</th>
+              <td mat-cell *matCellDef="let pair">
+                @if (pair.avgSatisfaction) {
+                  <div class="satisfaction-badge">
+                    <mat-icon>star</mat-icon>
+                    {{ pair.avgSatisfaction.toFixed(1) }}
+                  </div>
+                } @else {
+                  <span class="no-rating">N/A</span>
+                }
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let pair">
+                <mat-chip [class]="getStatusClass(pair.status)">
+                  {{ getStatusLabel(pair.status) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+              <td mat-cell *matCellDef="let pair">
+                <div class="action-buttons">
+                  <button mat-icon-button color="primary" (click)="openEditDialog(pair)" matTooltip="Sửa">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button 
+                          [color]="pair.status === 'active' ? 'warn' : 'accent'"
+                          (click)="toggleStatus(pair)" 
+                          [matTooltip]="pair.status === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt'">
+                    <mat-icon>{{ pair.status === 'active' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteQAPair(pair)" matTooltip="Xóa">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+          </table>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator
+          [length]="totalItems()"
+          [pageSize]="pageSize"
+          [pageIndex]="pageIndex"
+          [pageSizeOptions]="[5, 10, 25, 50, 100]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons>
+        </mat-paginator>
+      } @else {
+        <div class="empty-state">
+          <mat-icon>search_off</mat-icon>
+          <h3>Không tìm thấy Q&A nào</h3>
+          <p>Thử thay đổi bộ lọc hoặc thêm Q&A mới</p>
+          <button mat-raised-button color="primary" (click)="openAddDialog()">
+            <mat-icon>add</mat-icon>
+            Thêm Q&A mới
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Add/Edit Dialog -->
+@if (showDialog()) {
+  <div class="dialog-overlay" (click)="closeDialog()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>{{ dialogMode === 'add' ? 'Thêm Q&A mới' : 'Sửa Q&A' }}</h2>
+        <button mat-icon-button (click)="closeDialog()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="qaForm" class="dialog-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Câu hỏi *</mat-label>
+          <textarea matInput formControlName="question" rows="2" placeholder="Nhập câu hỏi..."></textarea>
+          @if (qaForm.get('question')?.hasError('required') && qaForm.get('question')?.touched) {
+            <mat-error>Vui lòng nhập câu hỏi</mat-error>
+          }
+          @if (qaForm.get('question')?.hasError('minlength')) {
+            <mat-error>Câu hỏi phải có ít nhất 10 ký tự</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Câu trả lời *</mat-label>
+          <textarea matInput formControlName="answer" rows="5" placeholder="Nhập câu trả lời..."></textarea>
+          @if (qaForm.get('answer')?.hasError('required') && qaForm.get('answer')?.touched) {
+            <mat-error>Vui lòng nhập câu trả lời</mat-error>
+          }
+          @if (qaForm.get('answer')?.hasError('minlength')) {
+            <mat-error>Câu trả lời phải có ít nhất 20 ký tự</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Danh mục *</mat-label>
+            <mat-select formControlName="category">
+              @for (category of categories(); track category.id) {
+                <mat-option [value]="category.name">{{ category.name }}</mat-option>
+              }
+            </mat-select>
+            @if (qaForm.get('category')?.hasError('required') && qaForm.get('category')?.touched) {
+              <mat-error>Vui lòng chọn danh mục</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Trạng thái</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="active">Hoạt động</mat-option>
+              <mat-option value="draft">Nháp</mat-option>
+              <mat-option value="inactive">Đình chỉ</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Từ khóa</mat-label>
+          <input matInput formControlName="keywords" placeholder="Nhập từ khóa, cách nhau bởi dấu phẩy">
+          <mat-hint>VD: học phí, chi phí, giá, 2025</mat-hint>
+        </mat-form-field>
+
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="closeDialog()">Hủy</button>
+          <button mat-raised-button color="primary" type="button" (click)="saveQAPair()" [disabled]="qaForm.invalid">
+            {{ dialogMode === 'add' ? 'Thêm mới' : 'Cập nhật' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Test Chatbot Dialog -->
+@if (showTestDialog()) {
+  <div class="dialog-overlay" (click)="closeTestDialog()">
+    <div class="dialog-container test-dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>
+          <mat-icon>science</mat-icon>
+          Test Chatbot
+        </h2>
+        <button mat-icon-button (click)="closeTestDialog()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="test-dialog-content">
+        <div class="test-input-section">
+          <mat-form-field appearance="outline" class="test-input">
+            <mat-label>Nhập câu hỏi để test</mat-label>
+            <textarea matInput [(ngModel)]="testQuery" rows="3" placeholder="VD: Học phí năm 2025 là bao nhiêu?"></textarea>
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="testChatbot()" [disabled]="!testQuery() || isTestingisLoading()">
+            @if (isTestingisLoading()) {
+              <mat-icon>hourglass_empty</mat-icon>
+              Đang test...
+            } @else {
+              <mat-icon>send</mat-icon>
+              Test ngay
+            }
+          </button>
+        </div>
+
+        @if (testResult()) {
+          <div class="test-result">
+            <div class="result-header">
+              <mat-icon>smart_toy</mat-icon>
+              <h3>Kết quả test</h3>
+            </div>
+
+            <div class="result-content">
+              <div class="result-question">
+                <strong>Câu hỏi:</strong> {{ testResult()!.question }}
+              </div>
+
+              <div class="result-answer">
+                <strong>Câu trả lời:</strong>
+                <p>{{ testResult()!.answer }}</p>
+              </div>
+
+              <div class="result-meta">
+                <div class="confidence-badge" [class]="'confidence-' + getConfidenceColor(testResult()!.confidence)">
+                  <mat-icon>{{testResult()!.confidence >= 0.8 ? 'check_circle' : testResult()!.confidence >= 0.5 ? 'warning' : 'error'}}</mat-icon>
+                  <span>Độ tin cậy: {{ (testResult()!.confidence * 100).toFixed(0) }}%</span>
+                </div>
+
+                @if (testResult()!.matchedQAPairId) {
+                  <mat-chip class="matched-chip">
+                    Matched Q&A #{{ testResult()!.matchedQAPairId }}
+                  </mat-chip>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

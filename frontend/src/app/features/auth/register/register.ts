@@ -116,9 +116,9 @@ export class Register {
         if (response.success) {
           this.toastr.success('Đăng ký thành công! Đang chuyển hướng...', 'Thành công');
           
-          // Redirect to dashboard sau 1.5s
+          // Redirect to student home sau 1.5s
           setTimeout(() => {
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/student/home']);
           }, 1500);
         } else {
           this.toastr.error(response.message || 'Đăng ký thất bại', 'Lỗi');

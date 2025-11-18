@@ -1,0 +1,206 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1>
+      <mat-icon>folder_open</mat-icon>
+      Thư viện Tài nguyên Học tập
+    </h1>
+    <p class="hero-subtitle">
+      Khám phá hàng nghìn tài liệu, video, đề thi và sách điện tử chất lượng cao để hỗ trợ học tập
+    </p>
+  </div>
+</section>
+
+<!-- Featured Resources -->
+<section class="featured-section" *ngIf="featuredResources.length > 0">
+  <div class="container">
+    <h2><mat-icon>star</mat-icon> Tài nguyên nổi bật</h2>
+    <div class="featured-grid">
+      <mat-card *ngFor="let resource of featuredResources" class="featured-card">
+        <div class="resource-thumbnail" [style.background-image]="'url(' + resource.thumbnail + ')'">
+          <div class="resource-badge" [style.background-color]="getResourceColor(resource.category)">
+            <mat-icon>{{ getResourceIcon(resource.type) }}</mat-icon>
+          </div>
+        </div>
+        <mat-card-content>
+          <div class="resource-tags">
+            <mat-chip *ngFor="let tag of resource.tags.slice(0, 2)">{{ tag }}</mat-chip>
+          </div>
+          <h3>{{ resource.title }}</h3>
+          <p class="resource-description">{{ resource.description }}</p>
+          <div class="resource-meta">
+            <span><mat-icon>download</mat-icon> {{ formatNumber(resource.downloads) }}</span>
+            <span><mat-icon>visibility</mat-icon> {{ formatNumber(resource.views) }}</span>
+            <span *ngIf="resource.size"><mat-icon>storage</mat-icon> {{ resource.size }}</span>
+          </div>
+          <button mat-raised-button color="primary" class="download-btn">
+            <mat-icon>download</mat-icon>
+            Tải xuống
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</section>
+
+<!-- Filters Section -->
+<section class="filters-section">
+  <div class="container">
+    <!-- Category Chips -->
+    <div class="category-filters">
+      <mat-chip-listbox>
+        <mat-chip-option 
+          *ngFor="let category of categories"
+          [selected]="selectedCategory === category.value"
+          (click)="selectCategory(category.value)"
+          [style.--chip-color]="category.color">
+          <mat-icon>{{ category.icon }}</mat-icon>
+          {{ category.label }}
+          <span class="chip-count">({{ category.count }})</span>
+        </mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+
+    <!-- Search and Sort -->
+    <div class="search-sort-bar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Tìm kiếm tài nguyên</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput 
+               [(ngModel)]="searchTerm" 
+               (ngModelChange)="onSearchChange()"
+               placeholder="Nhập từ khóa...">
+        <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="subject-field">
+        <mat-label>Môn học</mat-label>
+        <mat-icon matPrefix>school</mat-icon>
+        <mat-select [(ngModel)]="selectedSubject" (ngModelChange)="onSubjectChange()">
+          <mat-option *ngFor="let subject of subjects" [value]="subject">
+            {{ subject }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="sort-field">
+        <mat-label>Sắp xếp</mat-label>
+        <mat-icon matPrefix>sort</mat-icon>
+        <mat-select [(ngModel)]="sortBy" (ngModelChange)="onSortChange()">
+          <mat-option *ngFor="let option of sortOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</section>
+
+<!-- Resources Grid -->
+<section class="resources-section">
+  <div class="container">
+    <div class="results-header">
+      <h2>
+        <mat-icon>folder</mat-icon>
+        {{ getCategoryLabel() }}
+      </h2>
+      <span class="results-count">{{ totalResources }} tài nguyên</span>
+    </div>
+
+    <div class="resources-grid" *ngIf="displayedResources.length > 0">
+      <mat-card *ngFor="let resource of displayedResources" class="resource-card">
+        <div class="resource-thumbnail" [style.background-image]="'url(' + resource.thumbnail + ')'">
+          <div class="resource-type" [style.background-color]="getResourceColor(resource.category)">
+            <mat-icon>{{ getResourceIcon(resource.type) }}</mat-icon>
+            <span>{{ resource.type.toUpperCase() }}</span>
+          </div>
+        </div>
+        <mat-card-content>
+          <div class="resource-subject">
+            <mat-icon>book</mat-icon>
+            {{ resource.subject }}
+          </div>
+          <h3>{{ resource.title }}</h3>
+          <p class="resource-description">{{ resource.description }}</p>
+          
+          <div class="resource-tags">
+            <mat-chip *ngFor="let tag of resource.tags">{{ tag }}</mat-chip>
+          </div>
+
+          <div class="resource-stats">
+            <div class="stat">
+              <mat-icon>download</mat-icon>
+              <span>{{ formatNumber(resource.downloads) }} tải</span>
+            </div>
+            <div class="stat">
+              <mat-icon>visibility</mat-icon>
+              <span>{{ formatNumber(resource.views) }} xem</span>
+            </div>
+            <div class="stat" *ngIf="resource.size">
+              <mat-icon>storage</mat-icon>
+              <span>{{ resource.size }}</span>
+            </div>
+          </div>
+
+          <div class="resource-footer">
+            <span class="upload-date">
+              <mat-icon>schedule</mat-icon>
+              {{ formatDate(resource.uploadDate) }}
+            </span>
+            <div class="resource-actions">
+              <button mat-icon-button color="primary" matTooltip="Xem trước">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-raised-button color="primary">
+                <mat-icon>download</mat-icon>
+                Tải xuống
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results" *ngIf="displayedResources.length === 0">
+      <mat-icon>search_off</mat-icon>
+      <h3>Không tìm thấy tài nguyên</h3>
+      <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+      <button mat-raised-button color="primary" (click)="selectedCategory = 'all'; selectedSubject = 'Tất cả'; searchTerm = ''; filterResources()">
+        <mat-icon>refresh</mat-icon>
+        Xóa bộ lọc
+      </button>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator *ngIf="totalResources > pageSize"
+                   [length]="totalResources"
+                   [pageSize]="pageSize"
+                   [pageSizeOptions]="[9, 18, 27, 36]"
+                   [pageIndex]="pageIndex"
+                   (page)="onPageChange($event)"
+                   showFirstLastButtons>
+    </mat-paginator>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="cta-content">
+    <mat-icon>cloud_upload</mat-icon>
+    <h2>Đóng góp tài nguyên</h2>
+    <p>Bạn có tài liệu hay muốn chia sẻ với cộng đồng? Hãy đóng góp để giúp đỡ các sinh viên khác!</p>
+    <div class="cta-buttons">
+      <button mat-raised-button color="primary">
+        <mat-icon>upload</mat-icon>
+        Tải lên tài liệu
+      </button>
+      <button mat-stroked-button routerLink="/contact">
+        <mat-icon>mail</mat-icon>
+        Liên hệ
+      </button>
+    </div>
+  </div>
+</section>

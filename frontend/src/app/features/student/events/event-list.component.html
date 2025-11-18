@@ -1,0 +1,118 @@
+<div class="event-list-container">
+  <div class="header">
+    <h1>
+      <mat-icon>event</mat-icon>
+      Sự kiện
+    </h1>
+    <p class="subtitle">Tham gia các sự kiện bổ ích tại trường</p>
+  </div>
+
+  <!-- Filter -->
+  <mat-card class="filter-card">
+    <mat-form-field appearance="outline">
+      <mat-label>Loại sự kiện</mat-label>
+      <mat-select [(ngModel)]="selectedCategory" (selectionChange)="loadEvents()">
+        <mat-option *ngFor="let cat of categories" [value]="cat.value">
+          {{ cat.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <mat-card *ngIf="errorMessage" class="error">
+    <mat-icon>error</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </mat-card>
+
+  <!-- Events Grid -->
+  <div *ngIf="!isLoading && !errorMessage" class="events-grid">
+    <mat-card 
+      *ngFor="let event of events" 
+      class="event-card"
+      [class.urgent]="event.is_urgent"
+      [class.today]="event.is_today"
+      (click)="viewDetails(event.id)"
+    >
+      <!-- Category Icon -->
+      <div class="category-badge">
+        <mat-icon [color]="getStatusColor(event)">{{ getCategoryIcon(event.category) }}</mat-icon>
+        <span>{{ getCategoryLabel(event.category) }}</span>
+      </div>
+
+      <!-- Status Chips -->
+      <div class="status-chips">
+        <mat-chip [color]="getStatusColor(event)" selected>
+          {{ getDaysText(event) }}
+        </mat-chip>
+        <mat-chip *ngIf="event.is_full" color="warn" selected>ĐẦY</mat-chip>
+        <mat-chip *ngIf="!event.is_registration_required">THAM GIA TỰ DO</mat-chip>
+      </div>
+
+      <!-- Title -->
+      <h3>{{ event.title }}</h3>
+
+      <!-- Info -->
+      <div class="event-info">
+        <div class="info-item">
+          <mat-icon>calendar_today</mat-icon>
+          <span>{{ event.event_date | date:'dd/MM/yyyy' }} - {{ event.start_time }}</span>
+        </div>
+        
+        <div class="info-item">
+          <mat-icon>location_on</mat-icon>
+          <span>{{ event.location }}</span>
+        </div>
+
+        <div class="info-item" *ngIf="event.organizer">
+          <mat-icon>business</mat-icon>
+          <span>{{ event.organizer }}</span>
+        </div>
+
+        <div class="info-item" *ngIf="event.speaker">
+          <mat-icon>person</mat-icon>
+          <span>{{ event.speaker }}</span>
+        </div>
+
+        <div class="info-item" *ngIf="event.max_participants">
+          <mat-icon>groups</mat-icon>
+          <span>{{ event.current_participants }} / {{ event.max_participants }} người</span>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="benefits" *ngIf="event.benefits">
+        <mat-icon>star</mat-icon>
+        <ul>
+          <li *ngFor="let benefit of parseBenefits(event.benefits)">{{ benefit }}</li>
+        </ul>
+      </div>
+
+      <!-- Action -->
+      <div class="action">
+        <button 
+          mat-raised-button 
+          [color]="event.is_registration_required ? 'primary' : 'accent'"
+          (click)="registerForEvent(event, $event)"
+          [disabled]="event.is_full"
+        >
+          <mat-icon>
+            {{ event.is_registration_required ? 'how_to_reg' : 'check_circle' }}
+          </mat-icon>
+          {{ event.is_full ? 'Đã đầy' : (event.is_registration_required ? 'Đăng ký' : 'Tham gia') }}
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Summary -->
+  <mat-card *ngIf="!isLoading && events.length > 0" class="summary">
+    <mat-icon>info</mat-icon>
+    <span>Tìm thấy {{ events.length }} sự kiện sắp diễn ra</span>
+  </mat-card>
+</div>

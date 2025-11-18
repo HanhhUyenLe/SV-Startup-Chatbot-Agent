@@ -1,0 +1,203 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <mat-icon class="hero-icon">rocket_launch</mat-icon>
+    <h1 class="hero-title">Tính năng nổi bật</h1>
+    <p class="hero-subtitle">
+      Khám phá các công nghệ và tính năng hiện đại của nền tảng hỗ trợ sinh viên NTT
+    </p>
+  </div>
+</section>
+
+<!-- Main Features Grid -->
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title">Tính năng chính</h2>
+    <p class="section-subtitle">
+      Hệ thống tích hợp AI và công nghệ hiện đại nhất
+    </p>
+
+    <div class="features-grid">
+      <mat-card *ngFor="let feature of mainFeatures" class="feature-card">
+        <div class="feature-icon" [style.background-color]="feature.color">
+          <mat-icon>{{ feature.icon }}</mat-icon>
+        </div>
+        <h3 class="feature-title">{{ feature.title }}</h3>
+        <p class="feature-description">{{ feature.description }}</p>
+        <ul class="feature-benefits">
+          <li *ngFor="let benefit of feature.benefits">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ benefit }}</span>
+          </li>
+        </ul>
+        <button mat-button color="primary" class="learn-more-btn">
+          Tìm hiểu thêm
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </mat-card>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Features -->
+<section class="platform-section">
+  <div class="container">
+    <h2 class="section-title">Giao diện platform</h2>
+    <p class="section-subtitle">
+      Screenshots các tính năng chính của hệ thống
+    </p>
+
+    <div class="platform-grid">
+      <mat-card *ngFor="let platform of platformFeatures" class="platform-card">
+        <div class="platform-image">
+          <img [src]="platform.image" [alt]="platform.title" />
+        </div>
+        <mat-card-content>
+          <h3 class="platform-title">{{ platform.title }}</h3>
+          <p class="platform-description">{{ platform.description }}</p>
+          <ul class="platform-features">
+            <li *ngFor="let feat of platform.features">
+              <mat-icon>done</mat-icon>
+              {{ feat }}
+            </li>
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</section>
+
+<!-- Technology Stack -->
+<section class="tech-section">
+  <div class="container">
+    <h2 class="section-title">Công nghệ sử dụng</h2>
+    <p class="section-subtitle">
+      Stack công nghệ hiện đại và đáng tin cậy
+    </p>
+
+    <mat-tab-group class="tech-tabs" mat-stretch-tabs="false" mat-align-tabs="center">
+      
+      <!-- Frontend Tab -->
+      <mat-tab label="Frontend">
+        <ng-template mat-tab-label>
+          <mat-icon>web</mat-icon>
+          Frontend
+        </ng-template>
+        <div class="tech-grid">
+          <mat-card *ngFor="let tech of getTechnologiesByCategory('frontend')" class="tech-card">
+            <mat-icon class="tech-icon">{{ tech.icon }}</mat-icon>
+            <h4 class="tech-name">{{ tech.name }}</h4>
+            <p class="tech-description">{{ tech.description }}</p>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Backend Tab -->
+      <mat-tab label="Backend">
+        <ng-template mat-tab-label>
+          <mat-icon>dns</mat-icon>
+          Backend
+        </ng-template>
+        <div class="tech-grid">
+          <mat-card *ngFor="let tech of getTechnologiesByCategory('backend')" class="tech-card">
+            <mat-icon class="tech-icon">{{ tech.icon }}</mat-icon>
+            <h4 class="tech-name">{{ tech.name }}</h4>
+            <p class="tech-description">{{ tech.description }}</p>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- AI Tab -->
+      <mat-tab label="AI">
+        <ng-template mat-tab-label>
+          <mat-icon>psychology</mat-icon>
+          AI & Machine Learning
+        </ng-template>
+        <div class="tech-grid">
+          <mat-card *ngFor="let tech of getTechnologiesByCategory('ai')" class="tech-card">
+            <mat-icon class="tech-icon">{{ tech.icon }}</mat-icon>
+            <h4 class="tech-name">{{ tech.name }}</h4>
+            <p class="tech-description">{{ tech.description }}</p>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Infrastructure Tab -->
+      <mat-tab label="Infrastructure">
+        <ng-template mat-tab-label>
+          <mat-icon>cloud</mat-icon>
+          Infrastructure
+        </ng-template>
+        <div class="tech-grid">
+          <mat-card *ngFor="let tech of getTechnologiesByCategory('infrastructure')" class="tech-card">
+            <mat-icon class="tech-icon">{{ tech.icon }}</mat-icon>
+            <h4 class="tech-name">{{ tech.name }}</h4>
+            <p class="tech-description">{{ tech.description }}</p>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="benefits-section">
+  <div class="container">
+    <h2 class="section-title">Lợi ích cho sinh viên</h2>
+    
+    <div class="benefits-grid">
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">speed</mat-icon>
+        <h3>Tiết kiệm thời gian</h3>
+        <p>Truy cập thông tin nhanh chóng, không cần tìm kiếm lâu</p>
+      </div>
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">verified_user</mat-icon>
+        <h3>Thông tin chính xác</h3>
+        <p>Dữ liệu được cập nhật từ hệ thống chính thức của trường</p>
+      </div>
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">all_inclusive</mat-icon>
+        <h3>Hỗ trợ 24/7</h3>
+        <p>Chatbot AI luôn sẵn sàng trả lời mọi lúc</p>
+      </div>
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">devices</mat-icon>
+        <h3>Đa nền tảng</h3>
+        <p>Truy cập từ máy tính, điện thoại, tablet</p>
+      </div>
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">language</mat-icon>
+        <h3>Đa ngôn ngữ</h3>
+        <p>Hỗ trợ Tiếng Việt và English</p>
+      </div>
+      <div class="benefit-item">
+        <mat-icon class="benefit-icon">security</mat-icon>
+        <h3>Bảo mật cao</h3>
+        <p>Thông tin cá nhân được bảo vệ tối đa</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <mat-icon class="cta-icon">stars</mat-icon>
+    <h2 class="cta-title">Trải nghiệm ngay hôm nay</h2>
+    <p class="cta-text">
+      Đăng nhập vào hệ thống để khám phá toàn bộ tính năng
+    </p>
+    <div class="cta-buttons">
+      <button mat-raised-button color="primary" class="cta-btn-primary">
+        <mat-icon>login</mat-icon>
+        Đăng nhập
+      </button>
+      <button mat-raised-button class="cta-btn-secondary">
+        <mat-icon>contact_support</mat-icon>
+        Liên hệ hỗ trợ
+      </button>
+    </div>
+  </div>
+</section>

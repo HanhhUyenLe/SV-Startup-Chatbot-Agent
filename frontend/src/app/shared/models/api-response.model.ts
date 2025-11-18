@@ -29,3 +29,16 @@ export interface PaginationMeta {
   limit: number;
   total_pages: number;
 }
+
+/**
+ * Paginated Response (for data arrays with pagination)
+ */
+export interface PaginatedResponse<T> {
+  programs?: T[];
+  faculties?: T[];
+  majors?: T[];
+  students?: T[];
+  courses?: T[];
+  news?: T[];
+  pagination: PaginationMeta;
+}

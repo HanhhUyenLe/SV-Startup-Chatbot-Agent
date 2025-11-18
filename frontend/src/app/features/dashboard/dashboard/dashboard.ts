@@ -116,7 +116,10 @@ export class Dashboard implements OnInit {
   private loadUserData(): void {
     this.authService.currentUser$.subscribe(user => {
       this.currentUser.set(user);
-      this.isLoading.set(false);
+      // Wrap in setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+      setTimeout(() => {
+        this.isLoading.set(false);
+      });
       
       // In real app, load student data from API
       // For now, create mock student data

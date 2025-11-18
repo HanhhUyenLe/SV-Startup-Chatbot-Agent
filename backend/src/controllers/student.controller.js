@@ -1,5 +1,4 @@
 const { Op } = require('sequelize');
-const bcrypt = require('bcrypt');
 const { User, Student, Major } = require('../models');
 const { sequelize } = require('../config/database');
 const logger = require('../config/logger');
@@ -549,13 +548,13 @@ const importStudents = async (req, res, next) => {
             major_id = major ? major.id : null;
           }
 
-          // Generate default password: student_code
-          const hashedPassword = await bcrypt.hash(data.student_code, 10);
+          // Generate default password: student_code (plaintext)
+          const defaultPassword = data.student_code;
 
           // Create user
           const user = await User.create({
             email: data.email,
-            password: hashedPassword,
+            password: defaultPassword,
             full_name: data.full_name,
             role: 'student'
           }, { transaction });

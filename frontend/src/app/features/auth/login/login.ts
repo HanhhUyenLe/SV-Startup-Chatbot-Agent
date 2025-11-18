@@ -68,7 +68,7 @@ export class Login {
           if (user?.role === 'admin') {
             this.router.navigate(['/admin/students']);
           } else {
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/student/home']);
           }
         } else {
           const errorMsg = response.message || 'Đăng nhập thất bại';

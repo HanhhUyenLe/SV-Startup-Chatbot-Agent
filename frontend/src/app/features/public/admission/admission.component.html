@@ -1,0 +1,238 @@
+<div class="admission-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="title">Tuyển sinh {{ currentYear }}</h1>
+      <p class="subtitle">
+        Khám phá cơ hội học tập tại Đại học Nguyễn Tất Thành với nhiều phương thức xét tuyển linh hoạt
+      </p>
+      
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" *ngFor="let stat of stats">
+          <mat-icon>{{ stat.icon }}</mat-icon>
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Đang tải thông tin tuyển sinh...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @else if (error()) {
+    <div class="error-container">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <h3>Có lỗi xảy ra</h3>
+      <p>{{ error() }}</p>
+      <button mat-flat-button color="primary" (click)="loadData()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+  }
+
+  <!-- Main Content -->
+  @else {
+    <div class="content-wrapper">
+      
+      <!-- Admission Methods -->
+      <section class="methods-section">
+        <div class="section-header">
+          <h2>Phương thức xét tuyển</h2>
+          <p>Chúng tôi cung cấp nhiều phương thức xét tuyển để phù hợp với từng đối tượng thí sinh</p>
+        </div>
+
+        @if (admissionMethods().length > 0) {
+          <div class="methods-grid">
+            <mat-card *ngFor="let method of admissionMethods()" class="method-card">
+              <div class="method-icon-wrapper">
+                <mat-icon>school</mat-icon>
+              </div>
+              
+              <mat-card-header>
+                <mat-card-title>{{ method.method_name }}</mat-card-title>
+                <mat-card-subtitle>{{ method.description }}</mat-card-subtitle>
+              </mat-card-header>
+
+              <mat-card-content>
+                <div class="requirements">
+                  <h4>Điều kiện:</h4>
+                  <ul>
+                    <li *ngFor="let req of method.requirements || []">
+                      <mat-icon>check_circle</mat-icon>
+                      <span>{{ req }}</span>
+                    </li>
+                  </ul>
+                </div>
+
+                @if (method.subjects && method.subjects.length > 0) {
+                  <div class="subjects">
+                    <h4>Tổ hợp môn xét tuyển:</h4>
+                    <mat-chip-set>
+                      <mat-chip *ngFor="let subject of method.subjects">
+                        {{ subject }}
+                      </mat-chip>
+                    </mat-chip-set>
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>inbox</mat-icon>
+            <p>Chưa có thông tin phương thức xét tuyển</p>
+          </div>
+        }
+      </section>
+
+      <!-- Timeline -->
+      <section class="timeline-section">
+        <div class="section-header">
+          <h2>Lịch trình tuyển sinh {{ currentYear }}</h2>
+          <p>Theo dõi các mốc thời gian quan trọng trong quá trình tuyển sinh</p>
+        </div>
+
+        @if (timeline().length > 0) {
+          <div class="timeline">
+            <div 
+              *ngFor="let event of timeline(); let i = index"
+              class="timeline-item"
+              [ngClass]="'status-' + event.status">
+              
+              <div class="timeline-marker">
+                <div class="marker-circle">
+                  <mat-icon *ngIf="event.status === 'completed'">check</mat-icon>
+                  <mat-icon *ngIf="event.status === 'active'">schedule</mat-icon>
+                  <span *ngIf="event.status === 'upcoming'">{{ i + 1 }}</span>
+                </div>
+                <div class="marker-line" *ngIf="i < timeline().length - 1"></div>
+              </div>
+
+              <mat-card class="timeline-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <span class="month-badge">{{ event.month }}</span>
+                    {{ event.title }}
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p>{{ event.description }}</p>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>schedule</mat-icon>
+            <p>Chưa có thông tin lịch trình tuyển sinh</p>
+          </div>
+        }
+      </section>
+
+      <!-- Score Table -->
+      <section class="scores-section">
+        <div class="section-header">
+          <h2>Điểm chuẩn các năm gần đây</h2>
+          <p>Tham khảo điểm chuẩn để định hướng nguyện vọng của bạn</p>
+        </div>
+
+        @if (scoreData().length > 0) {
+          <mat-card class="scores-card">
+            <table mat-table [dataSource]="scoreData()" class="scores-table">
+              
+              <ng-container matColumnDef="program">
+                <th mat-header-cell *matHeaderCellDef>Ngành học</th>
+                <td mat-cell *matCellDef="let row">{{ row.program }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef>Mã ngành</th>
+                <td mat-cell *matCellDef="let row">{{ row.code }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="score2024">
+                <th mat-header-cell *matHeaderCellDef>2024</th>
+                <td mat-cell *matCellDef="let row" class="score-cell">
+                  <span class="score-badge">{{ row.score2024 }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="score2023">
+                <th mat-header-cell *matHeaderCellDef>2023</th>
+                <td mat-cell *matCellDef="let row" class="score-cell">{{ row.score2023 }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="score2022">
+                <th mat-header-cell *matHeaderCellDef>2022</th>
+                <td mat-cell *matCellDef="let row" class="score-cell">{{ row.score2022 }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="scoreColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: scoreColumns;" class="score-row"></tr>
+            </table>
+
+            <div class="table-footer">
+              <mat-icon>info</mat-icon>
+              <p>
+                <strong>Lưu ý:</strong> Điểm chuẩn có thể thay đổi theo từng năm tùy thuộc vào chất lượng 
+                hồ sơ và số lượng thí sinh đăng ký. Vui lòng liên hệ phòng Đào tạo để biết thông tin chi tiết.
+              </p>
+            </div>
+          </mat-card>
+
+          <div class="view-all-btn">
+            <button mat-flat-button color="primary" (click)="navigateToPrograms()">
+              <mat-icon>visibility</mat-icon>
+              Xem tất cả ngành học
+            </button>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>table_chart</mat-icon>
+            <p>Chưa có thông tin điểm chuẩn</p>
+          </div>
+        }
+      </section>
+
+      <!-- CTA Section -->
+      <section class="cta-section">
+        <mat-card class="cta-card">
+          <div class="cta-content">
+            <div class="cta-left">
+              <mat-icon class="cta-icon">campaign</mat-icon>
+              <div>
+                <h2>Sẵn sàng đăng ký?</h2>
+                <p>Bắt đầu hành trình học tập của bạn tại NTT ngay hôm nay</p>
+              </div>
+            </div>
+            
+            <div class="cta-buttons">
+              <button mat-flat-button color="primary" (click)="registerNow()">
+                <mat-icon>how_to_reg</mat-icon>
+                Đăng ký ngay
+              </button>
+              <button mat-stroked-button color="primary" (click)="downloadGuide()">
+                <mat-icon>download</mat-icon>
+                Tải hướng dẫn
+              </button>
+              <button mat-stroked-button color="primary" (click)="openChatbot()">
+                <mat-icon>chat</mat-icon>
+                Tư vấn trực tuyến
+              </button>
+            </div>
+          </div>
+        </mat-card>
+      </section>
+
+    </div>
+  }
+</div>

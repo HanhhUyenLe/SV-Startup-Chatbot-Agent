@@ -46,6 +46,54 @@ export class AdminLayout {
       description: 'Danh sách, thêm, sửa, xóa sinh viên'
     },
     {
+      icon: 'business',
+      label: 'Quản lý Khoa/Viện',
+      route: '/admin/faculties',
+      description: 'Quản lý các khoa/viện'
+    },
+    {
+      icon: 'school',
+      label: 'Quản lý chương trình',
+      route: '/admin/programs',
+      description: 'Quản lý chương trình đào tạo'
+    },
+    {
+      icon: 'menu_book',
+      label: 'Quản lý môn học',
+      route: '/admin/courses',
+      description: 'Quản lý môn học và khóa học'
+    },
+    {
+      icon: 'schedule',
+      label: 'Quản lý lịch học',
+      route: '/admin/schedules',
+      description: 'Quản lý lịch học và thời khóa biểu'
+    },
+    {
+      icon: 'class',
+      label: 'Quản lý ngành học',
+      route: '/admin/majors',
+      description: 'Danh sách ngành học'
+    },
+    {
+      icon: 'article',
+      label: 'Quản lý tin tức',
+      route: '/admin/news',
+      description: 'Quản lý tin tức và thông báo'
+    },
+    {
+      icon: 'analytics',
+      label: 'Thống kê Chatbot',
+      route: '/admin/chatbot-analytics',
+      description: 'Phân tích hiệu suất AI chatbot'
+    },
+    {
+      icon: 'book',
+      label: 'Knowledge Base',
+      route: '/admin/knowledge-base',
+      description: 'Quản lý Q&A cho chatbot'
+    },
+    {
       icon: 'upload_file',
       label: 'Import/Export',
       route: '/admin/import',
@@ -56,18 +104,6 @@ export class AdminLayout {
       label: 'Thống kê',
       route: '/admin/analytics',
       description: 'Báo cáo và phân tích'
-    },
-    {
-      icon: 'article',
-      label: 'Quản lý tin tức',
-      route: '/admin/news',
-      description: 'Quản lý tin tức và thông báo'
-    },
-    {
-      icon: 'school',
-      label: 'Quản lý ngành học',
-      route: '/admin/majors',
-      description: 'Danh sách ngành học'
     },
     {
       icon: 'settings',

@@ -1,93 +1,177 @@
-
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+@use 'sass:map';
 @use '@angular/material' as mat;
 
-html {
-  @include mat.theme((
-    color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
-    density: 0,
-  ));
+@import 'styles/design-tokens';
+@import 'styles/animations';
+@import 'ngx-toastr/toastr';
+
+@include mat.core();
+
+$ntt-primary-map: (
+  50: #eef2ff,
+  100: #e0e7ff,
+  200: #c7d2fe,
+  300: #a5b4fc,
+  400: #818cf8,
+  500: #667eea,
+  600: #5b6dd8,
+  700: #4c51bf,
+  800: #403599,
+  900: #2b1d6b,
+  contrast: (
+    50: #111827,
+    100: #111827,
+    200: #111827,
+    300: #0f172a,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$ntt-secondary-map: (
+  50: #eafaf7,
+  100: #c7f0e4,
+  200: #97e0cf,
+  300: #60cdb6,
+  400: #34bda3,
+  500: #1abc9c,
+  600: #149283,
+  700: #0f7167,
+  800: #095249,
+  900: #04332d,
+  contrast: (
+    50: #0f172a,
+    100: #0f172a,
+    200: #0f172a,
+    300: #0f172a,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$ntt-primary-palette: mat.define-palette($ntt-primary-map, 500, 300, 700);
+$ntt-secondary-palette: mat.define-palette($ntt-secondary-map, 500, 300, 700);
+
+$ntt-typography: mat.define-typography-config(
+  $font-family: 'Inter, Roboto, Helvetica, Arial, sans-serif',
+  $headline-large: mat.define-typography-level(48px, 56px, 600),
+  $headline-medium: mat.define-typography-level(36px, 44px, 600),
+  $title-large: mat.define-typography-level(28px, 36px, 600),
+  $body-large: mat.define-typography-level(16px, 24px, 400),
+  $body-medium: mat.define-typography-level(14px, 20px, 500)
+);
+
+$ntt-light-theme: (
+  color: (
+    theme-type: light,
+    primary: $ntt-primary-palette,
+    secondary: $ntt-secondary-palette,
+    tertiary: mat.$blue-palette,
+  ),
+  typography: $ntt-typography,
+  density: 0,
+);
+
+$ntt-dark-theme: (
+  color: (
+    theme-type: dark,
+    primary: $ntt-primary-palette,
+    secondary: $ntt-secondary-palette,
+    tertiary: mat.$blue-palette,
+  ),
+  typography: $ntt-typography,
+  density: 0,
+);
+
+:root {
+  @include mat.theme($ntt-light-theme);
+}
+
+:root[data-theme='dark'] {
+  @include mat.theme($ntt-dark-theme);
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-base);
+  transition: background var(--transition-base), color var(--transition-base);
 }
-/* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+p,
+span,
+small {
+  font-family: inherit;
+}
 
-// Import ngx-toastr styles
-@import 'ngx-toastr/toastr';
-
-// Global utility classes
+/* Utility classes */
 .full-width {
   width: 100%;
 }
 
-.mt-1 { margin-top: 8px; }
-.mt-2 { margin-top: 16px; }
-.mt-3 { margin-top: 24px; }
-.mt-4 { margin-top: 32px; }
+.mt-1 { margin-top: var(--spacing-2); }
+.mt-2 { margin-top: var(--spacing-4); }
+.mt-3 { margin-top: var(--spacing-6); }
+.mt-4 { margin-top: var(--spacing-8); }
 
-.mb-1 { margin-bottom: 8px; }
-.mb-2 { margin-bottom: 16px; }
-.mb-3 { margin-bottom: 24px; }
-.mb-4 { margin-bottom: 32px; }
+.mb-1 { margin-bottom: var(--spacing-2); }
+.mb-2 { margin-bottom: var(--spacing-4); }
+.mb-3 { margin-bottom: var(--spacing-6); }
+.mb-4 { margin-bottom: var(--spacing-8); }
 
-.p-1 { padding: 8px; }
-.p-2 { padding: 16px; }
-.p-3 { padding: 24px; }
-.p-4 { padding: 32px; }
+.p-1 { padding: var(--spacing-2); }
+.p-2 { padding: var(--spacing-4); }
+.p-3 { padding: var(--spacing-6); }
+.p-4 { padding: var(--spacing-8); }
 
 .flex { display: flex; }
 .flex-column { flex-direction: column; }
-.flex-center { 
+.flex-center {
   display: flex;
-  justify-content: center; 
-  align-items: center; 
+  justify-content: center;
+  align-items: center;
 }
-.flex-between { 
+.flex-between {
   display: flex;
-  justify-content: space-between; 
+  justify-content: space-between;
+  align-items: center;
 }
-.flex-end { 
+.flex-end {
   display: flex;
-  justify-content: flex-end; 
+  justify-content: flex-end;
 }
 
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 
-// Card styling
-.card-container {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 20px;
+.app-card {
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-8);
 }
 
-// Form styling
 mat-form-field {
   width: 100%;
+}
+
+.accent-gradient {
+  background-image: var(--color-primary-gradient);
+  color: #fff;
 }

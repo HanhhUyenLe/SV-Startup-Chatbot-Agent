@@ -13,6 +13,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDividerModule } from '@angular/material/divider';
 
+// Public Chatbot
+import { PublicChatbotComponent } from '../public-chatbot/public-chatbot.component';
+
 @Component({
   selector: 'app-public-layout',
   standalone: true,
@@ -27,7 +30,8 @@ import { MatDividerModule } from '@angular/material/divider';
     MatListModule,
     MatFormFieldModule,
     MatInputModule,
-    MatDividerModule
+    MatDividerModule,
+    PublicChatbotComponent
   ],
   templateUrl: './public-layout.component.html',
   styleUrls: ['./public-layout.component.scss']
@@ -41,7 +45,10 @@ export class PublicLayoutComponent {
 
   // Navigation menu items
   menuItems = [
-    { label: 'Trang chủ', route: '/home', icon: 'home' },
+    { label: 'Trang chủ', route: '/landing-page', icon: 'home' },
+    { label: 'Ngành học', route: '/programs', icon: 'school' },
+    { label: 'Tuyển sinh', route: '/admission', icon: 'how_to_reg' },
+    { label: 'Tin tức', route: '/news', icon: 'article' },
     { label: 'Giới thiệu', route: '/about', icon: 'info' },
     { label: 'Tính năng', route: '/features', icon: 'star' },
     { label: 'Liên hệ', route: '/contact', icon: 'contact_mail' }

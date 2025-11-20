@@ -115,6 +115,30 @@ export interface TuitionResponse {
   records: TuitionRecord[];
 }
 
+export interface GradeRecord {
+  id: number;
+  course_code: string;
+  course_name: string;
+  credits: number;
+  midterm_grade: number;
+  final_grade: number;
+  total_grade: number;
+  letter_grade: string;
+  semester: number;
+  year: number;
+  status: 'pass' | 'fail' | 'incomplete';
+}
+
+export interface GradesResponse {
+  gpa: number;
+  total_credits: number;
+  total_courses: number;
+  recent_grades: GradeRecord[];
+  all_grades: GradeRecord[];
+  semester?: number;
+  year?: number;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -196,6 +220,21 @@ export class StudentDashboardService {
 
     return this.http
       .get<ApiResponse<TuitionResponse>>(`${this.apiUrl}/tuition`, { params })
+      .pipe(map(response => response.data));
+  }
+
+  /**
+   * Get student's grades and GPA
+   * @param semester Optional semester filter
+   * @param year Optional year filter
+   */
+  getStudentGrades(semester?: number, year?: number): Observable<GradesResponse> {
+    let params = new HttpParams();
+    if (semester) params = params.set('semester', semester.toString());
+    if (year) params = params.set('year', year.toString());
+
+    return this.http
+      .get<ApiResponse<GradesResponse>>(`${this.apiUrl}/grades`, { params })
       .pipe(map(response => response.data));
   }
 }

@@ -1,205 +1,307 @@
-<!-- Hero Section -->
-<section class="hero-section">
-  <div class="hero-content">
-    <h1>
-      <mat-icon>folder_open</mat-icon>
-      Thư viện Tài nguyên Học tập
-    </h1>
-    <p class="hero-subtitle">
-      Khám phá hàng nghìn tài liệu, video, đề thi và sách điện tử chất lượng cao để hỗ trợ học tập
+<section class="hero">
+  <div class="hero__content">
+    <p class="eyebrow">NTT Learning Vault</p>
+    <h1>Thư viện tài nguyên học tập chính thống</h1>
+    <p>
+      Toàn bộ tài liệu, video, công cụ học tập đều được lấy trực tiếp từ API của Đại học Nguyễn Tất Thành và được cập nhật theo thời gian thực.
+    </p>
+    <div class="hero__highlights">
+      @for (highlight of heroHighlights; track highlight.text) {
+        <div class="highlight-chip">
+          <mat-icon>{{ highlight.icon }}</mat-icon>
+          <span>{{ highlight.text }}</span>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="hero__panel">
+    <div class="hero__stats">
+      @for (stat of heroStats(); track stat.label) {
+        <div class="stat-card">
+          <p class="stat-value">{{ stat.value }}</p>
+          <p class="stat-label">{{ stat.label }}</p>
+        </div>
+      }
+    </div>
+    <p class="hero__note">
+      Dữ liệu được đồng bộ với kho tài nguyên nội bộ và được kiểm duyệt bởi Phòng Đào tạo.
     </p>
   </div>
 </section>
 
-<!-- Featured Resources -->
-<section class="featured-section" *ngIf="featuredResources.length > 0">
-  <div class="container">
-    <h2><mat-icon>star</mat-icon> Tài nguyên nổi bật</h2>
-    <div class="featured-grid">
-      <mat-card *ngFor="let resource of featuredResources" class="featured-card">
-        <div class="resource-thumbnail" [style.background-image]="'url(' + resource.thumbnail + ')'">
-          <div class="resource-badge" [style.background-color]="getResourceColor(resource.category)">
-            <mat-icon>{{ getResourceIcon(resource.type) }}</mat-icon>
-          </div>
-        </div>
-        <mat-card-content>
-          <div class="resource-tags">
-            <mat-chip *ngFor="let tag of resource.tags.slice(0, 2)">{{ tag }}</mat-chip>
-          </div>
-          <h3>{{ resource.title }}</h3>
-          <p class="resource-description">{{ resource.description }}</p>
-          <div class="resource-meta">
-            <span><mat-icon>download</mat-icon> {{ formatNumber(resource.downloads) }}</span>
-            <span><mat-icon>visibility</mat-icon> {{ formatNumber(resource.views) }}</span>
-            <span *ngIf="resource.size"><mat-icon>storage</mat-icon> {{ resource.size }}</span>
-          </div>
-          <button mat-raised-button color="primary" class="download-btn">
-            <mat-icon>download</mat-icon>
-            Tải xuống
-          </button>
-        </mat-card-content>
-      </mat-card>
+<section class="featured">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Được tải nhiều nhất</p>
+      <h2>Tài nguyên nổi bật trong tuần</h2>
+      <p>Ưu tiên hiển thị các tài liệu có lượt tải cao từ API `/public/resources/popular`.</p>
     </div>
+    <button mat-stroked-button type="button" (click)="loadPopularResources()">
+      <mat-icon>refresh</mat-icon>
+      Làm mới
+    </button>
   </div>
+
+  @if (isPopularLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải dữ liệu nổi bật...</p>
+    </div>
+  } @else if (featuredResources().length === 0) {
+    <div class="state state--empty">
+      <mat-icon>library_books</mat-icon>
+      <p>Chưa có tài nguyên nổi bật</p>
+    </div>
+  } @else {
+    <div class="featured__grid">
+      @for (resource of featuredResources(); track resource.id) {
+        <mat-card class="featured-card" [class.featured-card--tool]="resource.type === 'tool'">
+          <div
+            class="featured-card__media"
+            [style.background-image]="getThumbnail(resource) ? 'url(' + getThumbnail(resource) + ')' : 'none'"
+          >
+            <div class="featured-card__badge" [style.background-color]="getCategoryColor(resource.category)">
+              <mat-icon>{{ getTypeIcon(resource.type) }}</mat-icon>
+            </div>
+          </div>
+          <mat-card-content>
+            <div class="featured-card__meta">
+              <span>
+                <mat-icon>category</mat-icon>
+                {{ getCategoryLabel(resource.category) }}
+              </span>
+              <span>
+                <mat-icon>download</mat-icon>
+                {{ formatDownloads(resource.downloads) }} lượt tải
+              </span>
+            </div>
+            <h3>{{ resource.title }}</h3>
+            <p>{{ resource.description || 'Nội dung đang cập nhật' }}</p>
+            <div class="featured-card__footer">
+              <span>
+                <mat-icon>schedule</mat-icon>
+                {{ formatDate(resource.updated_at || resource.created_at) }}
+              </span>
+              <button mat-button color="primary" type="button" (click)="openResource(resource)">
+                Mở tài liệu
+                <mat-icon>arrow_outward</mat-icon>
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
 </section>
 
-<!-- Filters Section -->
-<section class="filters-section">
-  <div class="container">
-    <!-- Category Chips -->
-    <div class="category-filters">
-      <mat-chip-listbox>
-        <mat-chip-option 
-          *ngFor="let category of categories"
-          [selected]="selectedCategory === category.value"
-          (click)="selectCategory(category.value)"
-          [style.--chip-color]="category.color">
-          <mat-icon>{{ category.icon }}</mat-icon>
-          {{ category.label }}
-          <span class="chip-count">({{ category.count }})</span>
-        </mat-chip-option>
-      </mat-chip-listbox>
+<section class="filters">
+  <div class="filters__chips">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Danh mục học liệu</p>
+        <h2>Lọc nhanh theo nhu cầu</h2>
+      </div>
+      @if (hasActiveFilters()) {
+        <button mat-button type="button" (click)="clearFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Xóa bộ lọc
+        </button>
+      }
     </div>
+    @if (areFiltersLoading()) {
+      <div class="state state--loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Đang tải danh mục...</p>
+      </div>
+    } @else {
+      <mat-chip-listbox class="chip-list" aria-label="Bộ lọc danh mục">
+        @for (category of categories(); track category.value) {
+          <mat-chip-option
+            class="chip"
+            [selected]="selectedCategory() === category.value"
+            (click)="onCategorySelect(category.value)"
+          >
+            <mat-icon>{{ category.icon }}</mat-icon>
+            {{ category.label }}
+            @if (category.count !== undefined) {
+              <span class="chip__count">{{ category.count }}</span>
+            }
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+    }
+  </div>
 
-    <!-- Search and Sort -->
-    <div class="search-sort-bar">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Tìm kiếm tài nguyên</mat-label>
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput 
-               [(ngModel)]="searchTerm" 
-               (ngModelChange)="onSearchChange()"
-               placeholder="Nhập từ khóa...">
-        <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()">
+  <div class="filters__controls">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Tìm kiếm tài nguyên</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Nhập từ khóa, ví dụ: Docker, Blockchain..."
+      />
+      @if (searchTerm().trim()) {
+        <button mat-icon-button matSuffix type="button" (click)="onSearchChange('')">
           <mat-icon>close</mat-icon>
         </button>
-      </mat-form-field>
+      }
+    </mat-form-field>
 
-      <mat-form-field appearance="outline" class="subject-field">
-        <mat-label>Môn học</mat-label>
-        <mat-icon matPrefix>school</mat-icon>
-        <mat-select [(ngModel)]="selectedSubject" (ngModelChange)="onSubjectChange()">
-          <mat-option *ngFor="let subject of subjects" [value]="subject">
-            {{ subject }}
+    <mat-form-field appearance="outline">
+      <mat-label>Loại tệp</mat-label>
+      <mat-icon matPrefix>folder</mat-icon>
+      <mat-select [ngModel]="selectedType()" (ngModelChange)="onTypeChange($event)">
+        @for (option of typeOptions(); track option.value) {
+          <mat-option [value]="option.value">
+            <div class="option-item">
+              <mat-icon>{{ option.icon }}</mat-icon>
+              <span>{{ option.label }}</span>
+              @if (option.count !== undefined) {
+                <span class="option-item__count">{{ option.count }}</span>
+              }
+            </div>
           </mat-option>
-        </mat-select>
-      </mat-form-field>
+        }
+      </mat-select>
+    </mat-form-field>
 
-      <mat-form-field appearance="outline" class="sort-field">
-        <mat-label>Sắp xếp</mat-label>
-        <mat-icon matPrefix>sort</mat-icon>
-        <mat-select [(ngModel)]="sortBy" (ngModelChange)="onSortChange()">
-          <mat-option *ngFor="let option of sortOptions" [value]="option.value">
-            {{ option.label }}
+    <mat-form-field appearance="outline">
+      <mat-label>Sắp xếp</mat-label>
+      <mat-icon matPrefix>sort</mat-icon>
+      <mat-select [ngModel]="selectedSort()" (ngModelChange)="onSortChange($event)">
+        @for (option of sortOptions; track option.value) {
+          <mat-option [value]="option.value">
+            <div class="option-item">
+              <span>{{ option.label }}</span>
+              <small>{{ option.description }}</small>
+            </div>
           </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
+        }
+      </mat-select>
+    </mat-form-field>
   </div>
 </section>
 
-<!-- Resources Grid -->
-<section class="resources-section">
-  <div class="container">
-    <div class="results-header">
-      <h2>
-        <mat-icon>folder</mat-icon>
-        {{ getCategoryLabel() }}
-      </h2>
-      <span class="results-count">{{ totalResources }} tài nguyên</span>
+<section class="resources">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Danh sách tài nguyên</p>
+      <h2>{{ getSelectedCategoryLabel() }}</h2>
+      <p>* Dữ liệu được phân trang trực tiếp từ API, mỗi lần tải tối đa {{ pageSize() }} mục.</p>
     </div>
-
-    <div class="resources-grid" *ngIf="displayedResources.length > 0">
-      <mat-card *ngFor="let resource of displayedResources" class="resource-card">
-        <div class="resource-thumbnail" [style.background-image]="'url(' + resource.thumbnail + ')'">
-          <div class="resource-type" [style.background-color]="getResourceColor(resource.category)">
-            <mat-icon>{{ getResourceIcon(resource.type) }}</mat-icon>
-            <span>{{ resource.type.toUpperCase() }}</span>
-          </div>
-        </div>
-        <mat-card-content>
-          <div class="resource-subject">
-            <mat-icon>book</mat-icon>
-            {{ resource.subject }}
-          </div>
-          <h3>{{ resource.title }}</h3>
-          <p class="resource-description">{{ resource.description }}</p>
-          
-          <div class="resource-tags">
-            <mat-chip *ngFor="let tag of resource.tags">{{ tag }}</mat-chip>
-          </div>
-
-          <div class="resource-stats">
-            <div class="stat">
-              <mat-icon>download</mat-icon>
-              <span>{{ formatNumber(resource.downloads) }} tải</span>
-            </div>
-            <div class="stat">
-              <mat-icon>visibility</mat-icon>
-              <span>{{ formatNumber(resource.views) }} xem</span>
-            </div>
-            <div class="stat" *ngIf="resource.size">
-              <mat-icon>storage</mat-icon>
-              <span>{{ resource.size }}</span>
-            </div>
-          </div>
-
-          <div class="resource-footer">
-            <span class="upload-date">
-              <mat-icon>schedule</mat-icon>
-              {{ formatDate(resource.uploadDate) }}
-            </span>
-            <div class="resource-actions">
-              <button mat-icon-button color="primary" matTooltip="Xem trước">
-                <mat-icon>visibility</mat-icon>
-              </button>
-              <button mat-raised-button color="primary">
-                <mat-icon>download</mat-icon>
-                Tải xuống
-              </button>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
+    <div class="result-summary">
+      <span>{{ totalResources() }} tài nguyên</span>
     </div>
+  </div>
 
-    <!-- No Results -->
-    <div class="no-results" *ngIf="displayedResources.length === 0">
-      <mat-icon>search_off</mat-icon>
-      <h3>Không tìm thấy tài nguyên</h3>
-      <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
-      <button mat-raised-button color="primary" (click)="selectedCategory = 'all'; selectedSubject = 'Tất cả'; searchTerm = ''; filterResources()">
+  @if (isLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải tài nguyên...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="loadResources()">
         <mat-icon>refresh</mat-icon>
-        Xóa bộ lọc
+        Thử lại
       </button>
     </div>
+  } @else if (resources().length === 0) {
+    <div class="state state--empty">
+      <mat-icon>search_off</mat-icon>
+      <p>Không tìm thấy tài nguyên phù hợp</p>
+      <button mat-stroked-button type="button" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Đặt lại bộ lọc
+      </button>
+    </div>
+  } @else {
+    <div class="resources__grid">
+      @for (resource of resources(); track resource.id) {
+        <mat-card class="resource-card" [class.resource-card--featured]="resource.is_featured">
+          <div
+            class="resource-card__media"
+            [style.background-image]="getThumbnail(resource) ? 'url(' + getThumbnail(resource) + ')' : 'none'"
+          >
+            <div class="resource-card__type" [style.background-color]="getCategoryColor(resource.category)">
+              <mat-icon>{{ getTypeIcon(resource.type) }}</mat-icon>
+              <span>{{ (resource.type || 'resource') | uppercase }}</span>
+            </div>
+          </div>
+          <mat-card-content>
+            <div class="resource-card__header">
+              <div class="resource-card__category">
+                <mat-icon>category</mat-icon>
+                {{ getCategoryLabel(resource.category) }}
+                @if (resource.major_name) {
+                  <span class="resource-card__major">· {{ resource.major_name }}</span>
+                }
+              </div>
+              @if (resource.is_featured) {
+                <span class="resource-card__badge">
+                  <mat-icon>star</mat-icon>
+                  Gợi ý từ khoa
+                </span>
+              }
+            </div>
+            <h3>{{ resource.title }}</h3>
+            <p>{{ resource.description || 'Nội dung đang cập nhật' }}</p>
+            <div class="resource-card__stats">
+              <span>
+                <mat-icon>download</mat-icon>
+                {{ formatDownloads(resource.downloads) }} lượt tải
+              </span>
+              <span>
+                <mat-icon>storage</mat-icon>
+                {{ formatFileSize(resource.file_size) }}
+              </span>
+              <span>
+                <mat-icon>schedule</mat-icon>
+                {{ formatDate(resource.updated_at || resource.created_at) }}
+              </span>
+            </div>
+            <div class="resource-card__actions">
+              <button mat-button type="button" (click)="openResource(resource)">
+                Mở tài nguyên
+                <mat-icon>open_in_new</mat-icon>
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
 
-    <!-- Pagination -->
-    <mat-paginator *ngIf="totalResources > pageSize"
-                   [length]="totalResources"
-                   [pageSize]="pageSize"
-                   [pageSizeOptions]="[9, 18, 27, 36]"
-                   [pageIndex]="pageIndex"
-                   (page)="onPageChange($event)"
-                   showFirstLastButtons>
-    </mat-paginator>
-  </div>
+    <mat-paginator
+      *ngIf="totalResources() > pageSize()"
+      [length]="totalResources()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [pageIndex]="pageIndex()"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    ></mat-paginator>
+  }
 </section>
 
-<!-- CTA Section -->
-<section class="cta-section">
-  <div class="cta-content">
-    <mat-icon>cloud_upload</mat-icon>
-    <h2>Đóng góp tài nguyên</h2>
-    <p>Bạn có tài liệu hay muốn chia sẻ với cộng đồng? Hãy đóng góp để giúp đỡ các sinh viên khác!</p>
-    <div class="cta-buttons">
-      <button mat-raised-button color="primary">
-        <mat-icon>upload</mat-icon>
-        Tải lên tài liệu
+<section class="cta">
+  <div class="cta__content">
+    <div>
+      <mat-icon>cloud_upload</mat-icon>
+      <h2>Muốn đóng góp tài nguyên?</h2>
+      <p>Liên hệ Phòng Đào tạo hoặc gửi yêu cầu qua trang Liên hệ để được hướng dẫn chuẩn định dạng và quy trình kiểm duyệt.</p>
+    </div>
+    <div class="cta__actions">
+      <button mat-raised-button color="primary" routerLink="/contact">
+        <mat-icon>support_agent</mat-icon>
+        Liên hệ hỗ trợ
       </button>
-      <button mat-stroked-button routerLink="/contact">
-        <mat-icon>mail</mat-icon>
-        Liên hệ
+      <button mat-stroked-button color="primary" type="button">
+        <mat-icon>policy</mat-icon>
+        Xem quy định trích dẫn
       </button>
     </div>
   </div>

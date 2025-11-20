@@ -105,6 +105,11 @@
     font-size: var(--font-size-body-sm);
     color: var(--color-text-muted);
   }
+
+  mat-chip.active-chip {
+    background-image: var(--color-primary-gradient);
+    color: #fff;
+  }
 }
 
 .quick-action {

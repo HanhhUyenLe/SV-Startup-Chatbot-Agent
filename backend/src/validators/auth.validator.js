@@ -39,8 +39,8 @@ const registerValidation = [
   
   body('role')
     .optional()
-    .isIn(['admin', 'student'])
-    .withMessage('Role must be either admin or student'),
+    .isIn(['admin', 'student', 'instructor'])
+    .withMessage('Role must be either admin, student, or instructor'),
   
   body('student_code')
     .if(body('role').equals('student'))

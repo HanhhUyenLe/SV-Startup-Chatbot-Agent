@@ -1,11 +1,10 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatStepperModule } from '@angular/material/stepper';
-import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PublicService } from '../../../core/services/public.service';
@@ -22,14 +21,16 @@ interface TimelineEvent {
   title: string;
   description: string;
   status: 'completed' | 'active' | 'upcoming';
+  startDate: string;
+  endDate?: string;
 }
 
-interface ScoreData {
-  program: string;
-  code: string;
-  score2024: number;
-  score2023: number;
-  score2022: number;
+interface ScoreRow {
+  key: string;
+  majorName: string;
+  combinationCode: string;
+  combinationName?: string;
+  scores: Record<number, number>;
 }
 
 @Component({
@@ -42,7 +43,6 @@ interface ScoreData {
     MatButtonModule,
     MatIconModule,
     MatStepperModule,
-    MatTableModule,
     MatChipsModule,
     MatProgressSpinnerModule
   ],
@@ -59,18 +59,52 @@ export class AdmissionComponent implements OnInit {
   // Data from API
   admissionMethods = signal<AdmissionMethodModel[]>([]);
   timeline = signal<TimelineEvent[]>([]);
-  scoreData = signal<ScoreData[]>([]);
-  
-  // Table columns
-  scoreColumns: string[] = ['program', 'code', 'score2024', 'score2023', 'score2022'];
-  
-  // UI stats (can be calculated from API data later)
-  stats = [
-    { icon: 'groups', value: '5,000+', label: 'Chỉ tiêu tuyển sinh' },
-    { icon: 'school', value: '20+', label: 'Ngành đào tạo' },
-    { icon: 'workspace_premium', value: '4', label: 'Phương thức xét tuyển' },
-    { icon: 'verified', value: '98%', label: 'Tỷ lệ đỗ đầu ra' }
-  ];
+  scoreRows = signal<ScoreRow[]>([]);
+  scoreYears = signal<number[]>([]);
+
+  readonly heroStats = computed(() => {
+    const methodsCount = this.admissionMethods().length;
+    const timelineEvents = this.timeline().length;
+    const programsTracked = this.scoreRows().length;
+    const activeEvents = this.timeline().filter(event => event.status === 'active').length;
+
+    return [
+      {
+        icon: 'rule',
+        label: 'Phương thức xét tuyển',
+        value: this.formatNumber(methodsCount)
+      },
+      {
+        icon: 'event_available',
+        label: 'Mốc thời gian',
+        value: this.formatNumber(timelineEvents)
+      },
+      {
+        icon: 'local_library',
+        label: 'Ngành có điểm chuẩn',
+        value: this.formatNumber(programsTracked)
+      },
+      {
+        icon: 'schedule',
+        label: 'Đang diễn ra',
+        value: this.formatNumber(activeEvents)
+      }
+    ];
+  });
+
+  readonly nextEvent = computed(() => {
+    const events = this.timeline();
+    if (!events.length) {
+      return null;
+    }
+
+    const activeEvent = events.find(event => event.status === 'active');
+    if (activeEvent) {
+      return activeEvent;
+    }
+
+    return events.find(event => event.status === 'upcoming') ?? null;
+  });
 
   constructor(
     private router: Router,
@@ -112,13 +146,8 @@ export class AdmissionComponent implements OnInit {
       next: (data) => {
         this.admissionMethods.set(data.methods);
         this.timeline.set(this.convertTimeline(data.timeline));
-        this.scoreData.set(this.convertScores(data.scores));
+        this.scoreRows.set(this.convertScores(data.scores));
         this.isLoading.set(false);
-        
-        // Update stats if we have methods count
-        if (data.methods.length > 0) {
-          this.stats[2].value = data.methods.length.toString();
-        }
       },
       error: (err) => {
         console.error('Error loading admission data:', err);
@@ -133,20 +162,24 @@ export class AdmissionComponent implements OnInit {
    */
   private convertTimeline(apiTimeline: AdmissionTimelineModel[]): TimelineEvent[] {
     if (!apiTimeline || apiTimeline.length === 0) {
-      return this.getDefaultTimeline();
+      return [];
     }
 
-    return apiTimeline.map(event => {
-      const month = this.getMonthDisplay(event.start_date);
-      const status = this.getEventStatus(event.start_date, event.end_date);
-      
-      return {
-        month,
-        title: event.event_name,
-        description: event.description || '',
-        status
-      };
-    });
+    return apiTimeline
+      .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())
+      .map(event => {
+        const month = this.getMonthDisplay(event.start_date);
+        const status = this.getEventStatus(event.start_date, event.end_date);
+        
+        return {
+          month,
+          title: event.event_name,
+          description: event.description || '',
+          status,
+          startDate: event.start_date,
+          endDate: event.end_date
+        };
+      });
   }
 
   /**
@@ -176,102 +209,38 @@ export class AdmissionComponent implements OnInit {
   }
 
   /**
-   * Default timeline if API data is empty
-   */
-  private getDefaultTimeline(): TimelineEvent[] {
-    return [
-      {
-        month: 'Tháng 3',
-        title: 'Công bố phương thức tuyển sinh',
-        description: 'Thông tin chi tiết về chỉ tiêu, phương thức và điều kiện xét tuyển',
-        status: 'completed'
-      },
-      {
-        month: 'Tháng 4-5',
-        title: 'Đăng ký xét tuyển',
-        description: 'Thí sinh đăng ký nguyện vọng và nộp hồ sơ online',
-        status: 'completed'
-      },
-      {
-        month: 'Tháng 6',
-        title: 'Thi tốt nghiệp THPT',
-        description: 'Kỳ thi THPT quốc gia diễn ra',
-        status: 'active'
-      },
-      {
-        month: 'Tháng 7',
-        title: 'Công bố điểm chuẩn',
-        description: 'Trường công bố điểm chuẩn và danh sách trúng tuyển đợt 1',
-        status: 'upcoming'
-      },
-      {
-        month: 'Tháng 8',
-        title: 'Nhập học',
-        description: 'Thí sinh trúng tuyển xác nhận nhập học và hoàn tất thủ tục',
-        status: 'upcoming'
-      },
-      {
-        month: 'Tháng 9',
-        title: 'Khai giảng năm học mới',
-        description: 'Chính thức bắt đầu năm học đại học',
-        status: 'upcoming'
-      }
-    ];
-  }
-
-  /**
    * Convert API scores to table format
    */
-  private convertScores(apiScores: AdmissionScore[]): ScoreData[] {
+  private convertScores(apiScores: AdmissionScore[]): ScoreRow[] {
     if (!apiScores || apiScores.length === 0) {
-      return this.getDefaultScores();
+      this.scoreYears.set([]);
+      return [];
     }
 
-    // Group scores by major
-    const scoresByMajor = new Map<number, AdmissionScore[]>();
-    
+    const sortedYears = Array.from(new Set(apiScores.map(score => score.year)))
+      .sort((a, b) => b - a)
+      .slice(0, 3);
+    this.scoreYears.set(sortedYears);
+
+    const rows = new Map<string, ScoreRow>();
+
     apiScores.forEach(score => {
-      if (!scoresByMajor.has(score.major_id)) {
-        scoresByMajor.set(score.major_id, []);
+      const key = `${score.major_id}-${score.combination_code}`;
+      if (!rows.has(key)) {
+        rows.set(key, {
+          key,
+          majorName: score.major_name || `Ngành ${score.major_id}`,
+          combinationCode: score.combination_code,
+          combinationName: score.combination_name,
+          scores: {}
+        });
       }
-      scoresByMajor.get(score.major_id)!.push(score);
+
+      const entry = rows.get(key)!;
+      entry.scores[score.year] = score.score;
     });
 
-    // Convert to table format
-    const result: ScoreData[] = [];
-    
-    scoresByMajor.forEach((scores, majorId) => {
-      const majorName = scores[0].major_name || 'N/A';
-      const score2024 = scores.find(s => s.year === 2024)?.score || 0;
-      const score2023 = scores.find(s => s.year === 2023)?.score || 0;
-      const score2022 = scores.find(s => s.year === 2022)?.score || 0;
-
-      result.push({
-        program: majorName,
-        code: majorId.toString(),
-        score2024,
-        score2023,
-        score2022
-      });
-    });
-
-    return result.length > 0 ? result : this.getDefaultScores();
-  }
-
-  /**
-   * Default scores if API data is empty
-   */
-  private getDefaultScores(): ScoreData[] {
-    return [
-      { program: 'Công nghệ thông tin', code: '7480201', score2024: 24.5, score2023: 24.0, score2022: 23.5 },
-      { program: 'Kinh tế', code: '7310101', score2024: 23.0, score2023: 22.5, score2022: 22.0 },
-      { program: 'Quản trị kinh doanh', code: '7340101', score2024: 22.5, score2023: 22.0, score2022: 21.5 },
-      { program: 'Marketing', code: '7340115', score2024: 22.0, score2023: 21.5, score2022: 21.0 },
-      { program: 'Kế toán', code: '7340301', score2024: 21.5, score2023: 21.0, score2022: 20.5 },
-      { program: 'Tài chính - Ngân hàng', code: '7340201', score2024: 23.5, score2023: 23.0, score2022: 22.5 },
-      { program: 'Thương mại quốc tế', code: '7310301', score2024: 21.0, score2023: 20.5, score2022: 20.0 },
-      { program: 'Logistics', code: '7510605', score2024: 20.5, score2023: 20.0, score2022: 19.5 }
-    ];
+    return Array.from(rows.values()).sort((a, b) => a.majorName.localeCompare(b.majorName));
   }
 
   navigateToPrograms(): void {
@@ -279,17 +248,25 @@ export class AdmissionComponent implements OnInit {
   }
 
   registerNow(): void {
-    console.log('Navigating to registration form...');
-    // TODO: Navigate to actual registration form
+    this.router.navigate(['/contact'], {
+      queryParams: { topic: 'admission' }
+    });
   }
 
   openChatbot(): void {
-    console.log('Opening chatbot for admission consultation...');
-    // TODO: Integrate with actual chatbot widget
+    this.router.navigate(['/public-chatbot']);
   }
 
   downloadGuide(): void {
-    console.log('Downloading admission guide...');
-    // TODO: Implement file download
+    this.router.navigate(['/resources'], {
+      queryParams: { category: 'admission-guide' }
+    });
+  }
+
+  private formatNumber(value: number): string {
+    if (!value) {
+      return '—';
+    }
+    return value >= 1000 ? value.toLocaleString('vi-VN') : value.toString();
   }
 }

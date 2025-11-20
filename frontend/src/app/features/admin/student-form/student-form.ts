@@ -89,11 +89,12 @@ export class StudentForm implements OnInit {
       // User fields
       email: ['', [Validators.required, Validators.email]],
       full_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      password: ['', [Validators.required, Validators.minLength(6)]], // ✅ Added password field
       
       // Student fields
       student_code: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(20)]],
       major_id: [null],
-      phone: ['', [Validators.pattern(/^[0-9]{10,15}$/)]],
+      phone: ['', [Validators.pattern(/^[0-9+\-\s()]+$/)]], // ✅ Fixed pattern to match backend
       address: ['', [Validators.maxLength(200)]],
       date_of_birth: [null],
       gender: [''],
@@ -140,8 +141,12 @@ export class StudentForm implements OnInit {
             status: student.status
           });
 
-          // Disable student_code in edit mode (cannot change)
+          // Disable fields in edit mode (cannot change)
           this.studentForm.get('student_code')?.disable();
+          this.studentForm.get('email')?.disable(); // Email cannot be changed
+          this.studentForm.get('password')?.disable(); // Password not editable here
+          this.studentForm.get('password')?.clearValidators(); // Remove password validation in edit mode
+          this.studentForm.get('password')?.updateValueAndValidity();
         }
         this.isLoading = false;
       },
@@ -300,6 +305,7 @@ export class StudentForm implements OnInit {
   getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
       email: 'Email',
+      password: 'Password',
       full_name: 'Full Name',
       student_code: 'Student Code',
       major_id: 'Major',

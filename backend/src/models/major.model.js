@@ -23,7 +23,14 @@ const Major = sequelize.define('Major', {
   },
   name: {
     type: DataTypes.STRING(100),
-    allowNull: false
+    allowNull: false,
+    field: 'name' // Real DB column is 'name'
+  },
+  major_name: {
+    type: DataTypes.VIRTUAL,
+    get() {
+      return this.getDataValue('name'); // Virtual field for backward compatibility
+    }
   },
   code: {
     type: DataTypes.STRING(20),

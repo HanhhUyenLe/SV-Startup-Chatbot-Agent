@@ -46,5 +46,26 @@ export class MajorService {
   ): Observable<ApiResponse<any[]>> {
     return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}${this.endpoint}/${majorId}/students`, { params });
   }
+
+  /**
+   * Tạo ngành học mới
+   */
+  createMajor(majorData: Partial<Major>): Observable<ApiResponse<Major>> {
+    return this.http.post<ApiResponse<Major>>(`${this.apiUrl}${this.endpoint}`, majorData);
+  }
+
+  /**
+   * Cập nhật thông tin ngành học
+   */
+  updateMajor(id: number, majorData: Partial<Major>): Observable<ApiResponse<Major>> {
+    return this.http.put<ApiResponse<Major>>(`${this.apiUrl}${this.endpoint}/${id}`, majorData);
+  }
+
+  /**
+   * Xóa ngành học
+   */
+  deleteMajor(id: number): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}${this.endpoint}/${id}`);
+  }
 }
 

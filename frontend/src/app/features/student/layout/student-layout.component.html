@@ -1,140 +1,18 @@
-<mat-sidenav-container class="sidenav-container">
-  <!-- Sidebar Navigation -->
-  <mat-sidenav
-    #drawer
-    class="sidenav"
-    fixedInViewport
-    [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
-    [mode]="(isHandset$ | async) ? 'over' : 'side'"
-    [opened]="(isHandset$ | async) === false">
-    
-    <!-- Sidebar Header -->
-    <div class="sidenav-header">
-      <img src="/assets/images/ntt-logo.svg" alt="NTT Logo" class="logo">
-      <h2>NTT Student</h2>
-      <p class="student-code" *ngIf="currentUser">{{ getStudentCode() }}</p>
+<app-shell
+  class="student-shell"
+  [brand]="brand"
+  [navigation]="menuItems"
+  [user]="userInfo()"
+  [notifications]="notificationCount()"
+  (logout)="logout()"
+  (notificationClick)="goToNotifications()"
+>
+  <section class="student-shell__content">
+    <div *ngIf="isLoadingUser()" class="loading-container">
+      <mat-spinner diameter="56"></mat-spinner>
+      <p>Đang tải thông tin người dùng...</p>
     </div>
 
-    <!-- Navigation Menu -->
-    <mat-nav-list>
-      <a
-        mat-list-item
-        *ngFor="let item of menuItems"
-        [routerLink]="item.route"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{exact: false}">
-        <mat-icon matListItemIcon [matBadge]="item.badge" matBadgeColor="warn" matBadgeSize="small">
-          {{ item.icon }}
-        </mat-icon>
-        <span matListItemTitle>{{ item.label }}</span>
-      </a>
-
-      <!-- Divider -->
-      <mat-divider class="my-3"></mat-divider>
-
-      <!-- Logout Button -->
-      <a mat-list-item (click)="logout()" class="logout-button">
-        <mat-icon matListItemIcon>logout</mat-icon>
-        <span matListItemTitle>Đăng xuất</span>
-      </a>
-    </mat-nav-list>
-
-    <!-- Sidebar Footer -->
-    <div class="sidenav-footer">
-      <p class="copyright">© 2025 NTT University</p>
-      <p class="version">v1.0.0</p>
-    </div>
-  </mat-sidenav>
-
-  <!-- Main Content Area -->
-  <mat-sidenav-content>
-    <!-- Top Toolbar -->
-    <mat-toolbar color="primary" class="toolbar">
-      <!-- Menu Button (Mobile only) -->
-      <button
-        type="button"
-        mat-icon-button
-        (click)="drawer.toggle()"
-        *ngIf="isHandset$ | async"
-        aria-label="Toggle navigation menu">
-        <mat-icon>menu</mat-icon>
-      </button>
-
-      <!-- App Title -->
-      <span class="toolbar-title">NTT Student Support</span>
-
-      <!-- Spacer -->
-      <span class="spacer"></span>
-
-      <!-- Notifications Button -->
-      <button
-        mat-icon-button
-        (click)="goToNotifications()"
-        [matBadge]="notificationCount"
-        matBadgeColor="warn"
-        matBadgeSize="small"
-        [matBadgeHidden]="notificationCount === 0"
-        aria-label="Notifications">
-        <mat-icon>notifications</mat-icon>
-      </button>
-
-      <!-- User Menu -->
-      <button 
-        mat-button 
-        [matMenuTriggerFor]="userMenu" 
-        class="user-button"
-        aria-label="User menu">
-        <img 
-          [src]="getPhotoUrl()" 
-          alt="User Avatar" 
-          class="user-avatar"
-          (error)="$event.target.src='/assets/images/default-avatar.svg'">
-        <span class="user-name" *ngIf="currentUser">{{ currentUser.full_name }}</span>
-        <mat-icon>arrow_drop_down</mat-icon>
-      </button>
-
-      <!-- User Dropdown Menu -->
-      <mat-menu #userMenu="matMenu">
-        <!-- User Info Header -->
-        <div class="user-menu-header" mat-menu-item disabled>
-          <div class="user-info">
-            <strong>{{ currentUser?.full_name }}</strong>
-            <small>{{ currentUser?.email }}</small>
-          </div>
-        </div>
-
-        <mat-divider></mat-divider>
-
-        <!-- Menu Items -->
-        <button mat-menu-item [routerLink]="['/student/profile']">
-          <mat-icon>person</mat-icon>
-          <span>Hồ sơ của tôi</span>
-        </button>
-
-        <button mat-menu-item [routerLink]="['/student/settings']">
-          <mat-icon>settings</mat-icon>
-          <span>Cài đặt</span>
-        </button>
-
-        <mat-divider></mat-divider>
-
-        <button mat-menu-item (click)="logout()">
-          <mat-icon color="warn">logout</mat-icon>
-          <span>Đăng xuất</span>
-        </button>
-      </mat-menu>
-    </mat-toolbar>
-
-    <!-- Main Content with Router Outlet -->
-    <div class="main-content">
-      <!-- Loading State -->
-      <div *ngIf="isLoadingUser" class="loading-container">
-        <mat-spinner diameter="50"></mat-spinner>
-        <p>Đang tải thông tin người dùng...</p>
-      </div>
-
-      <!-- Router Outlet for Child Components -->
-      <router-outlet *ngIf="!isLoadingUser"></router-outlet>
-    </div>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+    <router-outlet *ngIf="!isLoadingUser()"></router-outlet>
+  </section>
+</app-shell>

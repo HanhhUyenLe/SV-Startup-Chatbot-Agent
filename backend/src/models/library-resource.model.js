@@ -62,6 +62,17 @@ const LibraryResource = sequelize.define('LibraryResource', {
     allowNull: true,
     comment: 'Tên môn học'
   },
+  major_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'majors',
+      key: 'id'
+    },
+    onDelete: 'SET NULL',
+    onUpdate: 'CASCADE',
+    comment: 'Ngành học liên quan (để lọc tài liệu theo ngành)'
+  },
   semester: {
     type: DataTypes.STRING(20),
     allowNull: true,
@@ -108,6 +119,11 @@ const LibraryResource = sequelize.define('LibraryResource', {
       name: 'idx_course_code',
       fields: ['course_code']
     },
+    // TODO: Uncomment after running migration
+    // {
+    //   name: 'idx_major_id',
+    //   fields: ['major_id']
+    // },
     {
       name: 'idx_semester',
       fields: ['semester']

@@ -6,21 +6,67 @@
       <h1>Thời khóa biểu</h1>
     </div>
     <div class="header-actions">
-      <button mat-raised-button color="primary" (click)="exportToICal()">
-        <mat-icon>download</mat-icon>
-        Xuất lịch
-      </button>
-      <button mat-icon-button (click)="refreshSchedule()">
+      <mat-form-field class="semester-select">
+        <mat-label>Học kỳ</mat-label>
+        <mat-select [(value)]="selectedSemester" (selectionChange)="onSemesterChange()">
+          <mat-option *ngFor="let sem of semesters" [value]="sem">
+            Học kỳ {{ sem }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-icon-button (click)="refreshSchedule()" matTooltip="Làm mới">
         <mat-icon>refresh</mat-icon>
       </button>
     </div>
   </div>
 
+  <!-- Statistics Cards -->
+  <div class="stats-container" *ngIf="!isLoading">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.total_classes }}</div>
+          <div class="stat-label">Tổng số tiết</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>today</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.active_days }}</div>
+          <div class="stat-label">Ngày có lịch</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.total_credits }}</div>
+          <div class="stat-label">Tổng tín chỉ</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
   <!-- Today's Schedule Card -->
-  <mat-card class="today-card">
+  <mat-card class="today-card" *ngIf="!isLoading">
     <mat-card-header>
-      <mat-card-title>Lịch học hôm nay</mat-card-title>
-      <mat-card-subtitle>{{ today | date:'fullDate':'':'vi' }}</mat-card-subtitle>
+      <mat-card-title>
+        <mat-icon>today</mat-icon>
+        Lịch học hôm nay
+      </mat-card-title>
+      <mat-card-subtitle>{{ today | date:'EEEE, dd/MM/yyyy':'':'vi' }}</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <div *ngIf="todayClasses.length === 0" class="no-classes">
@@ -35,7 +81,9 @@
           </div>
           <div class="class-info">
             <h3>{{ class.courseName }}</h3>
-            <p class="course-code">{{ class.courseCode }}</p>
+            <p class="course-code">
+              <mat-chip>{{ class.courseCode }}</mat-chip>
+            </p>
             <p class="location">
               <mat-icon>location_on</mat-icon>
               {{ class.room }} - {{ class.building }}
@@ -45,8 +93,8 @@
               {{ class.instructor }}
             </p>
           </div>
-          <mat-chip [color]="getStatusColor(class.status)">
-            {{ class.status }}
+          <mat-chip [color]="getStatusColor(class.status)" selected>
+            {{ getStatusText(class.status) }}
           </mat-chip>
         </div>
       </div>
@@ -56,50 +104,51 @@
   <!-- Weekly Schedule -->
   <mat-card class="schedule-card">
     <mat-card-header>
-      <mat-card-title>Lịch theo tuần</mat-card-title>
-      <div class="view-toggle">
-        <button mat-stroked-button 
-                [color]="currentView === 'day' ? 'primary' : ''"
-                (click)="changeView('day')">
-          Ngày
-        </button>
-        <button mat-stroked-button 
-                [color]="currentView === 'week' ? 'primary' : ''"
-                (click)="changeView('week')">
-          Tuần
-        </button>
-        <button mat-stroked-button 
-                [color]="currentView === 'month' ? 'primary' : ''"
-                (click)="changeView('month')">
-          Tháng
-        </button>
-      </div>
+      <mat-card-title>
+        <mat-icon>view_week</mat-icon>
+        Lịch theo tuần
+      </mat-card-title>
+      <mat-card-subtitle *ngIf="weekInfo">
+        Tuần {{ weekInfo.week_number }}: {{ weekInfo.start_date | date:'dd/MM' }} - {{ weekInfo.end_date | date:'dd/MM/yyyy' }}
+      </mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <div *ngIf="isLoading" class="loading-spinner">
         <mat-spinner></mat-spinner>
+        <p>Đang tải thời khóa biểu...</p>
       </div>
 
-      <div *ngIf="!isLoading && weekSchedule.length > 0" class="week-schedule">
-        <div *ngFor="let daySchedule of weekSchedule" class="day-column">
+      <div *ngIf="!isLoading && weekSchedule && weekSchedule.length > 0" class="week-schedule">
+        <div *ngFor="let daySchedule of weekSchedule" class="day-column" 
+             [class.today]="weekInfo && weekInfo.current_day === daySchedule.day">
           <div class="day-header">
-            <h3>{{ daySchedule.day }}</h3>
-            <span class="class-count">{{ daySchedule.events.length }} tiết</span>
+            <h3>{{ daySchedule.day_vi }}</h3>
+            <span class="class-count">{{ daySchedule.classes?.length || 0 }} tiết</span>
           </div>
           <div class="day-events">
-            <div *ngFor="let event of daySchedule.events" class="event-card">
-              <div class="event-time">{{ event.time }}</div>
-              <div class="event-title">{{ event.title }}</div>
+            <div *ngFor="let event of daySchedule.classes" class="event-card">
+              <div class="event-time">
+                <mat-icon>schedule</mat-icon>
+                {{ event.start_time }} - {{ event.end_time }}
+              </div>
+              <div class="event-title">{{ event.course_name }}</div>
+              <div class="event-code">
+                <mat-chip color="primary">{{ event.course_code }}</mat-chip>
+              </div>
               <div class="event-location">
                 <mat-icon>location_on</mat-icon>
                 {{ event.room }}
               </div>
-              <div class="event-instructor">
+              <div class="event-instructor" *ngIf="event.instructor">
                 <mat-icon>person</mat-icon>
                 {{ event.instructor }}
               </div>
+              <div class="event-capacity" *ngIf="event.capacity">
+                <mat-icon>people</mat-icon>
+                {{ event.capacity }}
+              </div>
             </div>
-            <div *ngIf="daySchedule.events.length === 0" class="no-events">
+            <div *ngIf="!daySchedule.classes || daySchedule.classes.length === 0" class="no-events">
               <mat-icon>event_busy</mat-icon>
               <span>Không có lịch</span>
             </div>
@@ -107,9 +156,13 @@
         </div>
       </div>
 
-      <div *ngIf="!isLoading && weekSchedule.length === 0" class="no-data">
+      <div *ngIf="!isLoading && (!weekSchedule || weekSchedule.length === 0)" class="no-data">
         <mat-icon>event_note</mat-icon>
-        <p>Chưa có thời khóa biểu</p>
+        <p>Chưa có thời khóa biểu cho học kỳ này</p>
+        <button mat-raised-button color="primary" (click)="refreshSchedule()">
+          <mat-icon>refresh</mat-icon>
+          Tải lại
+        </button>
       </div>
     </mat-card-content>
   </mat-card>

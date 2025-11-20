@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -17,6 +17,7 @@ import { AuthService } from '@core/services';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterLink,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -94,9 +95,10 @@ export class Login {
   }
 
   /**
-   * Navigate to register page
+   * Navigate to register page - DISABLED
+   * Self-registration is disabled. Accounts created by admin only.
    */
-  goToRegister(): void {
-    this.router.navigate(['/auth/register']);
-  }
+  // goToRegister(): void {
+  //   this.router.navigate(['/auth/register']);
+  // }
 }

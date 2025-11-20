@@ -32,7 +32,7 @@
                 MSSV: {{ currentUser()?.student?.student_code || 'N/A' }}
                 <span class="separator">•</span>
                 <mat-icon>school</mat-icon>
-                {{ currentUser()?.student?.major?.name || 'Chưa có ngành' }}
+                {{ currentUser()?.student?.major?.name || 'Chưa xác định' }}
               </p>
             </div>
           </div>
@@ -989,7 +989,7 @@
                 {{ formatDate(article.published_at) }}
                 <span class="separator">•</span>
                 <mat-icon>visibility</mat-icon>
-                {{ article.views }} lượt xem
+                {{ getNewsViewCount(article) }} lượt xem
               </mat-card-subtitle>
             </mat-card-header>
             

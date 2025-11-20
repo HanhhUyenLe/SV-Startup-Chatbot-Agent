@@ -4,7 +4,7 @@
  * Different from student-api.controller.js which uses the admin Schedule model
  */
 
-const { CourseSchedule, Course, Attendance, AttendanceRecord, Exam, Tuition, Student } = require('../models');
+const { CourseSchedule, Course, Attendance, AttendanceRecord, Exam, Tuition, Student, StudentGrade } = require('../models');
 const { Op } = require('sequelize');
 const logger = require('../config/logger');
 
@@ -469,9 +469,107 @@ const getTuitionStatus = async (req, res) => {
   }
 };
 
+/**
+ * Get student's grades and GPA
+ * GET /api/student/dashboard/grades
+ */
+const getStudentGrades = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { semester, year } = req.query;
+
+    const student = await Student.findOne({ where: { user_id: userId } });
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy thông tin sinh viên',
+        data: null
+      });
+    }
+
+    const targetSemester = semester || null;
+
+    // Build where clause
+    const where = { student_id: student.id };
+    if (targetSemester) where.semester = targetSemester;
+
+    // Get all grades
+    const grades = await StudentGrade.findAll({
+      where,
+      include: [
+        {
+          model: Course,
+          as: 'course',
+          attributes: ['id', 'code', 'name', 'credits']
+        }
+      ],
+      order: [
+        ['semester', 'DESC'],
+        ['created_at', 'DESC']
+      ]
+    });
+
+    // Calculate GPA
+    let totalCredits = 0;
+    let totalPoints = 0;
+    const gradeData = grades.map(grade => {
+      const credits = grade.course?.credits || grade.credits || 0;
+      const gpaScore = grade.gpa_score || 0;
+      totalCredits += credits;
+      totalPoints += gpaScore * credits;
+
+      return {
+        id: grade.id,
+        course_code: grade.course?.code || grade.course_code,
+        course_name: grade.course?.name || grade.course_name,
+        credits: credits,
+        attendance_score: grade.attendance_score,
+        midterm_score: grade.midterm_score,
+        final_score: grade.final_score,
+        total_score: grade.total_score,
+        grade: grade.grade,
+        gpa_score: gpaScore,
+        semester: grade.semester,
+        status: grade.status
+      };
+    });
+
+    const gpa = totalCredits > 0 ? parseFloat((totalPoints / totalCredits).toFixed(2)) : 0;
+
+    // Get recent grades (last 5)
+    const recentGrades = gradeData.slice(0, 5);
+
+    res.json({
+      success: true,
+      message: 'Lấy thông tin điểm thành công',
+      data: {
+        gpa: gpa,
+        total_credits: totalCredits,
+        total_courses: grades.length,
+        recent_grades: recentGrades,
+        all_grades: gradeData,
+        semester: targetSemester
+      }
+    });
+  } catch (error) {
+    logger.error('Get student grades error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Lỗi khi lấy thông tin điểm',
+      data: null,
+      error: {
+        code: 'GRADES_FETCH_ERROR',
+        details: [error.message]
+      }
+    });
+  }
+};
+
 module.exports = {
   getWeeklySchedule,
   getAttendanceSummary,
   getUpcomingExams,
-  getTuitionStatus
+  getTuitionStatus,
+  getStudentGrades
 };

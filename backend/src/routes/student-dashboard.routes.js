@@ -45,4 +45,13 @@ router.get('/exams', authenticate, dashboardController.getUpcomingExams);
  */
 router.get('/tuition', authenticate, dashboardController.getTuitionStatus);
 
+/**
+ * @route   GET /api/student/dashboard/grades
+ * @desc    Get student's grades and GPA
+ * @access  Private (Student only)
+ * @query   {number} semester - Semester number (optional)
+ * @query   {number} year - Academic year (optional)
+ */
+router.get('/grades', authenticate, dashboardController.getStudentGrades);
+
 module.exports = router;

@@ -52,6 +52,10 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./major-management/major-management.component').then(m => m.MajorManagementComponent)
       },
       {
+        path: 'instructors',
+        loadComponent: () => import('./instructor-management/instructor-management.component').then(m => m.InstructorManagementComponent)
+      },
+      {
         path: 'faculties',
         loadComponent: () => import('./faculty-management/faculty-management.component').then(m => m.FacultyManagementComponent)
       },

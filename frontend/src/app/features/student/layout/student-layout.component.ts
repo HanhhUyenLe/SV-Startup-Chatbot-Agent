@@ -1,21 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Observable } from 'rxjs';
-import { map, shareReplay } from 'rxjs/operators';
 
 import { AuthService } from '@core/services/auth.service';
 import { User } from '@shared/models/user.model';
+import {
+  AppShellComponent,
+  AppShellNavItem,
+  AppShellUserInfo
+} from '@shared/components/app-shell/app-shell.component';
 
 /**
  * Student Layout Component
@@ -32,43 +26,29 @@ import { User } from '@shared/models/user.model';
   imports: [
     CommonModule,
     RouterModule,
-    MatSidenavModule,
-    MatToolbarModule,
-    MatListModule,
-    MatIconModule,
-    MatButtonModule,
-    MatMenuModule,
-    MatBadgeModule,
-    MatDividerModule,
+    AppShellComponent,
     MatProgressSpinnerModule
   ],
   templateUrl: './student-layout.component.html',
   styleUrls: ['./student-layout.component.scss']
 })
 export class StudentLayoutComponent implements OnInit {
-  private breakpointObserver = inject(BreakpointObserver);
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  currentUser: User | null = null;
-  notificationCount = 0; // Will be updated from notification service later
-  isLoadingUser = true;
+  currentUser = signal<User | null>(null);
+  notificationCount = signal(0);
+  isLoadingUser = signal(true);
 
-  /**
-   * Check if current screen is mobile/handset
-   * Used to toggle sidebar behavior (overlay vs side)
-   */
-  isHandset$: Observable<boolean> = this.breakpointObserver
-    .observe([Breakpoints.Handset])
-    .pipe(
-      map(result => result.matches),
-      shareReplay()
-    );
+  brand = {
+    title: 'NTT Student',
+    subtitle: 'Student Support Platform'
+  };
 
   /**
    * Navigation menu items for sidebar
    */
-  menuItems = [
+  menuItems: AppShellNavItem[] = [
     {
       icon: 'home',
       label: 'Trang chủ',
@@ -131,6 +111,24 @@ export class StudentLayoutComponent implements OnInit {
     }
   ];
 
+  /**
+   * Chuẩn hóa dữ liệu người dùng để đổ vào AppShell.
+   */
+  readonly userInfo = computed<AppShellUserInfo | null>(() => {
+    const user = this.currentUser();
+    if (!user) {
+      return null;
+    }
+
+    return {
+      fullName: user.full_name,
+      email: user.email,
+      avatarUrl: this.getPhotoUrl(user),
+      role: this.getStatusLabel(user.student?.status || 'active'),
+      code: user.student?.student_code
+    };
+  });
+
   ngOnInit(): void {
     this.loadCurrentUser();
     // TODO: Load notification count from service
@@ -148,13 +146,13 @@ export class StudentLayoutComponent implements OnInit {
       return;
     }
 
-    this.isLoadingUser = true;
+    this.isLoadingUser.set(true);
 
     // Thử lấy user từ cache trước (nhanh hơn)
     const cachedUser = this.authService.getCurrentUser();
     if (cachedUser) {
-      this.currentUser = cachedUser;
-      this.isLoadingUser = false;
+      this.currentUser.set(cachedUser);
+      this.isLoadingUser.set(false);
       console.log('✅ Loaded user from cache:', cachedUser.email);
     }
 
@@ -162,19 +160,19 @@ export class StudentLayoutComponent implements OnInit {
     this.authService.fetchCurrentUser().subscribe({
       next: (response) => {
         if (response.data) {
-          this.currentUser = response.data;
+          this.currentUser.set(response.data);
           console.log('✅ Refreshed user from API:', response.data.email);
         }
-        this.isLoadingUser = false;
+        this.isLoadingUser.set(false);
       },
       error: (error: any) => {
         console.error('❌ Failed to load user from API:', error);
-        this.isLoadingUser = false;
+        this.isLoadingUser.set(false);
         
         // If we have cached user, use it
         if (cachedUser) {
           console.log('ℹ️ Using cached user instead');
-          this.currentUser = cachedUser;
+          this.currentUser.set(cachedUser);
         }
         // ErrorInterceptor đã handle 401 logout tự động
       }
@@ -188,38 +186,6 @@ export class StudentLayoutComponent implements OnInit {
     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
       this.authService.logout();
     }
-  }
-
-  /**
-   * Get user initials for avatar fallback
-   * Returns first letter of last name
-   */
-  getUserInitials(): string {
-    if (!this.currentUser?.full_name) return 'U';
-    const names = this.currentUser.full_name.split(' ');
-    return names[names.length - 1].charAt(0).toUpperCase();
-  }
-
-  /**
-   * Get user photo URL with fallback to default avatar
-   */
-  getPhotoUrl(): string {
-    if (this.currentUser?.student?.photo_url) {
-      // If photo_url is relative, prepend API base URL
-      const photoUrl = this.currentUser.student.photo_url;
-      if (photoUrl.startsWith('http')) {
-        return photoUrl;
-      }
-      return `http://localhost:3000${photoUrl}`;
-    }
-    return '/assets/images/default-avatar.svg';
-  }
-
-  /**
-   * Get student code for display
-   */
-  getStudentCode(): string {
-    return this.currentUser?.student?.student_code || 'N/A';
   }
 
   /**
@@ -240,7 +206,19 @@ export class StudentLayoutComponent implements OnInit {
    * TODO: Implement when notifications feature is ready
    */
   goToNotifications(): void {
-    // this.router.navigate(['/student/notifications']);
     console.log('Notifications feature coming soon!');
+  }
+
+  private getPhotoUrl(user: User): string | undefined {
+    const photoUrl = user.student?.photo_url;
+    if (!photoUrl) {
+      return undefined;
+    }
+
+    if (photoUrl.startsWith('http')) {
+      return photoUrl;
+    }
+
+    return `http://localhost:3000${photoUrl}`;
   }
 }

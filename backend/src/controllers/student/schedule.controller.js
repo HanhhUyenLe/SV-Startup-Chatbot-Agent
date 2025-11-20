@@ -99,15 +99,16 @@ exports.getStudentSchedule = async (req, res) => {
       return sum + (e.course?.credits || 0);
     }, 0);
 
-    // Group schedules by day of week
-    const schedulesByDay = {
-      monday: [],
-      tuesday: [],
-      wednesday: [],
-      thursday: [],
-      friday: [],
-      saturday: [],
-      sunday: []
+    // Tổ chức lịch theo ngày trong tuần (format mà frontend expect)
+    const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const dayVietnamese = {
+      'monday': 'Thứ 2',
+      'tuesday': 'Thứ 3',
+      'wednesday': 'Thứ 4',
+      'thursday': 'Thứ 5',
+      'friday': 'Thứ 6',
+      'saturday': 'Thứ 7',
+      'sunday': 'Chủ nhật'
     };
 
     const dayMap = {
@@ -120,33 +121,85 @@ exports.getStudentSchedule = async (req, res) => {
       7: 'sunday'
     };
 
-    schedules.forEach(schedule => {
-      const dayName = dayMap[schedule.day_of_week];
-      if (dayName && schedulesByDay[dayName]) {
-        schedulesByDay[dayName].push({
-          id: schedule.id,
-          course_code: schedule.course?.code,
-          course_name: schedule.course?.name,
-          credits: schedule.course?.credits,
-          room: schedule.room,
-          start_time: schedule.start_time,
-          end_time: schedule.end_time,
-          instructor_name: schedule.instructor?.user?.full_name || 'TBA',
-          day_of_week: schedule.day_of_week
-        });
-      }
+    // Tạo schedule array theo format DaySchedule[]
+    const schedule = daysOfWeek.map(day => {
+      const daySchedules = schedules.filter(s => dayMap[s.day_of_week] === day);
+      
+      return {
+        day: day,
+        day_vi: dayVietnamese[day],
+        classes: daySchedules.map(s => ({
+          id: s.id,
+          course_code: s.course?.code || 'N/A',
+          course_name: s.course?.name || 'Chưa xác định',
+          credits: s.course?.credits || 0,
+          room: s.room || 'TBA',
+          building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
+          instructor: s.instructor?.user?.full_name || s.instructor?.name || 'Chưa phân công',
+          instructor_title: s.instructor?.title || '',
+          start_time: s.start_time ? s.start_time.substring(0, 5) : '',
+          end_time: s.end_time ? s.end_time.substring(0, 5) : '',
+          status: s.status || 'scheduled',
+          capacity: `${s.enrolled_count || 0}/${s.max_students || 0}`,
+          semester: s.semester || semester
+        }))
+      };
     });
+
+    // Lấy lịch học hôm nay
+    const today = new Date();
+    const todayDayName = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1];
+    const todayClasses = schedules
+      .filter(s => dayMap[s.day_of_week] === todayDayName)
+      .map(s => ({
+        id: s.id,
+        courseCode: s.course?.code || 'N/A',
+        courseName: s.course?.name || 'Chưa xác định',
+        startTime: s.start_time ? s.start_time.substring(0, 5) : '',
+        endTime: s.end_time ? s.end_time.substring(0, 5) : '',
+        room: s.room || 'TBA',
+        building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
+        instructor: s.instructor?.user?.full_name || s.instructor?.name || 'Chưa phân công',
+        status: s.status || 'scheduled'
+      }));
+
+    // Thông tin tuần
+    const getWeekStartDate = (date) => {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff)).toISOString().split('T')[0];
+    };
+    
+    const getWeekEndDate = (date) => {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() + (7 - day);
+      return new Date(d.setDate(diff)).toISOString().split('T')[0];
+    };
+
+    const weekInfo = {
+      week_number: 1,
+      start_date: getWeekStartDate(today),
+      end_date: getWeekEndDate(today),
+      current_day: todayDayName
+    };
+
+    // Thống kê
+    const uniqueDays = [...new Set(schedules.map(s => dayMap[s.day_of_week]))].length;
 
     res.status(200).json({
       success: true,
       message: 'Schedule retrieved successfully',
       data: {
-        schedules: schedulesByDay,
-        raw_schedules: schedules,
-        total_courses: enrollments.length,
-        total_credits: totalCredits,
-        semester: semester || 'Current',
-        academic_year: academic_year || 'Current'
+        schedule: schedule,
+        today_classes: todayClasses,
+        week_info: weekInfo,
+        statistics: {
+          total_classes: schedules.length,
+          active_days: uniqueDays,
+          total_credits: totalCredits
+        }
       }
     });
 

@@ -143,7 +143,7 @@
               </span>
               <span class="views">
                 <mat-icon>visibility</mat-icon>
-                {{ news.views }} lượt xem
+                {{ getViewCount(news) }} lượt xem
               </span>
             </div>
 
@@ -163,7 +163,7 @@
             @if (news.author) {
               <div class="news-author">
                 <mat-icon>person</mat-icon>
-                <span>{{ news.author.full_name }}</span>
+                <span>{{ getAuthorName(news.author) }}</span>
               </div>
             }
           </mat-card-content>

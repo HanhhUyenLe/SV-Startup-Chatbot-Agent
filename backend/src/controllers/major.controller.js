@@ -27,6 +27,7 @@ const getAllMajors = async (req, res, next) => {
     }
 
     if (search) {
+      // DB column is 'name', not 'major_name'
       where[Op.or] = [
         { name: { [Op.like]: `%${search}%` } },
         { code: { [Op.like]: `%${search}%` } }
@@ -137,6 +138,61 @@ const getStudentsByMajor = async (req, res, next) => {
 };
 
 /**
+ * Create new major
+ * POST /api/majors
+ */
+const createMajor = async (req, res, next) => {
+  try {
+    const { major_name, code, description, duration, degree_type, status, faculty_id } = req.body;
+
+    // Validation
+    if (!major_name || !code) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Major name and code are required'
+        }
+      });
+    }
+
+    // Check if code already exists
+    const existingMajor = await Major.findOne({ where: { code } });
+    if (existingMajor) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'DUPLICATE_CODE',
+          message: 'Major code already exists'
+        }
+      });
+    }
+
+    // Create new major
+    const major = await Major.create({
+      name: major_name, // DB column is 'name'
+      code,
+      description: description || null,
+      duration: duration || 4,
+      degree_type: degree_type || 'bachelor',
+      status: status || 'active',
+      faculty_id: faculty_id || null
+    });
+
+    logger.info(`Major created: ${major.code} - ${major.name}`);
+
+    res.status(201).json({
+      success: true,
+      data: major,
+      message: 'Major created successfully'
+    });
+  } catch (error) {
+    logger.error('Create major error:', error);
+    next(error);
+  }
+};
+
+/**
  * Update major
  * PUT /api/majors/:id
  */
@@ -172,7 +228,7 @@ const updateMajor = async (req, res, next) => {
     }
 
     // Update fields
-    if (major_name) major.major_name = major_name;
+    if (major_name) major.name = major_name; // DB column is 'name'
     if (code) major.code = code;
     if (description !== undefined) major.description = description;
     if (duration) major.duration = duration;
@@ -247,6 +303,7 @@ module.exports = {
   getAllMajors,
   getMajorById,
   getStudentsByMajor,
+  createMajor,
   updateMajor,
   deleteMajor,
   Major

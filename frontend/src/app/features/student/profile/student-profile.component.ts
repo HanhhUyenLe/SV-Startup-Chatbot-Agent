@@ -173,7 +173,8 @@ export class StudentProfileComponent implements OnInit {
               student_code: profileData.student_code,
               gpa: profileData.gpa,
               enrollment_year: profileData.enrollment_year,
-              photo_url: profileData.photo_url
+              photo_url: profileData.photo_url,
+              major: profileData.major // ✅ Include major from backend response
             }
           };
           

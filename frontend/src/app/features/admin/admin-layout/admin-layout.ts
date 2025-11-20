@@ -1,15 +1,13 @@
-import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatDividerModule } from '@angular/material/divider';
+import { Component, computed, signal } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { User } from '@shared/models/user.model';
+import {
+  AppShellComponent,
+  AppShellNavItem,
+  AppShellUserInfo
+} from '@shared/components/app-shell/app-shell.component';
 
 @Component({
   selector: 'app-admin-layout',
@@ -17,22 +15,21 @@ import { User } from '@shared/models/user.model';
   imports: [
     CommonModule,
     RouterModule,
-    MatSidenavModule,
-    MatToolbarModule,
-    MatListModule,
-    MatIconModule,
-    MatButtonModule,
-    MatMenuModule,
-    MatDividerModule
+    AppShellComponent
   ],
   templateUrl: './admin-layout.html',
   styleUrls: ['./admin-layout.scss']
 })
 export class AdminLayout {
-  isSidenavOpen = signal(true);
   currentUser = signal<User | null>(null);
+  notificationCount = signal(0);
 
-  menuItems = [
+  brand = {
+    title: 'NTT Admin',
+    subtitle: 'Student Support Platform'
+  };
+
+  menuItems: AppShellNavItem[] = [
     {
       icon: 'dashboard',
       label: 'Bảng điều khiển',
@@ -76,6 +73,12 @@ export class AdminLayout {
       description: 'Danh sách ngành học'
     },
     {
+      icon: 'school',
+      label: 'Quản lý giảng viên',
+      route: '/admin/instructors',
+      description: 'Danh sách giảng viên theo khoa'
+    },
+    {
       icon: 'article',
       label: 'Quản lý tin tức',
       route: '/admin/news',
@@ -113,6 +116,23 @@ export class AdminLayout {
     }
   ];
 
+  /**
+   * Chuyển dữ liệu người dùng sang định dạng AppShell cần dùng.
+   */
+  readonly userInfo = computed<AppShellUserInfo | null>(() => {
+    const user = this.currentUser();
+    if (!user) {
+      return null;
+    }
+
+    return {
+      fullName: user.full_name,
+      email: user.email || '',
+      role: user.role || 'Administrator',
+      code: user.admin?.employee_code || user.student?.student_code || 'ADMIN'
+    };
+  });
+
   constructor(
     private authService: AuthService,
     private router: Router
@@ -123,27 +143,15 @@ export class AdminLayout {
     });
   }
 
-  toggleSidenav(): void {
-    this.isSidenavOpen.set(!this.isSidenavOpen());
-  }
-
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/auth/login']);
   }
 
-  navigateToProfile(): void {
-    this.router.navigate(['/admin/profile']);
-  }
-
-  getUserInitials(): string {
-    const user = this.currentUser();
-    if (!user || !user.full_name) return 'AD';
-    
-    const names = user.full_name.split(' ');
-    if (names.length >= 2) {
-      return (names[0][0] + names[names.length - 1][0]).toUpperCase();
-    }
-    return user.full_name.substring(0, 2).toUpperCase();
+  /**
+   * Tạm thời chỉ log ra console cho trung tâm thông báo.
+   */
+  openNotificationCenter(): void {
+    console.info('🔔 Notification center chưa được triển khai.');
   }
 }

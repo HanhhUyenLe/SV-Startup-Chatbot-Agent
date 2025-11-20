@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { User, Student } = require('../models');
+const { User, Student, Major } = require('../models');
 const logger = require('../config/logger');
 
 /**
@@ -97,7 +97,14 @@ const login = async (req, res, next) => {
         {
           model: Student,
           as: 'student',
-          required: false
+          required: false,
+          include: [
+            {
+              model: Major,
+              as: 'major',
+              attributes: ['id', 'name', 'code', 'description']
+            }
+          ]
         }
       ]
     });
@@ -168,7 +175,14 @@ const getCurrentUser = async (req, res, next) => {
         {
           model: Student,
           as: 'student',
-          required: false
+          required: false,
+          include: [
+            {
+              model: Major,
+              as: 'major',
+              attributes: ['id', 'name', 'code', 'description']
+            }
+          ]
         }
       ]
     });

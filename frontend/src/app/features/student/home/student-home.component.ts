@@ -17,7 +17,7 @@ import { LoadingService } from '@core/services/loading.service';
 import { NewsService } from '@core/services/news.service';
 import { StudentHomeService as OldStudentHomeService } from '@core/services/student-home.service'; // Old service (profile, schedules, etc)
 import { StudentHomeService } from './student-home.service'; // OLD Dashboard APIs service (student-home endpoints)
-import { StudentDashboardService, WeeklyScheduleResponse, AttendanceResponse, ExamsResponse, TuitionResponse } from '@core/services/student-dashboard.service'; // 🔥 NEW Real Data Dashboard APIs
+import { StudentDashboardService, WeeklyScheduleResponse, AttendanceResponse, ExamsResponse, TuitionResponse, GradesResponse } from '@core/services/student-dashboard.service'; // 🔥 NEW Real Data Dashboard APIs
 import { 
   StudentProfile, 
   CourseSchedule, 
@@ -82,6 +82,7 @@ export class StudentHomeComponent implements OnInit {
   dashboardAttendance = signal<AttendanceResponse | null>(null);
   dashboardExams = signal<ExamsResponse | null>(null);
   dashboardTuition = signal<TuitionResponse | null>(null);
+  dashboardGrades = signal<GradesResponse | null>(null); // 🆕 Grades data
   
   // 🔥 COMPUTED SIGNALS - Transform API responses to match template expectations
   // Template expects: dashboardSchedule()?.schedules
@@ -418,6 +419,7 @@ export class StudentHomeComponent implements OnInit {
     this.loadAttendanceSummaryRealData();
     this.loadUpcomingExamsRealData();
     this.loadTuitionStatusRealData();
+    this.loadGradesRealData(); // 🆕 Load grades
     
     // Load news separately (optional data)
     this.loadLatestNews();
@@ -769,6 +771,51 @@ export class StudentHomeComponent implements OnInit {
     });
   }
 
+  /**
+   * Load student grades and GPA from REAL DATABASE
+   * GET /api/student/dashboard/grades
+   */
+  loadGradesRealData(): void {
+    this.dashboardService.getStudentGrades().subscribe({
+      next: (data) => {
+        console.log('✅ [REAL DATA] Grades loaded:', data);
+        this.dashboardGrades.set(data);
+        
+        // Update academic stats signal with GPA (using correct property name)
+        this.academicStats.set({
+          gpa: data.gpa,
+          gpa_semester: data.gpa,
+          completed_credits: data.total_credits,
+          enrolled_credits: 0,
+          total_credits: data.total_credits,
+          required_credits: 120,
+          credits_progress: (data.total_credits / 120) * 100,
+          classification: data.gpa >= 3.6 ? 'Xuất sắc' : data.gpa >= 3.2 ? 'Giỏi' : data.gpa >= 2.5 ? 'Khá' : 'Trung bình',
+          current_semester: 1,
+          total_semesters: 8,
+          enrollment_year: new Date().getFullYear(),
+          status: 'active',
+          course_stats: {
+            total: data.total_courses,
+            completed: data.total_courses,
+            enrolled: 0,
+            failed: 0,
+            retakes: 0
+          },
+          major: {
+            name: '',
+            code: '',
+            faculty: ''
+          },
+          semester_history: []
+        });
+      },
+      error: (error: any) => {
+        console.error('❌ [REAL DATA] Failed to load grades:', error);
+      }
+    });
+  }
+
   // ========================================
   // 🔄 OLD STUDENT-HOME APIs (DEPRECATED - kept for reference)
   // Use loadWeeklyScheduleRealData(), loadAttendanceSummaryRealData() instead
@@ -914,6 +961,10 @@ export class StudentHomeComponent implements OnInit {
       'other': 'article'
     };
     return icons[category] || 'article';
+  }
+
+  getNewsViewCount(article: News): number {
+    return article.view_count ?? 0;
   }
 
   /**

@@ -1012,14 +1012,21 @@ const getGrades = async (req, res, next) => {
 const getSchedule = async (req, res, next) => {
   try {
     const userId = req.user.id;
-    const { week, semester, year } = req.query;
+    const { week, semester, year, view = 'week' } = req.query;
 
     const user = await User.findByPk(userId, {
       include: [
         {
           model: Student,
           as: 'student',
-          required: true
+          required: true,
+          include: [
+            {
+              model: Major,
+              as: 'major',
+              attributes: ['id', 'name']
+            }
+          ]
         }
       ]
     });
@@ -1034,102 +1041,151 @@ const getSchedule = async (req, res, next) => {
       });
     }
 
-    // Mock weekly schedule
-    const schedule = [
-      {
-        day: 'monday',
-        classes: [
-          {
-            period: '1-3',
-            course_code: 'IT101',
-            course_name: 'Lập trình căn bản',
-            room: 'A201',
-            building: 'Tòa nhà A',
-            instructor: 'TS. Nguyễn Văn C',
-            start_time: '07:30',
-            end_time: '10:00'
-          }
-        ]
-      },
-      {
-        day: 'tuesday',
-        classes: [
-          {
-            period: '4-6',
-            course_code: 'MATH101',
-            course_name: 'Toán cao cấp 1',
-            room: 'B302',
-            building: 'Tòa nhà B',
-            instructor: 'PGS.TS. Trần Thị D',
-            start_time: '12:30',
-            end_time: '15:00'
-          }
-        ]
-      },
-      {
-        day: 'wednesday',
-        classes: [
-          {
-            period: '1-3',
-            course_code: 'IT101',
-            course_name: 'Lập trình căn bản',
-            room: 'A201',
-            building: 'Tòa nhà A',
-            instructor: 'TS. Nguyễn Văn C',
-            start_time: '07:30',
-            end_time: '10:00'
-          }
-        ]
-      },
-      {
-        day: 'thursday',
-        classes: []
-      },
-      {
-        day: 'friday',
-        classes: [
-          {
-            period: '7-9',
-            course_code: 'ENG101',
-            course_name: 'Tiếng Anh 1',
-            room: 'C101',
-            building: 'Tòa nhà C',
-            instructor: 'ThS. Lê Văn E',
-            start_time: '15:15',
-            end_time: '17:45'
-          }
-        ]
-      },
-      {
-        day: 'saturday',
-        classes: []
-      },
-      {
-        day: 'sunday',
-        classes: []
-      }
-    ];
+    // Lấy thời khóa biểu từ database thực tế
+    const { sequelize } = require('../config/database');
+    
+    // Query lấy schedules từ courses của program sinh viên đang học
+    const programId = user.student.major ? user.student.major.program_id : null;
+    
+    let whereClause = {
+      status: 'scheduled'
+    };
+    
+    // Lọc theo semester nếu có
+    if (semester) {
+      whereClause.semester = semester;
+    }
+    
+    // Lấy tất cả schedules
+    const [schedules] = await sequelize.query(`
+      SELECT 
+        s.id,
+        s.day_of_week,
+        s.start_time,
+        s.end_time,
+        s.room,
+        s.semester,
+        s.max_students,
+        s.enrolled_count,
+        s.status,
+        c.code as course_code,
+        c.name as course_name,
+        c.credits,
+        c.program_id,
+        i.full_name as instructor_name,
+        i.title as instructor_title
+      FROM schedules s
+      LEFT JOIN courses c ON s.course_id = c.id
+      LEFT JOIN instructors i ON s.instructor_id = i.id
+      WHERE s.status = 'scheduled'
+      ${semester ? `AND s.semester = ${semester}` : ''}
+      ORDER BY s.day_of_week, s.start_time
+      LIMIT 100
+    `);
+
+    // Tổ chức lịch theo ngày trong tuần
+    const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const schedule = daysOfWeek.map(day => {
+      const daySchedules = schedules.filter(s => s.day_of_week === day);
+      
+      return {
+        day,
+        day_vi: getDayInVietnamese(day),
+        classes: daySchedules.map(s => ({
+          id: s.id,
+          course_code: s.course_code || 'N/A',
+          course_name: s.course_name || 'Chưa xác định',
+          credits: s.credits || 0,
+          room: s.room,
+          building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
+          instructor: s.instructor_name || 'Chưa phân công',
+          instructor_title: s.instructor_title || '',
+          start_time: s.start_time ? s.start_time.substring(0, 5) : '',
+          end_time: s.end_time ? s.end_time.substring(0, 5) : '',
+          status: s.status,
+          capacity: `${s.enrolled_count}/${s.max_students}`,
+          semester: s.semester
+        }))
+      };
+    });
+
+    // Thống kê
+    const totalClasses = schedules.length;
+    const uniqueDays = [...new Set(schedules.map(s => s.day_of_week))].length;
+    
+    // Lấy lịch học hôm nay
+    const today = new Date();
+    const todayDayName = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1]; // Chuyển Sunday=0 thành index phù hợp
+    const todayClasses = schedules
+      .filter(s => s.day_of_week === todayDayName)
+      .map(s => ({
+        id: s.id,
+        courseCode: s.course_code || 'N/A',
+        courseName: s.course_name || 'Chưa xác định',
+        startTime: s.start_time ? s.start_time.substring(0, 5) : '',
+        endTime: s.end_time ? s.end_time.substring(0, 5) : '',
+        room: s.room,
+        building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
+        instructor: s.instructor_name || 'Chưa phân công',
+        status: s.status
+      }));
 
     const weekInfo = {
       week_number: parseInt(week) || 1,
-      start_date: '2025-09-01',
-      end_date: '2025-09-07'
+      start_date: getWeekStartDate(new Date()),
+      end_date: getWeekEndDate(new Date()),
+      current_day: todayDayName
     };
 
-    logger.info(`Get schedule for student: ${user.student.student_code}`);
+    logger.info(`Get schedule for student: ${user.student.student_code}, Total classes: ${totalClasses}`);
 
     res.json({
       success: true,
       data: {
         schedule,
-        week_info: weekInfo
-      }
+        today_classes: todayClasses,
+        week_info: weekInfo,
+        statistics: {
+          total_classes: totalClasses,
+          active_days: uniqueDays,
+          total_credits: schedules.reduce((sum, s) => sum + (s.credits || 0), 0)
+        }
+      },
+      message: 'Schedule retrieved successfully'
     });
   } catch (error) {
     logger.error('Get schedule error:', error);
     next(error);
   }
 };
+
+// Helper functions
+function getDayInVietnamese(day) {
+  const mapping = {
+    monday: 'Thứ 2',
+    tuesday: 'Thứ 3',
+    wednesday: 'Thứ 4',
+    thursday: 'Thứ 5',
+    friday: 'Thứ 6',
+    saturday: 'Thứ 7',
+    sunday: 'Chủ nhật'
+  };
+  return mapping[day] || day;
+}
+
+function getWeekStartDate(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Adjust when day is Sunday
+  return new Date(d.setDate(diff)).toISOString().split('T')[0];
+}
+
+function getWeekEndDate(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? 0 : 7);
+  return new Date(d.setDate(diff)).toISOString().split('T')[0];
+}
 
 /**
  * Get attendance history

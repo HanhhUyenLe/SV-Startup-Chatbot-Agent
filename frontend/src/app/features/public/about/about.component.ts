@@ -1,25 +1,24 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { PublicService } from '../../../core/services/public.service';
-import { 
+import {
   Leader as LeaderModel,
   Facility as FacilityModel,
   Partner as PartnerModel,
-  AboutPageData
+  AboutPageData,
+  UniversityHistory,
+  PartnerTypeStats,
+  AboutInfo
 } from '../../../shared/models/public.model';
-import { catchError, of } from 'rxjs';
-
-// Local interfaces for UI display (achievements)
-interface Achievement {
-  icon: string;
-  title: string;
-  description: string;
-}
 
 @Component({
   selector: 'app-about',
@@ -30,7 +29,9 @@ interface Achievement {
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatChipsModule,
+    MatTooltipModule
   ],
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss']
@@ -45,40 +46,43 @@ export class AboutComponent implements OnInit {
   leaders = signal<LeaderModel[]>([]);
   facilities = signal<FacilityModel[]>([]);
   partners = signal<PartnerModel[]>([]);
+  history = signal<UniversityHistory | null>(null);
+  partnerTypeStats = signal<PartnerTypeStats[]>([]);
 
-  // Hardcoded achievements (not in database yet)
-  achievements: Achievement[] = [
-    {
-      icon: 'emoji_events',
-      title: 'Top 20 Đại học tư thục',
-      description: 'Xếp hạng hàng đầu Việt Nam năm 2024'
-    },
-    {
-      icon: 'school',
-      title: '50,000+ Sinh viên',
-      description: 'Đào tạo thành công trong 20+ năm'
-    },
-    {
-      icon: 'workspace_premium',
-      title: 'Kiểm định chất lượng',
-      description: 'Đạt chuẩn kiểm định quốc gia và quốc tế'
-    },
-    {
-      icon: 'groups',
-      title: '500+ Giảng viên',
-      description: 'Đội ngũ chất lượng cao, nhiều kinh nghiệm'
-    },
-    {
-      icon: 'business',
-      title: '200+ Doanh nghiệp',
-      description: 'Hợp tác đào tạo và tuyển dụng'
-    },
-    {
-      icon: 'public',
-      title: 'Hợp tác quốc tế',
-      description: 'Liên kết với 30+ trường đại học thế giới'
-    }
-  ];
+  heroInfo = computed<AboutInfo | null>(() => this.aboutData()?.university_info || null);
+
+  heroStats = computed(() => {
+    const totalPartners = this.partners().length;
+    return [
+      {
+        label: 'Ban lãnh đạo',
+        value: this.leaders().length,
+        icon: 'groups'
+      },
+      {
+        label: 'Cơ sở vật chất',
+        value: this.facilities().length,
+        icon: 'corporate_fare'
+      },
+      {
+        label: 'Đối tác chiến lược',
+        value: totalPartners,
+        icon: 'handshake'
+      }
+    ];
+  });
+
+  achievementBlocks = computed(() => {
+    const milestoneAchievements = this.history()?.achievements || [];
+    const iconPool = ['emoji_events', 'workspace_premium', 'school', 'travel_explore', 'hub', 'military_tech'];
+    return milestoneAchievements.map((description, index) => ({
+      icon: iconPool[index % iconPool.length],
+      title: `Thành tựu ${index + 1}`,
+      description
+    }));
+  });
+
+  timelineEvents = computed(() => this.history()?.milestones || []);
 
   constructor(private publicService: PublicService) {}
 
@@ -93,20 +97,28 @@ export class AboutComponent implements OnInit {
     this.isLoading.set(true);
     this.error.set(null);
 
-    // Use getAboutPage() to fetch all data at once
-    this.publicService.getAboutPage().pipe(
+    forkJoin({
+      about: this.publicService.getAboutPage(),
+      history: this.publicService.getHistory(),
+      partnerTypes: this.publicService.getPartnerTypes()
+    }).pipe(
       catchError(err => {
         console.error('Error loading about page:', err);
         this.error.set('Không thể tải thông tin giới thiệu. Vui lòng thử lại sau.');
+        this.isLoading.set(false);
         return of(null);
       })
-    ).subscribe(data => {
-      if (data) {
-        this.aboutData.set(data);
-        this.leaders.set(data.leaders || []);
-        this.facilities.set(data.facilities || []);
-        this.partners.set(data.partners || []);
+    ).subscribe(result => {
+      if (!result) {
+        return;
       }
+
+      this.aboutData.set(result.about);
+      this.leaders.set(result.about.leaders || []);
+      this.facilities.set(result.about.facilities || []);
+      this.partners.set(result.about.partners || []);
+      this.history.set(result.history);
+      this.partnerTypeStats.set(result.partnerTypes || []);
       this.isLoading.set(false);
     });
   }

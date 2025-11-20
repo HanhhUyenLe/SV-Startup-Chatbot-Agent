@@ -1,0 +1,185 @@
+<div class="instructor-management-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>Quản lý Giảng viên</h1>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      Thêm Giảng viên
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <mat-form-field class="search-field">
+      <mat-label>Tìm kiếm (Tên, Email)</mat-label>
+      <input
+        matInput
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="applyFilters()"
+        placeholder="Nhập tên hoặc email..."
+      />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Khoa/Bộ môn</mat-label>
+      <mat-select [(ngModel)]="selectedDepartment" (selectionChange)="applyFilters()">
+        <mat-option value="">Tất cả</mat-option>
+        <mat-option *ngFor="let dept of uniqueDepartments" [value]="dept">
+          {{ dept }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Học vị</mat-label>
+      <mat-select [(ngModel)]="selectedDegree" (selectionChange)="applyFilters()">
+        <mat-option value="">Tất cả</mat-option>
+        <mat-option *ngFor="let option of degreeOptions" [value]="option.value">
+          {{ option.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Loại hợp đồng</mat-label>
+      <mat-select [(ngModel)]="selectedEmploymentType" (selectionChange)="applyFilters()">
+        <mat-option value="">Tất cả</mat-option>
+        <mat-option *ngFor="let option of employmentTypeOptions" [value]="option.value">
+          {{ option.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Trạng thái</mat-label>
+      <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()">
+        <mat-option value="">Tất cả</mat-option>
+        <mat-option *ngFor="let option of statusOptions" [value]="option.value">
+          {{ option.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-raised-button (click)="applyFilters()">
+      <mat-icon>filter_list</mat-icon>
+      Lọc
+    </button>
+
+    <button mat-stroked-button (click)="clearFilters()">
+      <mat-icon>clear</mat-icon>
+      Xóa bộ lọc
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading()" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!isLoading()" class="table-container">
+    <table mat-table [dataSource]="instructors()" class="mat-elevation-z2">
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let instructor">{{ instructor.id }}</td>
+      </ng-container>
+
+      <!-- Instructor Code Column -->
+      <ng-container matColumnDef="instructor_code">
+        <th mat-header-cell *matHeaderCellDef>Mã GV</th>
+        <td mat-cell *matCellDef="let instructor">
+          <strong>{{ instructor.instructor_code }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Full Name Column -->
+      <ng-container matColumnDef="full_name">
+        <th mat-header-cell *matHeaderCellDef>Họ và Tên</th>
+        <td mat-cell *matCellDef="let instructor">
+          <div class="instructor-info">
+            <strong>{{ instructor.user?.full_name }}</strong>
+            <small>{{ instructor.user?.email }}</small>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Department Column -->
+      <ng-container matColumnDef="department">
+        <th mat-header-cell *matHeaderCellDef>Khoa/Bộ môn</th>
+        <td mat-cell *matCellDef="let instructor">
+          {{ instructor.department || 'Chưa xác định' }}
+        </td>
+      </ng-container>
+
+      <!-- Degree Column -->
+      <ng-container matColumnDef="degree">
+        <th mat-header-cell *matHeaderCellDef>Học vị</th>
+        <td mat-cell *matCellDef="let instructor">
+          <mat-chip class="degree-chip">
+            {{ getDegreeLabel(instructor.degree) }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Employment Type Column -->
+      <ng-container matColumnDef="employment_type">
+        <th mat-header-cell *matHeaderCellDef>Loại hợp đồng</th>
+        <td mat-cell *matCellDef="let instructor">
+          {{ getEmploymentTypeLabel(instructor.employment_type) }}
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+        <td mat-cell *matCellDef="let instructor">
+          <span [class]="getStatusClass(instructor.status)">
+            {{ getStatusLabel(instructor.status) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+        <td mat-cell *matCellDef="let instructor">
+          <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="openEditDialog(instructor)">
+              <mat-icon>edit</mat-icon>
+              <span>Chỉnh sửa</span>
+            </button>
+            <button mat-menu-item (click)="deleteInstructor(instructor)">
+              <mat-icon color="warn">delete</mat-icon>
+              <span>Xóa</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <!-- No data row -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+          Không tìm thấy giảng viên nào
+        </td>
+      </tr>
+    </table>
+
+    <!-- Paginator -->
+    <mat-paginator
+      [length]="totalCount()"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    ></mat-paginator>
+  </div>
+</div>

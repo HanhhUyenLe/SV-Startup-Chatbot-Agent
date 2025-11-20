@@ -1,259 +1,297 @@
-<div class="about-container">
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-content">
-      <h1 class="title">Đại học Nguyễn Tất Thành</h1>
-      <p class="tagline">Nơi khơi nguồn tri thức - Nơi hiện thực hóa ước mơ</p>
-      <p class="description">
-        Trường Đại học Nguyễn Tất Thành là một trong những trường đại học tư thục hàng đầu Việt Nam, 
-        với hơn 20 năm xây dựng và phát triển. Chúng tôi tự hào đào tạo hàng chục nghìn sinh viên 
-        thành công, góp phần phát triển nguồn nhân lực chất lượng cao cho đất nước.
+<div class="about-page">
+  <section class="about-hero">
+    <div class="hero__content">
+      <p class="eyebrow">Giới thiệu</p>
+      <h1>Đại học Nguyễn Tất Thành</h1>
+      <p class="hero__description">
+        {{ heroInfo()?.short_description || 'Thông tin giới thiệu đang được cập nhật' }}
       </p>
+      <div class="hero__metrics">
+        @for (stat of heroStats(); track stat.label) {
+          <article class="metric-card">
+            <mat-icon>{{ stat.icon }}</mat-icon>
+            <div>
+              <p class="metric-value">{{ stat.value | number:'1.0-0':'vi-VN' }}</p>
+              <p class="metric-label">{{ stat.label }}</p>
+            </div>
+          </article>
+        }
+      </div>
+      <div class="hero__actions">
+        <button mat-raised-button color="accent" routerLink="/programs">
+          Khám phá chương trình
+        </button>
+        <button mat-stroked-button color="primary" routerLink="/contact">
+          Liên hệ tuyển sinh
+        </button>
+      </div>
+    </div>
+    <div class="hero__panel">
+      @if (heroInfo()) {
+        <mat-card>
+          <p class="eyebrow">Tầm nhìn & sứ mệnh</p>
+          <h3>Tầm nhìn</h3>
+          <p>{{ heroInfo()?.vision }}</p>
+          <h3>Sứ mệnh</h3>
+          <p>{{ heroInfo()?.mission }}</p>
+        </mat-card>
+      } @else {
+        <div class="hero__placeholder">
+          <mat-icon>hourglass_empty</mat-icon>
+          <p>Đang đồng bộ dữ liệu...</p>
+        </div>
+      }
     </div>
   </section>
 
-  <!-- Loading State -->
   @if (isLoading()) {
-    <div class="loading-container">
-      <mat-spinner diameter="50"></mat-spinner>
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
       <p>Đang tải thông tin giới thiệu...</p>
     </div>
-  }
-
-  <!-- Error State -->
-  @else if (error()) {
-    <div class="error-container">
-      <mat-icon color="warn">error_outline</mat-icon>
-      <h3>Có lỗi xảy ra</h3>
-      <p>{{ error() }}</p>
-      <button mat-flat-button color="primary" (click)="loadData()">
+  } @else if (error()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <h3>{{ error() }}</h3>
+      <button mat-stroked-button color="primary" (click)="loadData()">
         <mat-icon>refresh</mat-icon>
         Thử lại
       </button>
     </div>
-  }
-
-  <!-- Main Content -->
-  @else {
-
-  <!-- History Section -->
-  <section class="history-section">
-    <div class="container">
-      <h2 class="section-title">Lịch sử hình thành</h2>
-      <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-marker">
-            <mat-icon>flag</mat-icon>
-          </div>
-          <div class="timeline-content">
-            <h3>1996 - Thành lập</h3>
-            <p>Trường được thành lập với tên gọi Cao đẳng Nguyễn Tất Thành</p>
-          </div>
+  } @else {
+    <section class="mission-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Giá trị cốt lõi</p>
+          <h2>Điều làm nên NTT</h2>
         </div>
-        <div class="timeline-item">
-          <div class="timeline-marker">
-            <mat-icon>school</mat-icon>
-          </div>
-          <div class="timeline-content">
-            <h3>2005 - Nâng cấp Đại học</h3>
-            <p>Chính thức trở thành Trường Đại học Nguyễn Tất Thành</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-marker">
-            <mat-icon>workspace_premium</mat-icon>
-          </div>
-          <div class="timeline-content">
-            <h3>2015 - Kiểm định chất lượng</h3>
-            <p>Đạt chuẩn kiểm định chất lượng giáo dục quốc gia</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-marker">
-            <mat-icon>public</mat-icon>
-          </div>
-          <div class="timeline-content">
-            <h3>2020 - Mở rộng quốc tế</h3>
-            <p>Hợp tác với 30+ trường đại học trên thế giới</p>
-          </div>
-        </div>
+        <mat-chip-set *ngIf="heroInfo()?.core_values?.length">
+          <mat-chip *ngFor="let value of heroInfo()!.core_values">{{ value }}</mat-chip>
+        </mat-chip-set>
       </div>
-    </div>
-  </section>
-
-  <!-- Mission & Vision -->
-  <section class="mission-section">
-    <div class="container">
       <div class="mission-grid">
         <mat-card class="mission-card">
-          <mat-icon class="card-icon">visibility</mat-icon>
+          <mat-icon>visibility</mat-icon>
           <h3>Tầm nhìn</h3>
-          <p>
-            Trở thành trường đại học đa ngành, đa lĩnh vực hàng đầu Việt Nam, 
-            có uy tín trong khu vực và quốc tế, đáp ứng nhu cầu nguồn nhân lực 
-            chất lượng cao cho sự phát triển bền vững của đất nước.
-          </p>
+          <p>{{ heroInfo()?.vision || 'Đang cập nhật' }}</p>
         </mat-card>
-
         <mat-card class="mission-card">
-          <mat-icon class="card-icon">track_changes</mat-icon>
+          <mat-icon>track_changes</mat-icon>
           <h3>Sứ mệnh</h3>
-          <p>
-            Đào tạo nguồn nhân lực chất lượng cao có đạo đức, kiến thức chuyên môn vững vàng, 
-            kỹ năng thực hành tốt, khả năng sáng tạo và thích nghi với môi trường làm việc 
-            toàn cầu hóa.
-          </p>
+          <p>{{ heroInfo()?.mission || 'Đang cập nhật' }}</p>
         </mat-card>
-
         <mat-card class="mission-card">
-          <mat-icon class="card-icon">diamond</mat-icon>
-          <h3>Giá trị cốt lõi</h3>
-          <ul>
-            <li>Chất lượng đào tạo là ưu tiên hàng đầu</li>
-            <li>Tôn trọng và phát triển con người</li>
-            <li>Sáng tạo và đổi mới không ngừng</li>
-            <li>Trách nhiệm xã hội và phát triển bền vững</li>
-          </ul>
+          <mat-icon>diamond</mat-icon>
+          <h3>Giá trị</h3>
+          <p *ngIf="heroInfo()?.core_values?.length; else coreValuesEmpty">
+            {{ heroInfo()?.core_values?.join(' • ') }}
+          </p>
+          <ng-template #coreValuesEmpty>
+            <p>Giá trị cốt lõi sẽ được cập nhật trong thời gian tới.</p>
+          </ng-template>
         </mat-card>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Achievements -->
-  <section class="achievements-section">
-    <div class="container">
-      <h2 class="section-title">Thành tích nổi bật</h2>
-      <div class="achievements-grid">
-        <mat-card *ngFor="let achievement of achievements" class="achievement-card">
-          <mat-icon class="achievement-icon">{{ achievement.icon }}</mat-icon>
-          <h3>{{ achievement.title }}</h3>
-          <p>{{ achievement.description }}</p>
-        </mat-card>
+    <section class="history-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Hành trình phát triển</p>
+          <h2>Lịch sử & mốc son</h2>
+        </div>
+        <span *ngIf="timelineEvents().length > 0">{{ timelineEvents().length }} cột mốc quan trọng</span>
       </div>
-    </div>
-  </section>
-
-  <!-- Leadership -->
-  <section class="leadership-section">
-    <div class="container">
-      <h2 class="section-title">Ban lãnh đạo</h2>
-      @if (leaders().length > 0) {
-        <div class="leaders-grid">
-          <mat-card *ngFor="let leader of leaders()" class="leader-card">
-            @if (leader.photo_url) {
-              <div class="leader-avatar" [style.background-image]="'url(' + leader.photo_url + ')'"></div>
-            } @else {
-              <div class="leader-avatar">
-                <mat-icon>account_circle</mat-icon>
-              </div>
-            }
-            <h3>{{ leader.full_name }}</h3>
-            <p class="position">{{ leader.position }}</p>
-            @if (leader.bio) {
-              <p class="description">{{ leader.bio }}</p>
-            }
-            @if (leader.email) {
-              <p class="email">
-                <mat-icon>email</mat-icon>
-                {{ leader.email }}
-              </p>
-            }
-          </mat-card>
+      @if (timelineEvents().length > 0) {
+        <div class="timeline">
+          @for (event of timelineEvents(); track event.year) {
+            <article class="timeline-item">
+              <div class="timeline-year">{{ event.year }}</div>
+              <mat-card>
+                <h3>{{ event.event }}</h3>
+              </mat-card>
+            </article>
+          }
         </div>
       } @else {
-        <div class="empty-state">
+        <div class="state state--empty">
+          <mat-icon>timeline</mat-icon>
+          <p>Chưa có dữ liệu lịch sử</p>
+        </div>
+      }
+    </section>
+
+    <section class="achievements-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Thành tựu</p>
+          <h2>Những bước tiến nổi bật</h2>
+        </div>
+      </div>
+      @if (achievementBlocks().length > 0) {
+        <div class="achievements-grid">
+          @for (item of achievementBlocks(); track item.description) {
+            <mat-card class="achievement-card">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+            </mat-card>
+          }
+        </div>
+      } @else {
+        <div class="state state--empty">
+          <mat-icon>emoji_events</mat-icon>
+          <p>Đang cập nhật thành tựu mới</p>
+        </div>
+      }
+    </section>
+
+    <section class="leadership-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Ban lãnh đạo</p>
+          <h2>Đội ngũ dẫn dắt</h2>
+        </div>
+        <span *ngIf="leaders().length > 0">{{ leaders().length }} thành viên</span>
+      </div>
+      @if (leaders().length > 0) {
+        <div class="leaders-grid">
+          @for (leader of leaders(); track leader.id) {
+            <mat-card class="leader-card">
+              <div class="leader-avatar" [style.background-image]="leader.photo_url ? 'url(' + leader.photo_url + ')' : ''">
+                <mat-icon *ngIf="!leader.photo_url">account_circle</mat-icon>
+              </div>
+              <h3>{{ leader.full_name }}</h3>
+              <p class="position">{{ leader.position }}</p>
+              <p *ngIf="leader.bio" class="bio">{{ leader.bio }}</p>
+              <a *ngIf="leader.email" [href]="'mailto:' + leader.email" class="email-link">
+                <mat-icon>email</mat-icon>
+                {{ leader.email }}
+              </a>
+            </mat-card>
+          }
+        </div>
+      } @else {
+        <div class="state state--empty">
           <mat-icon>people</mat-icon>
           <p>Chưa có thông tin ban lãnh đạo</p>
         </div>
       }
-    </div>
-  </section>
+    </section>
 
-  <!-- Facilities -->
-  <section class="facilities-section">
-    <div class="container">
-      <h2 class="section-title">Cơ sở vật chất</h2>
-      <p class="section-subtitle">
-        Trường được trang bị cơ sở vật chất hiện đại, đáp ứng nhu cầu học tập và nghiên cứu
-      </p>
+    <section class="facilities-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Không gian học tập</p>
+          <h2>Cơ sở vật chất</h2>
+        </div>
+      </div>
       @if (facilities().length > 0) {
         <div class="facilities-grid">
-          <mat-card *ngFor="let facility of facilities()" class="facility-card">
-            <mat-icon class="facility-icon">business</mat-icon>
-            <h3>{{ facility.name }}</h3>
-            <p>{{ facility.description }}</p>
-            @if (facility.capacity) {
-              <div class="capacity-info">
-                <mat-icon>groups</mat-icon>
-                <span>Sức chứa: {{ facility.capacity }}</span>
+          @for (facility of facilities(); track facility.id) {
+            <mat-card class="facility-card">
+              <header>
+                <mat-icon>corporate_fare</mat-icon>
+                <div>
+                  <h3>{{ facility.name }}</h3>
+                  <span class="type">{{ facility.type }}</span>
+                </div>
+              </header>
+              <p>{{ facility.description || 'Mô tả đang cập nhật' }}</p>
+              <div class="facility-meta">
+                @if (facility.capacity) {
+                  <span>
+                    <mat-icon>groups</mat-icon>
+                    {{ facility.capacity | number:'1.0-0':'vi-VN' }} chỗ
+                  </span>
+                }
+                @if (facility.location) {
+                  <span>
+                    <mat-icon>location_on</mat-icon>
+                    {{ facility.location }}
+                  </span>
+                }
               </div>
-            }
-          </mat-card>
+            </mat-card>
+          }
         </div>
       } @else {
-        <div class="empty-state">
+        <div class="state state--empty">
           <mat-icon>apartment</mat-icon>
           <p>Chưa có thông tin cơ sở vật chất</p>
         </div>
       }
-    </div>
-  </section>
+    </section>
 
-  <!-- Partners -->
-  <section class="partners-section">
-    <div class="container">
-      <h2 class="section-title">Đối tác chiến lược</h2>
-      <p class="section-subtitle">
-        Chúng tôi hợp tác với hơn 200 doanh nghiệp hàng đầu trong và ngoài nước
-      </p>
+    <section class="partners-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Mạng lưới hợp tác</p>
+          <h2>Đối tác & Liên kết</h2>
+        </div>
+        <div class="partner-chips" *ngIf="partnerTypeStats().length > 0">
+          @for (typeStat of partnerTypeStats(); track typeStat.type) {
+            <mat-chip matTooltip="Đối tác {{ typeStat.type }}">
+              {{ typeStat.type }} · {{ typeStat.count }}
+            </mat-chip>
+          }
+        </div>
+      </div>
       @if (partners().length > 0) {
         <div class="partners-grid">
-          <div *ngFor="let partner of partners()" class="partner-item">
-            @if (partner.logo_url) {
-              <div class="partner-logo" [style.background-image]="'url(' + partner.logo_url + ')'"></div>
-            } @else {
-              <div class="partner-logo">
-                <mat-icon>business</mat-icon>
+          @for (partner of partners(); track partner.id) {
+            <article class="partner-card">
+              <div class="partner-logo" [style.background-image]="partner.logo_url ? 'url(' + partner.logo_url + ')' : ''">
+                <mat-icon *ngIf="!partner.logo_url">business</mat-icon>
               </div>
-            }
-            <h4>{{ partner.name }}</h4>
-            @if (partner.type) {
-              <span class="partner-type">{{ partner.type }}</span>
-            }
-            @if (partner.website_url) {
-              <a [href]="partner.website_url" target="_blank" class="partner-link">
-                <mat-icon>open_in_new</mat-icon>
-                Truy cập
-              </a>
-            }
-          </div>
+              <div class="partner-info">
+                <h3>{{ partner.name }}</h3>
+                <p>{{ partner.description || 'Không có mô tả' }}</p>
+                <div class="partner-meta">
+                  <span>
+                    <mat-icon>sell</mat-icon>
+                    {{ partner.type }}
+                  </span>
+                  @if (partner.country) {
+                    <span>
+                      <mat-icon>public</mat-icon>
+                      {{ partner.country }}
+                    </span>
+                  }
+                </div>
+                @if (partner.website_url) {
+                  <a [href]="partner.website_url" target="_blank" rel="noopener" class="partner-link">
+                    Truy cập website
+                    <mat-icon>open_in_new</mat-icon>
+                  </a>
+                }
+              </div>
+            </article>
+          }
         </div>
       } @else {
-        <div class="empty-state">
+        <div class="state state--empty">
           <mat-icon>handshake</mat-icon>
           <p>Chưa có thông tin đối tác</p>
         </div>
       }
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <div class="cta-content">
-      <mat-icon class="cta-icon">celebration</mat-icon>
-      <h2>Sẵn sàng trở thành sinh viên NTT?</h2>
-      <p>Tham gia cộng đồng 50,000+ sinh viên đang theo đuổi ước mơ tại Đại học Nguyễn Tất Thành</p>
-      <div class="cta-buttons">
-        <button mat-flat-button color="primary" routerLink="/admission">
-          <mat-icon>how_to_reg</mat-icon>
-          Đăng ký tuyển sinh
-        </button>
-        <button mat-stroked-button (click)="openChatbot()">
-          <mat-icon>chat</mat-icon>
-          Tư vấn với AI
-        </button>
+    <section class="cta-section">
+      <div class="cta-card">
+        <div>
+          <p class="eyebrow">Kết nối với chúng tôi</p>
+          <h2>Sẵn sàng đồng hành cùng NTT</h2>
+          <p>Đặt lịch tham quan campus hoặc nhận tư vấn tuyển sinh trực tuyến chỉ trong vài phút.</p>
+        </div>
+        <div class="cta-actions">
+          <button mat-raised-button color="accent" routerLink="/contact">Đặt lịch thăm trường</button>
+          <button mat-stroked-button color="primary" routerLink="/admission">Hồ sơ tuyển sinh</button>
+          <button mat-button color="primary" (click)="openChatbot()">
+            <mat-icon>chat</mat-icon>
+            Chatbot hỗ trợ
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
   }
 </div>

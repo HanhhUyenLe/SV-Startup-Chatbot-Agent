@@ -56,6 +56,11 @@ const getAllStudents = async (req, res, next) => {
           as: 'user',
           attributes: ['id', 'email', 'full_name', 'status', 'last_login'],
           where: Object.keys(userWhere).length > 0 ? userWhere : undefined
+        },
+        {
+          model: Major,
+          as: 'major',
+          attributes: ['id', 'name', 'code', 'description']
         }
       ],
       limit: pagination.limit,
@@ -87,6 +92,11 @@ const getStudentById = async (req, res, next) => {
           model: User,
           as: 'user',
           attributes: ['id', 'email', 'full_name', 'role', 'status', 'last_login', 'created_at']
+        },
+        {
+          model: Major,
+          as: 'major',
+          attributes: ['id', 'name', 'code', 'description']
         }
       ]
     });

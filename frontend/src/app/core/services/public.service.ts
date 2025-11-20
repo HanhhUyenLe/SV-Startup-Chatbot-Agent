@@ -41,6 +41,7 @@ import {
   FeaturesByStatus,
   HealthCheck
 } from '../../shared/models/public.model';
+import { News, NewsListResponse } from '../../shared/models/news.model';
 
 @Injectable({
   providedIn: 'root'
@@ -371,6 +372,62 @@ export class PublicService extends ApiService {
     }
     
     return this.cache.get(cacheKey)!;
+  }
+
+  // ==================== NEWS ENDPOINTS (2) ====================
+
+  /**
+   * GET /api/public/news
+   * Lấy danh sách tin tức với phân trang và bộ lọc
+   */
+  getNewsList(params?: {
+    page?: number;
+    limit?: number;
+    category?: string;
+    search?: string;
+    is_featured?: boolean;
+  }): Observable<NewsListResponse> {
+    const query: Record<string, string> = {};
+
+    if (params?.page) {
+      query['page'] = params.page.toString();
+    }
+    if (params?.limit) {
+      query['limit'] = params.limit.toString();
+    }
+    if (params?.category) {
+      query['category'] = params.category;
+    }
+    if (params?.search) {
+      query['search'] = params.search;
+    }
+    if (typeof params?.is_featured === 'boolean') {
+      query['is_featured'] = params.is_featured ? 'true' : 'false';
+    }
+
+    return this.get<NewsListResponse>('/public/news', query).pipe(
+      map(response =>
+        response.data ?? {
+          news: [],
+          pagination: {
+            total: 0,
+            page: params?.page ?? 1,
+            limit: params?.limit ?? 10,
+            total_pages: 0
+          }
+        }
+      )
+    );
+  }
+
+  /**
+   * GET /api/public/news/:slug
+   * Lấy chi tiết tin tức theo slug
+   */
+  getNewsBySlug(slug: string): Observable<News> {
+    return this.get<News>(`/public/news/${slug}`).pipe(
+      map(response => response.data!)
+    );
   }
 
   // ==================== RESOURCES ENDPOINTS (7) ====================

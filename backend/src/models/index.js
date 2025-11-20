@@ -22,6 +22,7 @@ const Scholarship = require('./scholarship.model');
 const ScholarshipApplication = require('./scholarship-application.model');
 const Event = require('./event.model');
 const EventRegistration = require('./event-registration.model');
+const PasswordResetOTP = require('./password-reset-otp.model'); // NEW: For password reset OTP
 
 // Define additional associations that are not in individual model files
 // Note: User<->Student and Student<->Major associations are in student.model.js
@@ -152,6 +153,7 @@ module.exports = {
   Scholarship,
   ScholarshipApplication,
   Event,
-  EventRegistration
+  EventRegistration,
+  PasswordResetOTP // NEW: For password reset OTP
 };
 

@@ -191,14 +191,48 @@ export class MajorManagementComponent implements OnInit {
   }
 
   /**
-   * Create new major (placeholder - would open dialog or navigate to form)
+   * Create new major - Open dialog to create new major
    */
   createMajor(): void {
-    setTimeout(() => {
-      this.toastr.info('Tính năng tạo ngành mới đang được phát triển', 'Thông báo');
+    import('./create-major-dialog.component').then(m => {
+      const dialogRef = this.dialog.open(m.CreateMajorDialogComponent, {
+        width: '600px',
+        disableClose: true
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result && result.action === 'create') {
+          this.createNewMajor(result.data);
+        }
+      });
     });
-    // TODO: Open dialog or navigate to create form
-    // this.router.navigate(['/admin/majors/create']);
+  }
+
+  /**
+   * Create new major via API
+   */
+  private createNewMajor(data: any): void {
+    const token = localStorage.getItem(environment.jwtTokenKey);
+    const headers = { Authorization: `Bearer ${token}` };
+
+    this.http.post<ApiResponse<Major>>(`${this.apiUrl}/majors`, data, { headers })
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            setTimeout(() => {
+              this.toastr.success('Đã tạo ngành học mới thành công', 'Thành công');
+              this.loadMajors();
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Create major error:', error);
+          const errorMsg = error.error?.error?.message || 'Không thể tạo ngành học mới';
+          setTimeout(() => {
+            this.toastr.error(errorMsg, 'Lỗi');
+          });
+        }
+      });
   }
 
   /**
@@ -209,15 +243,49 @@ export class MajorManagementComponent implements OnInit {
   }
 
   /**
-   * Edit major (placeholder)
+   * Edit major - Open dialog to edit major information
    */
   editMajor(major: Major): void {
-    // Wrap toastr in setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
-    setTimeout(() => {
-      this.toastr.info('Tính năng chỉnh sửa ngành đang được phát triển', 'Thông báo');
+    import('./edit-major-dialog.component').then(m => {
+      const dialogRef = this.dialog.open(m.EditMajorDialogComponent, {
+        width: '600px',
+        disableClose: true,
+        data: { major }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result && result.action === 'save') {
+          this.updateMajor(major.id, result.data);
+        }
+      });
     });
-    // TODO: Open dialog or navigate to edit form
-    // this.router.navigate(['/admin/majors', major.id, 'edit']);
+  }
+
+  /**
+   * Update major via API
+   */
+  private updateMajor(id: number, data: any): void {
+    const token = localStorage.getItem(environment.jwtTokenKey);
+    const headers = { Authorization: `Bearer ${token}` };
+
+    this.http.put<ApiResponse<Major>>(`${this.apiUrl}/majors/${id}`, data, { headers })
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            setTimeout(() => {
+              this.toastr.success('Đã cập nhật thông tin ngành thành công', 'Thành công');
+              this.loadMajors();
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Update major error:', error);
+          const errorMsg = error.error?.error?.message || 'Không thể cập nhật thông tin ngành';
+          setTimeout(() => {
+            this.toastr.error(errorMsg, 'Lỗi');
+          });
+        }
+      });
   }
 
   /**

@@ -2,16 +2,15 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 
-// Material imports
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDividerModule } from '@angular/material/divider';
+import {
+  AppShellComponent,
+  AppShellNavItem
+} from '@shared/components/app-shell/app-shell.component';
 
 // Public Chatbot
 import { PublicChatbotComponent } from '../public-chatbot/public-chatbot.component';
@@ -22,29 +21,29 @@ import { PublicChatbotComponent } from '../public-chatbot/public-chatbot.compone
   imports: [
     CommonModule,
     RouterModule,
-    MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    MatMenuModule,
-    MatSidenavModule,
-    MatListModule,
     MatFormFieldModule,
     MatInputModule,
     MatDividerModule,
+    AppShellComponent,
     PublicChatbotComponent
   ],
   templateUrl: './public-layout.component.html',
   styleUrls: ['./public-layout.component.scss']
 })
 export class PublicLayoutComponent {
-  // Menu state for mobile
-  isMobileMenuOpen = false;
+  /** Năm hiện tại dùng cho footer. */
+  readonly currentYear = new Date().getFullYear();
 
-  // Current year for footer
-  currentYear = new Date().getFullYear();
+  /** Dữ liệu thương hiệu hiển thị ở AppShell. */
+  readonly brand = {
+    title: 'NTT Student Support',
+    subtitle: 'Cổng hỗ trợ sinh viên & tân sinh viên'
+  };
 
-  // Navigation menu items
-  menuItems = [
+  /** Navigation chính cho khách truy cập. */
+  readonly menuItems: AppShellNavItem[] = [
     { label: 'Trang chủ', route: '/landing-page', icon: 'home' },
     { label: 'Ngành học', route: '/programs', icon: 'school' },
     { label: 'Tuyển sinh', route: '/admission', icon: 'how_to_reg' },
@@ -61,36 +60,23 @@ export class PublicLayoutComponent {
     { name: 'Email', url: 'mailto:support@ntt.edu.vn', icon: 'email' }
   ];
 
+
   constructor(private router: Router) {}
-
-  /**
-   * Toggle mobile menu
-   */
-  toggleMobileMenu(): void {
-    this.isMobileMenuOpen = !this.isMobileMenuOpen;
-  }
-
-  /**
-   * Close mobile menu
-   */
-  closeMobileMenu(): void {
-    this.isMobileMenuOpen = false;
-  }
 
   /**
    * Navigate to login
    */
   navigateToLogin(): void {
     this.router.navigate(['/auth/login']);
-    this.closeMobileMenu();
   }
 
   /**
-   * Navigate to register
+   * Navigate to register - DISABLED
+   * Self-registration disabled. Redirect to login instead.
    */
   navigateToRegister(): void {
-    this.router.navigate(['/auth/register']);
-    this.closeMobileMenu();
+    // this.router.navigate(['/auth/register']);
+    this.router.navigate(['/auth/login']);
   }
 
   /**
@@ -98,5 +84,12 @@ export class PublicLayoutComponent {
    */
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * Placeholder khi bấm icon thông báo (public chưa có tính năng).
+   */
+  openNotificationCenter(): void {
+    console.info('Thông báo dành cho khách đang được phát triển.');
   }
 }

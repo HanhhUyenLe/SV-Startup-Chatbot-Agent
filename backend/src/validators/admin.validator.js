@@ -36,8 +36,8 @@ const createUserValidation = [
   body('role')
     .notEmpty()
     .withMessage('Role is required')
-    .isIn(['admin', 'student'])
-    .withMessage('Role must be either admin or student'),
+    .isIn(['admin', 'student', 'instructor'])
+    .withMessage('Role must be either admin, student, or instructor'),
   
   body('status')
     .optional()
@@ -67,8 +67,8 @@ const updateUserValidation = [
   
   body('role')
     .optional()
-    .isIn(['admin', 'student'])
-    .withMessage('Role must be either admin or student'),
+    .isIn(['admin', 'student', 'instructor'])
+    .withMessage('Role must be either admin, student, or instructor'),
   
   body('status')
     .optional()

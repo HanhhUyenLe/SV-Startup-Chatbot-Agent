@@ -1,3 +1,21 @@
+export type NewsCategory = 'announcement' | 'event' | 'academic' | 'admission' | 'other';
+
+export interface NewsAuthor {
+  id?: number;
+  full_name: string;
+  email?: string;
+  avatar_url?: string;
+}
+
+export interface RelatedNewsItem {
+  id: number;
+  title: string;
+  slug: string;
+  image_url?: string;
+  summary?: string;
+  published_at?: string;
+}
+
 /**
  * News Model
  * 
@@ -6,21 +24,26 @@
 export interface News {
   id: number;
   title: string;
+  slug: string;
+  summary?: string;
   content: string;
-  category: 'announcement' | 'event' | 'academic' | 'admission' | 'other';
-  author_id: number;
-  published_at: Date;
+  category: NewsCategory;
   image_url?: string;
-  views: number;
-  created_at: Date;
-  updated_at: Date;
-  
-  // Relations
-  author?: {
-    id: number;
-    full_name: string;
-    email: string;
-  };
+  author?: string | NewsAuthor;
+  author_id?: number;
+  is_featured?: boolean;
+  view_count?: number;
+  published_at: string;
+  created_at?: string;
+  updated_at?: string;
+  related_news?: RelatedNewsItem[];
+}
+
+export interface NewsPagination {
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
 }
 
 /**
@@ -28,8 +51,5 @@ export interface News {
  */
 export interface NewsListResponse {
   news: News[];
-  total: number;
-  page: number;
-  limit: number;
-  total_pages: number;
+  pagination: NewsPagination;
 }

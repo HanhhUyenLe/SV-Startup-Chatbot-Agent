@@ -1,0 +1,69 @@
+1.3.1. Chức năng dành cho quản trị viên (Admin)
+Quản trị viên có quyền truy cập và quản lý hầu hết các chức năng của hệ thống:
+●	Quản lý tài khoản: Xem thông tin của tất cả tài khoản (sinh viên, giảng viên, admin).
+●	Quản lý thông tin sinh viên: Thêm, cập nhật, xóa thông tin sinh viên, quản lý mã số sinh viên, khoa, ngành, lớp.
+●	Quản lý thông tin giảng viên: Thêm, cập nhật, xóa thông tin giảng viên và các môn học phụ trách.
+●	Quản lý ngành học và chương trình đào tạo: Thêm, cập nhật, xóa thông tin ngành học, chuyên ngành, học phí.
+●	Quản lý lịch học và lịch thi: Tạo, cập nhật, xóa thời khóa biểu, lịch thi cho các lớp học phần.
+●	Quản lý điểm thi: Nhập, cập nhật, xóa điểm số cho sinh viên theo từng môn học.
+●	Quản lý tin tức và sự kiện: Thêm, cập nhật, xóa tin tức, thông báo, sự kiện của trường.
+●	Quản lý học bổng: Thêm, cập nhật danh sách học bổng và sinh viên nhận học bổng.
+●	Quản lý cơ sở dữ liệu chatbot: Cập nhật knowledge base, câu hỏi thường gặp (FAQ) cho chatbot AI.
+●	Thống kê:
++	Top sinh viên có kết quả học tập cao nhất theo từng kỳ (biểu đồ).
++	Số lượng sinh viên theo ngành học, khóa, khoa.
++	Tỷ lệ đăng ký học phần theo từng học kỳ.
++	Thống kê lượt tương tác với chatbot AI theo thời gian.
++	Tổng số sinh viên, giảng viên trong hệ thống.
++	Tổng số lịch thi đã diễn ra và sắp tới.
++	User mới đăng ký trong ngày/tuần/tháng.
++	Tần suất sử dụng các tính năng của hệ thống.
+
+1.3.2. Chức năng dành cho Sinh viên (Student)
+Sinh viên có quyền xem và quản lý thông tin cá nhân, tương tác với chatbot AI và sử dụng các dịch vụ hỗ trợ:
+●	Xem trang chủ màn hình chính: Thông tin tài khoản, thông tin các ngành học, thông tin giảng viên, tin tức và sự kiện của trường.
+●	Xem chi tiết thông tin ngành học, chương trình đào tạo, và học phí.
+●	Tương tác với Chatbot AI "Mây":
++	Hỏi đáp về thông tin ngành học, học phí, chương trình đào tạo.
++	Tư vấn chọn ngành, định hướng nghề nghiệp.
++	Tra cứu thông tin học vụ, lịch thi, quy chế đào tạo.
++	Tìm kiếm phòng trọ gần trường với bộ lọc theo quận, giá, diện tích.
++	Tra cứu tuyến xe bus từ điểm xuất phát đến trường.
++	Chuyển đổi văn bản thành giọng nói (Text-to-Speech).
+●	Quản lý học tập:
++	Xem thời khóa biểu và lịch thi cá nhân.
++	Xem kết quả học tập, bảng điểm các học kỳ.
++	Đăng ký học phần trực tuyến.
++	Xem lịch sử đăng ký học phần.
+●	Quản lý tài chính:
++	Xem thông tin học phí, công nợ.
++	Xem thông tin học bổng đã nhận.
++	Xem lịch sử thanh toán học phí.
+●	Đăng nhập và đăng ký tài khoản:
++	Đăng nhập để truy cập các chức năng của hệ thống.
++	Đăng ký tài khoản sinh viên mới.
++	Quên mật khẩu: Lấy lại mật khẩu qua email với đường link xác nhận token.
+●	Cập nhật thông tin cá nhân: Cập nhật thông tin liên lạc, hồ sơ, ảnh đại diện.
+●	Xem thông báo: Nhận và xem các thông báo quan trọng từ nhà trường, khoa, giảng viên.
+
+1.3.3. Chức năng của Chatbot AI "Mây"
+Chatbot AI hoạt động như một trợ lý ảo thông minh, phục vụ tất cả người dùng 24/7:
+●	Tư vấn tự động:
++	Trả lời các câu hỏi về ngành học, học phí, chương trình đào tạo.
++	Hướng dẫn quy trình đăng ký học phần, tra cứu điểm.
++	Giải đáp thắc mắc về học bổng, quy chế đào tạo.
+●	Tìm kiếm thông tin:
++	Tìm kiếm ngữ nghĩa (semantic search) qua Pinecone vector database.
++	Tìm kiếm từ khóa (keyword search) khi cần.
++	Tìm kiếm web bổ sung khi không có thông tin trong cơ sở dữ liệu.
+●	Hỗ trợ sinh hoạt:
++	Tìm kiếm phòng trọ gần trường với bộ lọc thông minh (quận, giá, diện tích).
++	Tra cứu tuyến xe bus từ điểm A đến điểm B (tích hợp BusMap).
+●	Chuyển đổi văn bản thành giọng nói: Đọc câu trả lời bằng giọng nói tự nhiên (ElevenLabs TTS).
+●	Ghi nhớ ngữ cảnh: Hiểu ngữ cảnh cuộc trò chuyện để trả lời chính xác hơn.
+●	Giao tiếp tự nhiên: Sử dụng giọng văn thân thiện, gần gũi như một người bạn.
+
+1.3.4. Tổng quan phân quyền
+●	Quản trị viên (Admin): Có tất cả quyền, quản lý toàn bộ hệ thống và thông tin (sinh viên, giảng viên, ngành học, lịch thi, điểm số, tin tức, chatbot knowledge base).
+●	Sinh viên (Student): Đăng nhập, xem và cập nhật thông tin cá nhân, tương tác với chatbot AI, tra cứu điểm thi, lịch học, đăng ký học phần, xem thông báo, sử dụng các dịch vụ hỗ trợ (tìm phòng trọ, tuyến xe bus).
+●	Chatbot AI "Mây": Trợ lý ảo thông minh phục vụ 24/7 cho tất cả người dùng, không cần đăng nhập, cung cấp tư vấn tự động, tìm kiếm thông tin, và hỗ trợ sinh hoạt.

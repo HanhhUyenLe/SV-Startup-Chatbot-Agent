@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
 
-@import 'styles/design-tokens';
+@import 'styles/legacy-design-tokens';
 @import 'styles/animations';
 @import 'ngx-toastr/toastr';
 
@@ -57,46 +57,42 @@ $ntt-secondary-map: (
   ),
 );
 
-$ntt-primary-palette: mat.define-palette($ntt-primary-map, 500, 300, 700);
-$ntt-secondary-palette: mat.define-palette($ntt-secondary-map, 500, 300, 700);
+$ntt-primary-palette: mat.m2-define-palette($ntt-primary-map, 500, 300, 700);
+$ntt-secondary-palette: mat.m2-define-palette($ntt-secondary-map, 500, 300, 700);
 
-$ntt-typography: mat.define-typography-config(
+$ntt-typography: mat.m2-define-typography-config(
   $font-family: 'Inter, Roboto, Helvetica, Arial, sans-serif',
-  $headline-large: mat.define-typography-level(48px, 56px, 600),
-  $headline-medium: mat.define-typography-level(36px, 44px, 600),
-  $title-large: mat.define-typography-level(28px, 36px, 600),
-  $body-large: mat.define-typography-level(16px, 24px, 400),
-  $body-medium: mat.define-typography-level(14px, 20px, 500)
+  $headline-1: mat.m2-define-typography-level(48px, 56px, 600),
+  $headline-2: mat.m2-define-typography-level(36px, 44px, 600),
+  $headline-3: mat.m2-define-typography-level(28px, 36px, 600),
+  $body-1: mat.m2-define-typography-level(16px, 24px, 400),
+  $body-2: mat.m2-define-typography-level(14px, 20px, 500)
 );
 
-$ntt-light-theme: (
+$ntt-light-theme: mat.m2-define-light-theme((
   color: (
-    theme-type: light,
     primary: $ntt-primary-palette,
-    secondary: $ntt-secondary-palette,
-    tertiary: mat.$blue-palette,
+    accent: $ntt-secondary-palette,
+    warn: mat.$red-palette,
   ),
   typography: $ntt-typography,
-  density: 0,
-);
+));
 
-$ntt-dark-theme: (
+$ntt-dark-theme: mat.m2-define-dark-theme((
   color: (
-    theme-type: dark,
     primary: $ntt-primary-palette,
-    secondary: $ntt-secondary-palette,
-    tertiary: mat.$blue-palette,
+    accent: $ntt-secondary-palette,
+    warn: mat.$red-palette,
   ),
   typography: $ntt-typography,
-  density: 0,
-);
+));
 
 :root {
-  @include mat.theme($ntt-light-theme);
+  @include mat.all-component-themes($ntt-light-theme);
 }
 
 :root[data-theme='dark'] {
-  @include mat.theme($ntt-dark-theme);
+  @include mat.all-component-themes($ntt-dark-theme);
 }
 
 html,

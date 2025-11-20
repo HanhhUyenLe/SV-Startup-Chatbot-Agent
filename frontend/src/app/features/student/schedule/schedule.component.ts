@@ -8,7 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
-import { ScheduleService } from '@core/services/schedule.service';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ScheduleService, DaySchedule, TodayClass, ScheduleStatistics, WeekInfo } from '@core/services/schedule.service';
 
 @Component({
   selector: 'app-schedule',
@@ -22,117 +23,96 @@ import { ScheduleService } from '@core/services/schedule.service';
     MatFormFieldModule,
     MatProgressSpinnerModule,
     MatChipsModule,
-    MatTableModule
+    MatTableModule,
+    MatTooltipModule
   ],
   templateUrl: './schedule.component.html',
   styleUrl: './schedule.component.scss'
 })
 export class ScheduleComponent implements OnInit {
   isLoading = false;
-  currentView: 'week' | 'month' | 'day' = 'week';
-  todayClasses: any[] = [];
-  weekSchedule: any[] = [];
-  totalClasses = 0;
+  todayClasses: TodayClass[] = [];
+  weekSchedule: DaySchedule[] = []; // Khởi tạo rỗng để tránh undefined
+  statistics: ScheduleStatistics = {
+    total_classes: 0,
+    active_days: 0,
+    total_credits: 0
+  };
   today = new Date();
+  weekInfo: WeekInfo | null = null;
+  selectedSemester: number = 1;
+  semesters = [1, 2, 3];
 
   constructor(private scheduleService: ScheduleService) {}
 
   ngOnInit(): void {
     this.loadSchedule();
-    this.loadTodaySchedule();
   }
 
   loadSchedule(): void {
     this.isLoading = true;
     
-    this.scheduleService.getSchedule(this.currentView).subscribe({
+    this.scheduleService.getSchedule(this.selectedSemester).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.weekSchedule = this.organizeSchedule(response.data.events);
-          this.totalClasses = response.data.totalClasses;
+        console.log('📅 Schedule Response:', response);
+        
+        if (response.success && response.data) {
+          this.weekSchedule = response.data.schedule || [];
+          this.todayClasses = response.data.today_classes || [];
+          this.weekInfo = response.data.week_info || null;
+          this.statistics = response.data.statistics || {
+            total_classes: 0,
+            active_days: 0,
+            total_credits: 0
+          };
+          
+          console.log('✅ Week Schedule:', this.weekSchedule);
+          console.log('✅ Today Classes:', this.todayClasses);
+        } else {
+          // Reset về giá trị mặc định nếu không có data
+          this.weekSchedule = [];
+          this.todayClasses = [];
+          this.weekInfo = null;
         }
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Lỗi khi tải thời khóa biểu:', error);
+        console.error('❌ Lỗi khi tải thời khóa biểu:', error);
+        // Reset về giá trị mặc định khi lỗi
+        this.weekSchedule = [];
+        this.todayClasses = [];
+        this.weekInfo = null;
         this.isLoading = false;
       }
     });
   }
 
-  loadTodaySchedule(): void {
-    this.scheduleService.getTodaySchedule().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.todayClasses = response.data.classes;
-        }
-      },
-      error: (error) => {
-        console.error('Lỗi khi tải lịch hôm nay:', error);
-      }
-    });
-  }
-
-  organizeSchedule(events: any[]): any[] {
-    // Tổ chức lịch theo ngày trong tuần
-    const days = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
-    const schedule: any[] = [];
-
-    days.forEach((day, index) => {
-      const dayEvents = events.filter(e => {
-        const eventDate = new Date(e.start);
-        return eventDate.getDay() === (index + 1) % 7;
-      });
-
-      schedule.push({
-        day,
-        events: dayEvents.map(e => ({
-          title: e.title,
-          time: `${new Date(e.start).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${new Date(e.end).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`,
-          room: `${e.extendedProps.room} - ${e.extendedProps.building}`,
-          instructor: e.extendedProps.instructor,
-          status: e.extendedProps.status
-        }))
-      });
-    });
-
-    return schedule;
-  }
-
-  changeView(view: 'week' | 'month' | 'day'): void {
-    this.currentView = view;
+  onSemesterChange(): void {
     this.loadSchedule();
-  }
-
-  exportToICal(): void {
-    this.scheduleService.exportSchedule('ical').subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `schedule_${new Date().getTime()}.ics`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-      },
-      error: (error) => {
-        console.error('Lỗi khi xuất lịch:', error);
-        alert('Không thể xuất lịch. Vui lòng thử lại!');
-      }
-    });
   }
 
   refreshSchedule(): void {
     this.loadSchedule();
-    this.loadTodaySchedule();
   }
 
   getStatusColor(status: string): string {
     switch(status) {
       case 'scheduled': return 'primary';
-      case 'in-progress': return 'accent';
+      case 'ongoing': return 'accent';
       case 'completed': return 'success';
       case 'cancelled': return 'warn';
       default: return '';
     }
   }
+
+  getStatusText(status: string): string {
+    switch(status) {
+      case 'scheduled': return 'Đã lên lịch';
+      case 'ongoing': return 'Đang diễn ra';
+      case 'completed': return 'Đã hoàn thành';
+      case 'cancelled': return 'Đã hủy';
+      default: return status;
+    }
+  }
 }
+

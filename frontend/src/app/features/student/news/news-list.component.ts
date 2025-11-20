@@ -14,7 +14,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { NewsService } from '@core/services/news.service';
-import { News } from '@shared/models/news.model';
+import { News, NewsAuthor } from '@shared/models/news.model';
 
 /**
  * News List Component
@@ -237,5 +237,19 @@ export class NewsListComponent implements OnInit {
    */
   getThumbnail(news: News): string {
     return news.image_url || '/assets/images/news-placeholder.svg';
+  }
+
+  getAuthorName(author?: string | NewsAuthor | null): string {
+    if (!author) {
+      return 'Phòng Truyền thông';
+    }
+    if (typeof author === 'string') {
+      return author;
+    }
+    return author.full_name || 'Phòng Truyền thông';
+  }
+
+  getViewCount(news: News): number {
+    return news.view_count ?? 0;
   }
 }

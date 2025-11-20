@@ -4,17 +4,23 @@ const { body } = require('express-validator');
 const router = express.Router();
 
 const authController = require('../controllers/auth.controller');
+const passwordResetController = require('../controllers/password-reset.controller');
 const { authenticate } = require('../middlewares/auth.middleware');
 const { handleValidationErrors } = require('../middlewares/validation.middleware');
 
 /**
+ * REGISTER ROUTE DISABLED
+ * Students cannot self-register. Only admins can create accounts via admin panel.
+ * Accounts are provided by the university.
+ * 
  * @swagger
  * /api/auth/register:
  *   post:
- *     summary: Register new user account
- *     description: Create a new user account (student or admin). Student accounts require student_code.
+ *     summary: Register new user account (DISABLED)
+ *     description: Self-registration is disabled. Only admins can create accounts.
  *     tags: [Authentication]
  *     security: []
+ *     deprecated: true
  *     requestBody:
  *       required: true
  *       content:
@@ -116,40 +122,41 @@ const { handleValidationErrors } = require('../middlewares/validation.middleware
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post(
-  '/register',
-  [
-    body('email')
-      .isEmail()
-      .normalizeEmail()
-      .withMessage('Valid email is required'),
-    body('password')
-      .isLength({ min: 6 })
-      .withMessage('Password must be at least 6 characters'),
-    body('full_name')
-      .trim()
-      .notEmpty()
-      .withMessage('Full name is required')
-      .isLength({ min: 2, max: 100 })
-      .withMessage('Full name must be between 2 and 100 characters'),
-    body('role')
-      .optional()
-      .isIn(['admin', 'student'])
-      .withMessage('Role must be either admin or student'),
-    body('student_code')
-      .if(body('role').equals('student'))
-      .notEmpty()
-      .withMessage('Student code is required for student role')
-      .isLength({ min: 5, max: 20 })
-      .withMessage('Student code must be between 5 and 20 characters'),
-    body('enrollment_year')
-      .optional()
-      .isInt({ min: 2000, max: new Date().getFullYear() + 1 })
-      .withMessage('Invalid enrollment year'),
-    handleValidationErrors
-  ],
-  authController.register
-);
+// REGISTER DISABLED - Only admins can create accounts via admin panel
+// router.post(
+//   '/register',
+//   [
+//     body('email')
+//       .isEmail()
+//       .normalizeEmail()
+//       .withMessage('Valid email is required'),
+//     body('password')
+//       .isLength({ min: 6 })
+//       .withMessage('Password must be at least 6 characters'),
+//     body('full_name')
+//       .trim()
+//       .notEmpty()
+//       .withMessage('Full name is required')
+//       .isLength({ min: 2, max: 100 })
+//       .withMessage('Full name must be between 2 and 100 characters'),
+//     body('role')
+//       .optional()
+//       .isIn(['admin', 'student'])
+//       .withMessage('Role must be either admin or student'),
+//     body('student_code')
+//       .if(body('role').equals('student'))
+//       .notEmpty()
+//       .withMessage('Student code is required for student role')
+//       .isLength({ min: 5, max: 20 })
+//       .withMessage('Student code must be between 5 and 20 characters'),
+//     body('enrollment_year')
+//       .optional()
+//       .isInt({ min: 2000, max: new Date().getFullYear() + 1 })
+//       .withMessage('Invalid enrollment year'),
+//     handleValidationErrors
+//   ],
+//   authController.register
+// );
 
 /**
  * @swagger
@@ -624,6 +631,10 @@ router.post(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+// ❌ OLD FORGOT PASSWORD ROUTE - DISABLED 
+// Replaced with OTP-based password reset (see line ~756)
+// This old route uses token-based reset which is no longer used
+/*
 router.post(
   '/forgot-password',
   [
@@ -635,6 +646,7 @@ router.post(
   ],
   authController.forgotPassword
 );
+*/
 
 /**
  * @swagger
@@ -696,6 +708,165 @@ router.post(
     handleValidationErrors
   ],
   authController.resetPassword
+);
+
+/**
+ * @swagger
+ * /api/auth/forgot-password:
+ *   post:
+ *     summary: Request password reset OTP
+ *     description: Send OTP code to user's email for password reset
+ *     tags: [Authentication]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: student@ntt.edu.vn
+ *     responses:
+ *       200:
+ *         description: OTP sent successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Mã OTP đã được gửi đến email của bạn
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     email:
+ *                       type: string
+ *                     expires_in_minutes:
+ *                       type: number
+ *       400:
+ *         description: Validation error
+ *       500:
+ *         description: Failed to send email
+ */
+router.post(
+  '/forgot-password',
+  [
+    body('email')
+      .isEmail()
+      .normalizeEmail()
+      .withMessage('Valid email is required'),
+    handleValidationErrors
+  ],
+  passwordResetController.forgotPassword
+);
+
+/**
+ * @swagger
+ * /api/auth/verify-otp:
+ *   post:
+ *     summary: Verify OTP code
+ *     description: Verify OTP without resetting password (for frontend validation)
+ *     tags: [Authentication]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp_code
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               otp_code:
+ *                 type: string
+ *                 pattern: '^[0-9]{6}$'
+ *                 example: '123456'
+ *     responses:
+ *       200:
+ *         description: OTP is valid
+ *       400:
+ *         description: Invalid or expired OTP
+ */
+router.post(
+  '/verify-otp',
+  [
+    body('email')
+      .isEmail()
+      .normalizeEmail()
+      .withMessage('Valid email is required'),
+    body('otp_code')
+      .isLength({ min: 6, max: 6 })
+      .isNumeric()
+      .withMessage('OTP must be 6 digits'),
+    handleValidationErrors
+  ],
+  passwordResetController.verifyOTP
+);
+
+/**
+ * @swagger
+ * /api/auth/reset-password-otp:
+ *   post:
+ *     summary: Reset password with OTP
+ *     description: Verify OTP and set new password
+ *     tags: [Authentication]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp_code
+ *               - new_password
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               otp_code:
+ *                 type: string
+ *                 pattern: '^[0-9]{6}$'
+ *               new_password:
+ *                 type: string
+ *                 minLength: 6
+ *     responses:
+ *       200:
+ *         description: Password reset successfully
+ *       400:
+ *         description: Invalid OTP or validation error
+ */
+router.post(
+  '/reset-password-otp',
+  [
+    body('email')
+      .isEmail()
+      .normalizeEmail()
+      .withMessage('Valid email is required'),
+    body('otp_code')
+      .isLength({ min: 6, max: 6 })
+      .isNumeric()
+      .withMessage('OTP must be 6 digits'),
+    body('new_password')
+      .isLength({ min: 6 })
+      .withMessage('Password must be at least 6 characters'),
+    handleValidationErrors
+  ],
+  passwordResetController.resetPassword
 );
 
 module.exports = router;

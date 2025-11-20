@@ -1,231 +1,405 @@
-<!-- Hero Section -->
 <section class="hero">
-  <div class="hero-content">
-    <h1>🎓 TRƯỜNG ĐẠI HỌC NGUYỄN TẤT THÀNH</h1>
-    <p class="tagline">Nơi ươm mầm tài năng - Khẳng định tương lai</p>
-    
-    <div class="hero-highlights">
-      <p>✅ Top 10 trường tốt nhất TP.HCM</p>
-      <p>✅ 98% sinh viên có việc làm sau tốt nghiệp</p>
-      <p>✅ 20+ ngành đào tạo chất lượng cao</p>
+  <div class="hero__grid">
+    <div class="hero__content">
+      <p class="hero__eyebrow">
+        <span class="pill">Elearning Community</span>
+        Hệ sinh thái học tập dành cho sinh viên NTT
+      </p>
+      <h1>
+        Thiết kế lộ trình học tập <span>cá nhân hoá</span>
+        và đồng bộ dữ liệu học vụ theo thời gian thực
+      </h1>
+      <p class="hero__lead">
+        Kết nối mentor, phòng ban đào tạo và chatbot AI NTT để theo dõi tiến độ, cảnh báo deadline và truy cập
+        tài nguyên chính thức bất cứ lúc nào.
+      </p>
+
+      <ul class="hero__highlights">
+        @for (highlight of heroHighlights; track highlight.text) {
+          <li>
+            <mat-icon>{{ highlight.icon }}</mat-icon>
+            <span>{{ highlight.text }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="hero__actions">
+        <button mat-raised-button color="accent" (click)="navigateToAdmission()">
+          <mat-icon>rocket_launch</mat-icon>
+          Bắt đầu trải nghiệm
+        </button>
+        <button mat-stroked-button color="primary" (click)="navigateToPrograms()">
+          <mat-icon>school</mat-icon>
+          Khám phá lộ trình
+        </button>
+        <button mat-icon-button class="hero__play" (click)="openChatbot()" aria-label="Xem video giới thiệu">
+          <mat-icon>play_arrow</mat-icon>
+        </button>
+      </div>
+
+      <div class="hero__stats">
+        @for (stat of statsCards(); track stat.label) {
+          <article class="hero__stat-card">
+            <span class="value">{{ stat.value }}</span>
+            <span class="label">{{ stat.label }}</span>
+            <p>{{ stat.description }}</p>
+          </article>
+        }
+      </div>
     </div>
 
-    <div class="hero-actions">
-      <button mat-raised-button color="primary" (click)="navigateToPrograms()">
-        <mat-icon>school</mat-icon> Khám phá ngành học
-      </button>
-      <button mat-raised-button color="accent" (click)="openChatbot()">
-        <mat-icon>chat</mat-icon> Chat tư vấn ngay
-      </button>
-      <button mat-stroked-button>
-        <mat-icon>videocam</mat-icon> Virtual Tour
-      </button>
-    </div>
-  </div>
-</section>
-
-<!-- Stats Cards -->
-<section class="stats">
-  <div class="container">
-    <div class="stats-grid">
-      @for (stat of statsCards(); track stat.label) {
-        <mat-card class="stat-card">
-          <mat-icon>{{ stat.icon }}</mat-icon>
-          <h2>{{ stat.value }}</h2>
-          <p>{{ stat.label }}</p>
-        </mat-card>
-      }
-    </div>
-  </div>
-</section>
-
-<!-- Featured Programs -->
-<section class="programs">
-  <div class="container">
-    <h2 class="section-title">📚 Ngành học nổi bật</h2>
-    <p class="section-subtitle">Khám phá các chương trình đào tạo chất lượng cao</p>
-    
-    <div class="program-grid">
-      @for (program of featuredPrograms; track program.code) {
-        <mat-card class="program-card" [routerLink]="program.route">
-          <mat-icon class="program-icon">{{ program.icon }}</mat-icon>
-          <h3>{{ program.name }}</h3>
-          <span class="program-code">Mã ngành: {{ program.code }}</span>
-          <p class="description">{{ program.description }}</p>
-          <button mat-button color="primary" class="detail-link">
-            Chi tiết <mat-icon>arrow_forward</mat-icon>
-          </button>
-        </mat-card>
-      }
-    </div>
-    
-    <div class="view-all">
-      <button mat-raised-button color="primary" (click)="navigateToPrograms()">
-        Xem tất cả 20 ngành →
-      </button>
-    </div>
-  </div>
-</section>
-
-<!-- Why Choose Us -->
-<section class="why-choose-us">
-  <div class="container">
-    <h2 class="section-title">🌟 Tại sao chọn chúng tôi?</h2>
-    <p class="section-subtitle">Những lý do bạn nên chọn Trường ĐH Nguyễn Tất Thành</p>
-    
-    <div class="why-grid">
-      @for (item of whyChooseUs; track item.title) {
-        <div class="why-item">
-          <mat-icon>{{ item.icon }}</mat-icon>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.description }}</p>
-        </div>
-      }
-    </div>
-  </div>
-</section>
-
-<!-- Testimonials -->
-<section class="testimonials">
-  <div class="container">
-    <h2 class="section-title">💬 Câu chuyện sinh viên</h2>
-    <p class="section-subtitle">Nghe những chia sẻ từ sinh viên đã thành công</p>
-    
-    <div class="testimonial-carousel">
-      @if (testimonials().length > 0) {
-        @let current = testimonials()[currentTestimonialIndex()];
-        <div class="testimonial-card">
-          <mat-icon class="quote-icon">format_quote</mat-icon>
-          <p class="quote">{{ current.content }}</p>
-          <div class="author">
-            <div class="author-avatar">
-              @if (current.photo_url) {
-                <img [src]="current.photo_url" [alt]="current.student_name">
-              } @else {
-                <mat-icon>person</mat-icon>
-              }
-            </div>
-            <div class="author-info">
-              <strong>{{ current.student_name }}</strong>
-              <span class="position">{{ current.student_major }}</span>
-              <span class="company">Khóa {{ current.graduation_year }}</span>
-              @if (current.rating > 0) {
-                <div class="rating">
-                  @for (star of [1,2,3,4,5]; track star) {
-                    <mat-icon [class.filled]="star <= current.rating">
-                      {{ star <= current.rating ? 'star' : 'star_border' }}
-                    </mat-icon>
-                  }
-                </div>
-              }
-            </div>
+    <div class="hero__media">
+      @if (primaryFeature(); as feature) {
+        <div class="hero__spotlight">
+          <div class="spotlight__header">
+            <span class="spotlight__badge">{{ feature.category }}</span>
+            <span class="spotlight__status" [class.is-coming]="feature.status !== 'active'">
+              {{ feature.status === 'active' ? 'Đang triển khai' : 'Sắp ra mắt' }}
+            </span>
           </div>
-        </div>
-      } @else if (isLoading()) {
-        <div class="loading-state">
-          <p>Đang tải testimonials...</p>
+          <h4>{{ feature.name }}</h4>
+          <p>{{ feature.description }}</p>
+          @let featureBenefits = feature.benefits ?? [];
+          <ul>
+            @if (featureBenefits.length > 0) {
+              @for (benefit of featureBenefits.slice(0, 3); track benefit) {
+                <li>
+                  <mat-icon>check</mat-icon>
+                  <span>{{ benefit }}</span>
+                </li>
+              }
+            } @else {
+              <li>
+                <mat-icon>bolt</mat-icon>
+                <span>Tài liệu mô tả sẽ sớm được cập nhật.</span>
+              </li>
+            }
+          </ul>
+          <button mat-stroked-button color="primary" [routerLink]="['/features']">
+            Xem chi tiết tính năng
+            <mat-icon>north_east</mat-icon>
+          </button>
         </div>
       } @else {
-        <div class="empty-state">
-          <mat-icon>sentiment_satisfied</mat-icon>
-          <p>Chưa có đánh giá từ sinh viên</p>
+        <div class="hero__spotlight hero__spotlight--placeholder">
+          <p>Đang cập nhật tính năng nổi bật...</p>
         </div>
       }
-      
-      @if (testimonials().length > 1) {
-        <div class="carousel-controls">
-          <button mat-icon-button (click)="previousTestimonial()" class="control-button">
-            <mat-icon>chevron_left</mat-icon>
+
+      <div class="hero__schedule">
+        <h5>Ngành học được quan tâm</h5>
+        @if (heroPrograms().length > 0) {
+          @for (program of heroPrograms(); track program.id) {
+            <article class="path-card">
+              <div class="path-card__icon">
+                <mat-icon>school</mat-icon>
+              </div>
+              <div class="path-card__content">
+                <div class="path-card__title">{{ program.major_name }}</div>
+                <p>{{ program.faculty_name }}</p>
+                <div class="path-card__meta">
+                  <span>{{ program.degree_type }}</span>
+                  <span>{{ program.duration }}</span>
+                </div>
+              </div>
+            </article>
+          }
+        } @else {
+          <div class="path-card path-card--placeholder">
+            <p>Đang cập nhật dữ liệu ngành học...</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="partners" aria-label="Đối tác tin cậy">
+  <div class="section-heading">
+    <p class="eyebrow">Trusted by industry</p>
+    <h2>Kết nối với doanh nghiệp & tổ chức giáo dục</h2>
+  </div>
+  <div class="partner-logos">
+    @if (partners().length > 0) {
+      @for (partner of partners(); track partner.name) {
+        <div class="partner-logo" [attr.aria-label]="partner.name">
+          <img [src]="partner.logo_url" [alt]="partner.name" loading="lazy" />
+        </div>
+      }
+    } @else {
+      <span class="partner-placeholder">Đang cập nhật danh sách đối tác...</span>
+    }
+  </div>
+</section>
+
+<section class="categories">
+  <div class="section-heading">
+    <p class="eyebrow">Ngành đào tạo</p>
+    <h2>Ngành học nổi bật trên hệ thống</h2>
+    <p>Dữ liệu lấy trực tiếp từ danh mục chương trình đào tạo của NTT.</p>
+  </div>
+  @if (featuredPrograms().length > 0) {
+    <div class="categories__grid">
+      @for (program of featuredPrograms(); track program.id) {
+        <article class="category-card">
+          <div class="category-card__header">
+            <span class="badge">{{ program.faculty_name }}</span>
+            <span class="badge badge--ghost">{{ program.degree_type }}</span>
+          </div>
+          <h3>{{ program.major_name }}</h3>
+          <p>
+            {{ program.duration }}
+            @if (program.tuition_fee) {
+              <br />
+              <span class="tuition">Học phí tham khảo: {{ program.tuition_fee }}</span>
+            }
+          </p>
+          <button mat-button color="primary" [routerLink]="['/programs', program.id]">
+            Xem chi tiết
+            <mat-icon>arrow_outward</mat-icon>
           </button>
-          
-          <div class="carousel-indicators">
-            @for (testimonial of testimonials(); track $index) {
-              <span 
-                class="indicator"
-                [class.active]="$index === currentTestimonialIndex()"
-                (click)="currentTestimonialIndex.set($index)">
-              </span>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="placeholder">Đang cập nhật danh sách ngành học...</div>
+  }
+</section>
+
+<section class="features">
+  <div class="section-heading">
+    <p class="eyebrow">Trải nghiệm nổi bật</p>
+    <h2>Tính năng được cập nhật từ hệ thống</h2>
+  </div>
+  @if (highlightedFeatures().length > 0) {
+    <div class="features__grid">
+      @for (feature of highlightedFeatures(); track feature.id) {
+        <article class="feature-card">
+          <div class="icon-pill">
+            <mat-icon>{{ feature.icon }}</mat-icon>
+          </div>
+          <div class="feature-card__subheading">
+            <span>{{ feature.category }}</span>
+            <span class="status" [class.is-coming]="feature.status !== 'active'">
+              {{ feature.status === 'active' ? 'Đang hoạt động' : 'Sắp ra mắt' }}
+            </span>
+          </div>
+          <h3>{{ feature.name }}</h3>
+          <p>{{ feature.description }}</p>
+          @let featureBenefits = feature.benefits ?? [];
+          @if (featureBenefits.length > 0) {
+            <ul>
+              @for (benefit of featureBenefits; track benefit) {
+                <li>
+                  <mat-icon>check</mat-icon>
+                  <span>{{ benefit }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="placeholder">Đang cập nhật danh sách tính năng...</div>
+  }
+</section>
+
+<section class="immersive">
+  <div class="immersive__content">
+    <p class="eyebrow">Immersive learning</p>
+    <h2>Phòng học mô phỏng, dự án thực tế và dashboard theo dõi tức thì</h2>
+    <p>
+      Từ ý tưởng đến sản phẩm thật: sinh viên được cung cấp template, dataset và mentor trực tiếp đánh giá.
+      Mọi tiến độ đều hiển thị trên dashboard với cảnh báo deadline thông minh.
+    </p>
+    <div class="immersive__actions">
+      <button mat-raised-button color="primary" (click)="navigateToPrograms()">
+        Xem demo lớp học
+      </button>
+      <button mat-stroked-button (click)="navigateToAdmission()">
+        Nhận lịch trải nghiệm
+      </button>
+    </div>
+  </div>
+  <div class="immersive__stats">
+    @if (communityStats().length > 0) {
+      @for (stat of communityStats(); track stat.label) {
+      <article class="community-card">
+        <span class="value">{{ stat.value }}</span>
+        <span class="label">{{ stat.label }}</span>
+        <p>{{ stat.subtext }}</p>
+      </article>
+      }
+    } @else {
+      <article class="community-card community-card--placeholder">
+        <p>Đang đồng bộ số liệu...</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="mentor">
+  @if (mentorLeader(); as mentor) {
+    <div class="mentor__card">
+      <div class="mentor__badge">Gặp gỡ đội ngũ</div>
+      <h3>{{ mentor.full_name }}</h3>
+      <p class="mentor__role">{{ mentor.position }}</p>
+      <p>{{ mentor.bio || 'Thông tin chi tiết sẽ được cập nhật trong thời gian tới.' }}</p>
+      <div class="mentor__meta">
+        <span>
+          <mat-icon>mail</mat-icon>
+          {{ mentor.email || 'contact@ntt.edu.vn' }}
+        </span>
+        <span>
+          <mat-icon>call</mat-icon>
+          {{ mentor.phone || '1900 2039' }}
+        </span>
+      </div>
+      <div class="mentor__stats">
+        <div>
+          <span class="value">{{ stats()?.total_faculties || '—' }}</span>
+          <span class="label">Khoa phụ trách</span>
+        </div>
+        <div>
+          <span class="value">{{ stats()?.total_programs || '—' }}</span>
+          <span class="label">Chương trình</span>
+        </div>
+        <div>
+          <span class="value">{{ stats()?.international_partners || '—' }}</span>
+          <span class="label">Đối tác</span>
+        </div>
+      </div>
+    </div>
+    <div class="mentor__image">
+      @if (mentor.photo_url) {
+        <img [src]="mentor.photo_url" [alt]="mentor.full_name" />
+      } @else {
+        <div class="mentor__placeholder">
+          <mat-icon>workspace_premium</mat-icon>
+        </div>
+      }
+      <div class="mentor__tag">
+        <mat-icon>workspace_premium</mat-icon>
+        Đội ngũ cố vấn học tập
+      </div>
+    </div>
+  } @else {
+    <div class="mentor__card mentor__card--placeholder">
+      <p>Đang đồng bộ thông tin cố vấn...</p>
+    </div>
+  }
+</section>
+
+<section class="testimonials">
+  <div class="section-heading">
+    <p class="eyebrow">Community voices</p>
+    @if (stats(); as landingStats) {
+      <h2>{{ landingStats.total_students | number:'1.0-0':'vi-VN' }} sinh viên đang chia sẻ trải nghiệm</h2>
+    } @else {
+      <h2>Lắng nghe cộng đồng sinh viên NTT</h2>
+    }
+  </div>
+  <div class="testimonial-wrapper">
+    @if (testimonials().length > 0) {
+      @let current = testimonials()[currentTestimonialIndex()];
+      <article class="testimonial-card">
+        <mat-icon class="quote">format_quote</mat-icon>
+        <p>{{ current.content }}</p>
+        <div class="testimonial-author">
+          <div class="avatar">
+            @if (current.photo_url) {
+              <img [src]="current.photo_url" [alt]="current.student_name" />
+            } @else {
+              <mat-icon>person</mat-icon>
             }
           </div>
-          
-          <button mat-icon-button (click)="nextTestimonial()" class="control-button">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
+          <div>
+            <strong>{{ current.student_name }}</strong>
+            <span>{{ current.student_major }} • Khóa {{ current.graduation_year }}</span>
+          </div>
         </div>
+      </article>
+    } @else if (isLoading()) {
+      <div class="testimonial-empty">Đang tải phản hồi...</div>
+    } @else {
+      <div class="testimonial-empty">Chưa có phản hồi để hiển thị</div>
+    }
+
+    @if (testimonials().length > 1) {
+      <div class="testimonial-controls">
+        <button mat-icon-button (click)="previousTestimonial()" aria-label="Xem phản hồi trước">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <div class="dots">
+          @for (testimonial of testimonials(); track $index) {
+            <span
+              class="dot"
+              [class.active]="$index === currentTestimonialIndex()"
+              (click)="currentTestimonialIndex.set($index)"
+            ></span>
+          }
+        </div>
+        <button mat-icon-button (click)="nextTestimonial()" aria-label="Xem phản hồi tiếp theo">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="resources">
+  <div class="section-heading">
+    <p class="eyebrow">Knowledge hub</p>
+    <h2>Tổng hợp tài nguyên mới nhất</h2>
+  </div>
+  @if (popularResources().length > 0) {
+    <div class="resources__grid">
+      @for (resource of popularResources(); track resource.id) {
+        <article class="resource-card">
+          @if (resource.thumbnail_url) {
+            <img [src]="resource.thumbnail_url" [alt]="resource.title" loading="lazy" />
+          } @else {
+            <div class="resource-card__fallback">
+              <mat-icon>collections_bookmark</mat-icon>
+            </div>
+          }
+          <div class="resource-card__body">
+            <div class="resource-card__meta">
+              <span class="tag">{{ resource.category }}</span>
+              <span>{{ resource.type | titlecase }}</span>
+            </div>
+            <h3>{{ resource.title }}</h3>
+            <p>{{ resource.description }}</p>
+            <button mat-button color="primary" [routerLink]="['/resources']" [queryParams]="{ highlight: resource.id }">
+              Xem tài nguyên
+              <mat-icon>arrow_outward</mat-icon>
+            </button>
+          </div>
+        </article>
       }
     </div>
-  </div>
+  } @else {
+    <div class="placeholder">Chưa có tài nguyên nổi bật để hiển thị.</div>
+  }
 </section>
 
-<!-- News & Events (Placeholder) -->
-<section class="news">
-  <div class="container">
-    <h2 class="section-title">📰 Tin tức & Sự kiện</h2>
-    <p class="section-subtitle">Cập nhật những thông tin mới nhất từ nhà trường</p>
-    
-    <div class="news-grid">
-      <!-- TODO: Load from news service -->
-      <mat-card class="news-card">
-        <img src="https://via.placeholder.com/400x250" alt="Tin tức 1">
-        <div class="news-content">
-          <h3>Lễ khai giảng năm học 2025-2026</h3>
-          <p class="news-date">
-            <mat-icon>event</mat-icon> 15/08/2025
-          </p>
-          <p>Trường ĐH Nguyễn Tất Thành tổ chức lễ khai giảng năm học mới...</p>
-          <button mat-button color="primary">Đọc thêm →</button>
-        </div>
-      </mat-card>
-      
-      <mat-card class="news-card">
-        <img src="https://via.placeholder.com/400x250" alt="Tin tức 2">
-        <div class="news-content">
-          <h3>Hội thảo việc làm 2025</h3>
-          <p class="news-date">
-            <mat-icon>event</mat-icon> 10/09/2025
-          </p>
-          <p>Cơ hội gặp gỡ hơn 50 doanh nghiệp lớn tại hội thảo việc làm...</p>
-          <button mat-button color="primary">Đọc thêm →</button>
-        </div>
-      </mat-card>
-      
-      <mat-card class="news-card">
-        <img src="https://via.placeholder.com/400x250" alt="Tin tức 3">
-        <div class="news-content">
-          <h3>Học bổng toàn phần 2025</h3>
-          <p class="news-date">
-            <mat-icon>event</mat-icon> 01/06/2025
-          </p>
-          <p>Nhà trường trao 100 suất học bổng toàn phần cho sinh viên xuất sắc...</p>
-          <button mat-button color="primary">Đọc thêm →</button>
-        </div>
-      </mat-card>
-    </div>
-    
-    <div class="view-all">
-      <button mat-stroked-button>
-        Xem tất cả tin tức →
-      </button>
-    </div>
-  </div>
-</section>
-
-<!-- CTA Section -->
 <section class="cta">
-  <div class="container">
-    <mat-icon class="cta-icon">celebration</mat-icon>
-    <h2>🎉 Tuyển sinh 2026 đang mở!</h2>
-    <p>Đăng ký ngay để nhận tư vấn chi tiết và ưu đãi học phí</p>
-    <div class="cta-actions">
+  <div class="cta__content">
+    <div>
+      <p class="eyebrow">Ready to begin?</p>
+      <h2>Đăng ký tư vấn Elearning Hub ngay hôm nay</h2>
+      <p>Đội ngũ tuyển sinh sẽ liên hệ và cung cấp kế hoạch học tập phù hợp với ngành bạn chọn.</p>
+    </div>
+    <div class="cta__actions">
       <button mat-raised-button color="accent" (click)="navigateToAdmission()">
-        <mat-icon>edit_note</mat-icon> Đăng ký tư vấn
+        Đặt lịch tư vấn
       </button>
-      <a mat-stroked-button href="tel:1900545480" class="hotline-button">
-        <mat-icon>call</mat-icon> Hotline: 1900-5454-80
-      </a>
+      <button mat-stroked-button color="primary" (click)="openChatbot()">
+        Trao đổi với chatbot
+      </button>
     </div>
   </div>
 </section>
 
-<!-- Floating Chatbot Widget -->
 <app-chatbot-widget />

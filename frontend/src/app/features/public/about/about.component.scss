@@ -1,578 +1,423 @@
-@import '../../../../styles/design-tokens';
+@use '../../../../styles/legacy-design-tokens' as tokens;
 
-.about-container {
-  min-height: 100vh;
+:host {
+  display: block;
 }
 
-/* ========================
-   Hero Section
-======================== */
-.hero-section {
-  min-height: 500px;
-  background: linear-gradient(135deg, $primary-start 0%, $primary-end 100%);
-  color: white;
+.about-page {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: $spacing-16 $spacing-6;
-  position: relative;
-  overflow: hidden;
+  flex-direction: column;
+  gap: tokens.$spacing-12;
+  padding-bottom: tokens.$spacing-20;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><path d="M30 0L60 30L30 60L0 30Z" fill="rgba(255,255,255,0.03)"/></svg>');
-    opacity: 0.5;
+.eyebrow {
+  font-size: tokens.$font-sm;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: tokens.$primary-400;
+  margin-bottom: tokens.$spacing-2;
+}
+
+.about-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: tokens.$spacing-6;
+  padding: tokens.$spacing-10;
+  border-radius: tokens.$radius-2xl;
+  background: linear-gradient(130deg, tokens.$primary-start, tokens.$primary-end);
+  color: tokens.$white;
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-6;
+
+  h1 {
+    font-size: clamp(tokens.$font-2xl, 3vw, tokens.$font-5xl);
+    font-weight: tokens.$weight-bold;
+    margin: 0;
   }
 
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 900px;
-  }
-
-  .title {
-    font-family: $font-heading;
-    font-size: clamp($font-xl, 5vw, $font-5xl);
-    font-weight: $weight-bold;
-    margin-bottom: $spacing-4;
-    line-height: 1.2;
-  }
-
-  .tagline {
-    font-size: clamp($font-lg, 2.5vw, $font-xl);
-    margin-bottom: $spacing-6;
-    opacity: 0.95;
-    font-weight: $weight-medium;
-  }
-
-  .description {
-    font-size: $font-base;
-    line-height: 1.8;
+  .hero__description {
+    font-size: tokens.$font-lg;
     opacity: 0.9;
-    max-width: 800px;
-    margin: 0 auto;
+    line-height: 1.6;
   }
 }
 
-/* ========================
-   History Section
-======================== */
-.history-section {
-  padding: $spacing-16 $spacing-6;
-  background: linear-gradient(180deg, $gray-50 0%, white 100%);
+.hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: tokens.$spacing-4;
 }
 
-.timeline {
-  max-width: 800px;
-  margin: $spacing-12 auto 0;
-  position: relative;
+.metric-card {
+  display: flex;
+  gap: tokens.$spacing-3;
+  padding: tokens.$spacing-4;
+  border-radius: tokens.$radius-xl;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: 30px;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, $primary-start 0%, $primary-end 100%);
+  mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
   }
 
-  .timeline-item {
-    display: flex;
-    gap: $spacing-6;
-    margin-bottom: $spacing-12;
-    position: relative;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
+  .metric-value {
+    font-size: tokens.$font-2xl;
+    font-weight: tokens.$weight-semibold;
+    margin: 0;
   }
 
-  .timeline-marker {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: white;
-    border: 4px solid $primary-500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    z-index: 1;
-
-    mat-icon {
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
-      color: $primary-500;
-    }
+  .metric-label {
+    margin: 0;
+    opacity: 0.85;
   }
+}
 
-  .timeline-content {
-    flex: 1;
-    background: white;
-    padding: $spacing-6;
-    border-radius: $radius-lg;
-    box-shadow: $shadow-md;
-    transition: all $transition-medium ease;
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$spacing-3;
+}
 
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: $shadow-xl;
-    }
+.hero__panel {
+  display: flex;
+  align-items: stretch;
+
+  mat-card {
+    width: 100%;
+    background: tokens.$white;
+    color: tokens.$text-primary;
+    border-radius: tokens.$radius-xl;
+    padding: tokens.$spacing-6;
 
     h3 {
-      font-size: $font-lg;
-      font-weight: $weight-bold;
-      color: $primary-500;
-      margin-bottom: $spacing-2;
+      margin: tokens.$spacing-4 0 tokens.$spacing-2;
+      font-size: tokens.$font-lg;
     }
 
     p {
-      color: $text-secondary;
+      margin: 0;
+      color: tokens.$text-secondary;
       line-height: 1.6;
     }
   }
 }
 
-/* ========================
-   Mission Section
-======================== */
-.mission-section {
-  padding: $spacing-16 $spacing-6;
+.hero__placeholder {
+  width: 100%;
+  min-height: 220px;
+  border-radius: tokens.$radius-xl;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: tokens.$spacing-2;
+
+  mat-icon {
+    font-size: 48px;
+  }
+}
+
+.state {
+  padding: tokens.$spacing-10;
+  border-radius: tokens.$radius-xl;
+  background: tokens.$gray-50;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-4;
+  align-items: center;
+
+  mat-icon {
+    font-size: 48px;
+    color: tokens.$primary-400;
+  }
+
+  &--error {
+    background: tokens.$accent-red-light;
+    mat-icon {
+      color: tokens.$accent-red;
+    }
+  }
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: tokens.$spacing-4;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(tokens.$font-xl, 3vw, tokens.$font-4xl);
+  }
+}
+
+.mission-section,
+.history-section,
+.achievements-section,
+.leadership-section,
+.facilities-section,
+.partners-section,
+.cta-section {
+  padding: 0 tokens.$spacing-2;
 }
 
 .mission-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: $spacing-6;
-  margin-top: $spacing-12;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: tokens.$spacing-4;
+  margin-top: tokens.$spacing-6;
 }
 
 .mission-card {
-  text-align: center;
-  padding: $spacing-12;
-  transition: all $transition-medium ease;
+  padding: tokens.$spacing-6;
+  border-radius: tokens.$radius-xl;
+  box-shadow: tokens.$shadow-md;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-3;
 
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: $shadow-xl;
-  }
-
-  .card-icon {
-    font-size: 64px;
-    width: 64px;
-    height: 64px;
-    color: $primary-500;
-    margin-bottom: $spacing-4;
-  }
-
-  h3 {
-    font-size: $font-xl;
-    font-weight: $weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-4;
-  }
-
-  p {
-    color: $text-secondary;
-    line-height: 1.8;
-    text-align: left;
-  }
-
-  ul {
-    text-align: left;
-    color: $text-secondary;
-    line-height: 1.8;
-    padding-left: $spacing-6;
-
-    li {
-      margin-bottom: $spacing-2;
-    }
+  mat-icon {
+    font-size: 32px;
+    color: tokens.$primary-500;
   }
 }
 
-/* ========================
-   Achievements Section
-======================== */
-.achievements-section {
-  padding: $spacing-16 $spacing-6;
-  background: linear-gradient(180deg, white 0%, $gray-50 100%);
+.history-section {
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: tokens.$spacing-4;
+    margin-top: tokens.$spacing-6;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: tokens.$spacing-4;
+    align-items: stretch;
+  }
+
+  .timeline-year {
+    font-size: tokens.$font-2xl;
+    font-weight: tokens.$weight-bold;
+    color: tokens.$primary-500;
+  }
+
+  mat-card {
+    border-radius: tokens.$radius-xl;
+    box-shadow: tokens.$shadow-md;
+  }
 }
 
 .achievements-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: $spacing-6;
-  margin-top: $spacing-12;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: tokens.$spacing-4;
+  margin-top: tokens.$spacing-6;
 }
 
 .achievement-card {
-  text-align: center;
-  padding: $spacing-12;
-  transition: all $transition-medium ease;
-  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-3;
+  text-align: left;
 
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: $shadow-xl;
-    border-color: $primary-500;
+  mat-icon {
+    font-size: 36px;
+    color: tokens.$accent-green;
   }
-
-  .achievement-icon {
-    font-size: 56px;
-    width: 56px;
-    height: 56px;
-    color: $accent-green;
-    margin-bottom: $spacing-4;
-  }
-
-  h3 {
-    font-size: $font-lg;
-    font-weight: $weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-2;
-  }
-
-  p {
-    color: $text-secondary;
-    font-size: $font-sm;
-  }
-}
-
-/* ========================
-   Leadership Section
-======================== */
-.leadership-section {
-  padding: $spacing-16 $spacing-6;
 }
 
 .leaders-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: $spacing-12;
-  margin-top: $spacing-12;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: tokens.$spacing-6;
+  margin-top: tokens.$spacing-6;
 }
 
 .leader-card {
+  padding: tokens.$spacing-6;
+  border-radius: tokens.$radius-xl;
   text-align: center;
-  padding: $spacing-12;
-  transition: all $transition-medium ease;
-
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: $shadow-xl;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-3;
 
   .leader-avatar {
-    width: 120px;
-    height: 120px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
-    background: $primary-gradient;
+    margin: 0 auto;
+    background-size: cover;
+    background-position: center;
+    background-color: tokens.$gray-100;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto $spacing-6;
 
     mat-icon {
-      font-size: 80px;
-      width: 80px;
-      height: 80px;
-      color: white;
+      font-size: 64px;
+      color: tokens.$gray-400;
     }
   }
 
-  h3 {
-    font-size: $font-lg;
-    font-weight: $weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-2;
+  .email-link {
+    display: inline-flex;
+    align-items: center;
+    gap: tokens.$spacing-1;
+    color: tokens.$primary-500;
   }
-
-  .position {
-    font-size: $font-base;
-    color: $primary-500;
-    font-weight: $weight-semibold;
-    margin-bottom: $spacing-4;
-  }
-
-  .description {
-    color: $text-secondary;
-    font-size: $font-sm;
-    line-height: 1.6;
-  }
-}
-
-/* ========================
-   Facilities Section
-======================== */
-.facilities-section {
-  padding: $spacing-16 $spacing-6;
-  background: linear-gradient(180deg, white 0%, $gray-50 100%);
 }
 
 .facilities-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: $spacing-6;
-  margin-top: $spacing-12;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: tokens.$spacing-4;
+  margin-top: tokens.$spacing-6;
 }
 
 .facility-card {
-  padding: $spacing-8;
-  transition: all $transition-medium ease;
+  padding: tokens.$spacing-6;
+  border-radius: tokens.$radius-xl;
+  box-shadow: tokens.$shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-4;
 
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: $shadow-lg;
+  header {
+    display: flex;
+    align-items: flex-start;
+    gap: tokens.$spacing-3;
+
+    mat-icon {
+      color: tokens.$primary-500;
+    }
+
+    .type {
+      font-size: tokens.$font-sm;
+      color: tokens.$text-secondary;
+    }
   }
 
-  .facility-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
-    color: $accent-blue;
-    margin-bottom: $spacing-4;
-  }
+  .facility-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: tokens.$spacing-4;
 
-  h3 {
-    font-size: $font-base;
-    font-weight: $weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-2;
-  }
-
-  p {
-    color: $text-secondary;
-    font-size: $font-sm;
-    line-height: 1.6;
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: tokens.$spacing-1;
+      color: tokens.$text-secondary;
+    }
   }
 }
 
-/* ========================
-   Partners Section
-======================== */
-.partners-section {
-  padding: $spacing-16 $spacing-6;
+.partner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$spacing-2;
 }
 
 .partners-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: $spacing-6;
-  margin-top: $spacing-12;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: tokens.$spacing-4;
+  margin-top: tokens.$spacing-6;
 }
 
-.partner-item {
-  background: white;
-  border: 2px solid $gray-200;
-  border-radius: $radius-lg;
-  padding: $spacing-8;
-  text-align: center;
-  transition: all $transition-medium ease;
+.partner-card {
+  display: flex;
+  gap: tokens.$spacing-4;
+  padding: tokens.$spacing-4;
+  border-radius: tokens.$radius-xl;
+  box-shadow: tokens.$shadow-sm;
+}
 
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: $shadow-lg;
-    border-color: $primary-500;
+.partner-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: tokens.$radius-lg;
+  background: tokens.$gray-100;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  mat-icon {
+    color: tokens.$gray-400;
+    font-size: 36px;
   }
+}
 
-  .partner-logo {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: $gray-100;
-    display: flex;
+.partner-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-2;
+}
+
+.partner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$spacing-3;
+  color: tokens.$text-secondary;
+
+  span {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    margin: 0 auto $spacing-4;
-
-    mat-icon {
-      font-size: 40px;
-      width: 40px;
-      height: 40px;
-      color: $primary-500;
-    }
-  }
-
-  h4 {
-    font-size: $font-base;
-    font-weight: $weight-semibold;
-    color: $text-primary;
-    margin-bottom: $spacing-2;
-  }
-
-  .partner-type {
-    font-size: $font-sm;
-    color: $text-secondary;
+    gap: tokens.$spacing-1;
   }
 }
 
-/* ========================
-   CTA Section
-======================== */
-.cta-section {
-  padding: $spacing-16 $spacing-6;
-  background: $primary-gradient;
-  color: white;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-    animation: pulse 4s ease-in-out infinite;
-  }
-
-  .cta-content {
-    position: relative;
-    z-index: 1;
-  }
-
-  .cta-icon {
-    font-size: 72px;
-    width: 72px;
-    height: 72px;
-    margin-bottom: $spacing-4;
-    animation: bounce 2s ease-in-out infinite;
-  }
-
-  h2 {
-    font-size: clamp($font-xl, 4vw, $font-5xl);
-    font-weight: $weight-bold;
-    margin-bottom: $spacing-4;
-  }
-
-  p {
-    font-size: $font-lg;
-    margin-bottom: $spacing-12;
-    opacity: 0.95;
-  }
-
-  .cta-buttons {
-    display: flex;
-    gap: $spacing-4;
-    justify-content: center;
-    flex-wrap: wrap;
-
-    button {
-      min-width: 220px;
-      height: 52px;
-      font-size: $font-base;
-      font-weight: $weight-semibold;
-      box-shadow: $shadow-xl;
-      transition: all $transition-medium ease;
-
-      &:hover {
-        transform: translateY(-4px) scale(1.05);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-      }
-
-      mat-icon {
-        margin-right: $spacing-2;
-      }
-    }
-  }
+.partner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: tokens.$spacing-1;
+  color: tokens.$primary-500;
+  font-weight: tokens.$weight-semibold;
 }
 
-/* ========================
-   Shared Styles
-======================== */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 $spacing-6;
+.cta-card {
+  border-radius: tokens.$radius-2xl;
+  padding: tokens.$spacing-8;
+  background: tokens.$primary-gradient;
+  color: tokens.$white;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: tokens.$spacing-6;
 }
 
-.section-title {
-  font-family: $font-heading;
-  font-size: clamp($font-xl, 4vw, $font-5xl);
-  font-weight: $weight-bold;
-  color: $text-primary;
-  text-align: center;
-  margin-bottom: $spacing-4;
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$spacing-3;
+  align-items: center;
 }
 
-.section-subtitle {
-  font-size: $font-lg;
-  color: $text-secondary;
-  text-align: center;
-  margin-bottom: $spacing-6;
-}
-
-/* ========================
-   Animations
-======================== */
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 0.8;
-  }
-}
-
-@keyframes bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* ========================
-   Responsive
-======================== */
 @media (max-width: 768px) {
-  .hero-section {
-    min-height: 400px;
-    padding: $spacing-12 $spacing-4;
+  .about-hero {
+    padding: tokens.$spacing-6;
   }
 
-  .timeline::before {
-    left: 20px;
-  }
-
-  .timeline-marker {
-    width: 40px;
-    height: 40px;
-
-    mat-icon {
-      font-size: 24px;
-      width: 24px;
-      height: 24px;
-    }
-  }
-
-  .mission-grid,
-  .achievements-grid,
-  .leaders-grid,
-  .facilities-grid,
-  .partners-grid {
+  .timeline-item {
     grid-template-columns: 1fr;
   }
 
-  .cta-buttons {
+  .cta-card {
     flex-direction: column;
-    align-items: stretch;
-
-    button {
-      width: 100%;
-    }
   }
 }

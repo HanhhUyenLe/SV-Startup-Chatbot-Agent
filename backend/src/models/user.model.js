@@ -1,5 +1,6 @@
 const { DataTypes, Model } = require('sequelize');
 const { sequelize } = require('../config/database');
+const bcrypt = require('bcrypt');
 
 /**
  * User Model
@@ -7,12 +8,31 @@ const { sequelize } = require('../config/database');
  */
 class User extends Model {
   /**
-   * Check if password matches (plaintext comparison)
-   * ⚠️ WARNING: No encryption - for development only!
+   * Compare password - supports both bcrypt hash and legacy plaintext
+   * Auto-upgrades plaintext passwords to bcrypt on successful login
+   * @param {string} candidatePassword - Plain text password to check
+   * @returns {Promise<boolean>} - True if password matches
    */
   async comparePassword(candidatePassword) {
-    // So sánh trực tiếp password không mã hóa
-    return candidatePassword === this.password;
+    // Check if password is bcrypt hash (starts with $2a$, $2b$, or $2y$)
+    const isBcryptHash = /^\$2[aby]\$/.test(this.password);
+    
+    if (isBcryptHash) {
+      // Password is already hashed - use bcrypt compare
+      return await bcrypt.compare(candidatePassword, this.password);
+    } else {
+      // Legacy plaintext password - direct comparison
+      const isMatch = candidatePassword === this.password;
+      
+      // Auto-upgrade to bcrypt hash on successful login
+      if (isMatch) {
+        const hashedPassword = await bcrypt.hash(candidatePassword, 10);
+        await this.update({ password: hashedPassword }, { silent: true });
+        console.log(`✅ Password upgraded to bcrypt for user: ${this.email}`);
+      }
+      
+      return isMatch;
+    }
   }
 
   /**
@@ -68,13 +88,13 @@ User.init(
       }
     },
     role: {
-      type: DataTypes.ENUM('admin', 'student'),
+      type: DataTypes.ENUM('admin', 'student', 'instructor'),
       allowNull: false,
       defaultValue: 'student',
       validate: {
         isIn: {
-          args: [['admin', 'student']],
-          msg: 'Role must be either admin or student'
+          args: [['admin', 'student', 'instructor']],
+          msg: 'Role must be either admin, student, or instructor'
         }
       }
     },

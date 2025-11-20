@@ -60,7 +60,6 @@ export class StudentList implements OnInit {
     'select',
     'student_code',
     'full_name',
-    'email',
     'major',
     'status',
     'enrollment_year',

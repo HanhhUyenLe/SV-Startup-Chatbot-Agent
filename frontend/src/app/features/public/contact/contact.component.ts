@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -10,29 +10,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatChipsModule } from '@angular/material/chips';
 import { PublicService } from '../../../core/services/public.service';
 import { 
   ContactInfo as ContactInfoModel, 
   FAQ as FAQModel,
   ContactSubmission 
 } from '../../../shared/models/public.model';
-import { catchError, of } from 'rxjs';
-
-// Local interfaces for UI
-interface Office {
-  name: string;
-  address: string;
-  phone: string;
-  email: string;
-  hours: string;
-}
-
-interface SocialLink {
-  platform: string;
-  icon: string;
-  url: string;
-  color: string;
-}
+import { catchError, forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-contact',
@@ -48,7 +33,8 @@ interface SocialLink {
     MatSelectModule,
     MatExpansionModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatChipsModule
   ],
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.scss']
@@ -66,6 +52,74 @@ export class ContactComponent implements OnInit {
   contactInfo = signal<ContactInfoModel | null>(null);
   faqs = signal<FAQModel[]>([]);
 
+  // Derived UI helpers
+  contactHighlights = computed(() => {
+    const info = this.contactInfo();
+    if (!info) {
+      return [];
+    }
+
+    return [
+      {
+        icon: 'location_on',
+        label: 'Địa chỉ',
+        value: info.address,
+        action: () => this.openMap()
+      },
+      {
+        icon: 'phone_in_talk',
+        label: 'Hotline',
+        value: info.phone,
+        action: () => this.openLink(info.phone ? `tel:${info.phone}` : undefined)
+      },
+      {
+        icon: 'alternate_email',
+        label: 'Email',
+        value: info.email,
+        action: () => this.openLink(info.email ? `mailto:${info.email}` : undefined)
+      },
+      {
+        icon: 'schedule',
+        label: 'Giờ làm việc',
+        value: info.working_hours
+      }
+    ].filter(item => !!item.value);
+  });
+
+  socialLinks = computed(() => {
+    const info = this.contactInfo();
+    if (!info) {
+      return [];
+    }
+
+    return [
+      {
+        platform: 'Facebook',
+        icon: 'facebook',
+        color: '#1877f2',
+        url: info.facebook_url
+      },
+      {
+        platform: 'YouTube',
+        icon: 'ondemand_video',
+        color: '#ff0000',
+        url: info.youtube_url
+      },
+      {
+        platform: 'Website',
+        icon: 'public',
+        color: '#0a66c2',
+        url: info.website
+      }
+    ].filter(link => !!link.url);
+  });
+
+  mapQuery = computed(() => {
+    const info = this.contactInfo();
+    const target = info?.address?.trim() || '300A Nguyen Tat Thanh, District 4, Ho Chi Minh';
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(target)}`;
+  });
+
   contactTypes = [
     { value: 'admission', label: 'Tư vấn tuyển sinh' },
     { value: 'program', label: 'Thông tin chương trình học' },
@@ -73,38 +127,6 @@ export class ContactComponent implements OnInit {
     { value: 'financial', label: 'Tài chính - Học phí' },
     { value: 'facilities', label: 'Cơ sở vật chất' },
     { value: 'other', label: 'Khác' }
-  ];
-
-  // Hardcoded offices (not in database yet)
-  offices: Office[] = [
-    {
-      name: 'Phòng Tuyển sinh',
-      address: 'Tầng 1, Khu A, 300A Nguyễn Tất Thành, Q.4',
-      phone: '028 3940 1993',
-      email: 'tuyensinh@ntt.edu.vn',
-      hours: 'T2-T7: 7:30 - 17:00'
-    },
-    {
-      name: 'Phòng Đào tạo',
-      address: 'Tầng 2, Khu A, 300A Nguyễn Tất Thành, Q.4',
-      phone: '028 3940 1995',
-      email: 'daotao@ntt.edu.vn',
-      hours: 'T2-T6: 7:30 - 16:30'
-    },
-    {
-      name: 'Phòng CTSV',
-      address: 'Tầng 1, Khu B, 300A Nguyễn Tất Thành, Q.4',
-      phone: '028 3940 1996',
-      email: 'ctsv@ntt.edu.vn',
-      hours: 'T2-T6: 7:30 - 16:30'
-    }
-  ];
-
-  socialLinks: SocialLink[] = [
-    { platform: 'Facebook', icon: 'facebook', url: 'https://facebook.com/nttu', color: '#1877f2' },
-    { platform: 'YouTube', icon: 'youtube', url: 'https://youtube.com/@nttu', color: '#ff0000' },
-    { platform: 'LinkedIn', icon: 'linkedin', url: 'https://linkedin.com/school/nttu', color: '#0a66c2' },
-    { platform: 'Instagram', icon: 'instagram', url: 'https://instagram.com/nttu', color: '#e4405f' }
   ];
 
   constructor(
@@ -138,27 +160,30 @@ export class ContactComponent implements OnInit {
     this.isLoading.set(true);
     this.error.set(null);
 
-    // Load contact info
-    this.publicService.getContactInfoDetail().pipe(
-      catchError(err => {
-        console.error('Error loading contact info:', err);
-        return of(null);
-      })
-    ).subscribe(info => {
-      if (info) {
-        this.contactInfo.set(info);
+    forkJoin({
+      info: this.publicService.getContactInfoDetail().pipe(
+        catchError(err => {
+          console.error('Error loading contact info:', err);
+          return of(null);
+        })
+      ),
+      faqs: this.publicService.getFAQs().pipe(
+        catchError(err => {
+          console.error('Error loading FAQs:', err);
+          this.error.set('Không thể tải câu hỏi thường gặp.');
+          return of([]);
+        })
+      )
+    }).subscribe(({ info, faqs }) => {
+      if (!info && (!faqs || faqs.length === 0)) {
+        this.error.set('Không thể tải dữ liệu liên hệ. Vui lòng thử lại sau.');
+      } else {
+        if (info) {
+          this.contactInfo.set(info);
+        }
+        this.faqs.set(faqs || []);
       }
-    });
 
-    // Load FAQs
-    this.publicService.getFAQs().pipe(
-      catchError(err => {
-        console.error('Error loading FAQs:', err);
-        this.error.set('Không thể tải câu hỏi thường gặp.');
-        return of([]);
-      })
-    ).subscribe(faqs => {
-      this.faqs.set(faqs);
       this.isLoading.set(false);
     });
   }
@@ -216,6 +241,10 @@ export class ContactComponent implements OnInit {
     }
   }
 
+  retry(): void {
+    this.loadData();
+  }
+
   openLink(link?: string): void {
     if (link) {
       window.open(link, '_blank');
@@ -223,6 +252,10 @@ export class ContactComponent implements OnInit {
   }
 
   openMap(): void {
-    window.open('https://maps.google.com/?q=300A+Nguyen+Tat+Thanh+Q4', '_blank');
+    window.open(this.mapQuery(), '_blank');
+  }
+
+  openChatbot(): void {
+    console.log('Open chatbot assistant');
   }
 }

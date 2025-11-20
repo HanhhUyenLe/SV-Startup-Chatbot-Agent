@@ -65,6 +65,14 @@
           </div>
         }
 
+        <!-- Forgot Password Link -->
+        <div class="forgot-password-link">
+          <a routerLink="/auth/forgot-password">
+            <mat-icon>lock_reset</mat-icon>
+            Quên mật khẩu?
+          </a>
+        </div>
+
         <!-- Submit button -->
         <button 
           mat-raised-button 
@@ -81,10 +89,15 @@
           }
         </button>
 
-        <!-- Register link -->
-        <div class="register-link">
+        <!-- Register link - DISABLED -->
+        <!-- <div class="register-link">
           <span>Chưa có tài khoản? </span>
           <a (click)="goToRegister()">Đăng ký ngay</a>
+        </div> -->
+        
+        <div class="info-message">
+          <mat-icon>info</mat-icon>
+          <span>Tài khoản được cung cấp bởi nhà trường</span>
         </div>
       </form>
     </mat-card-content>

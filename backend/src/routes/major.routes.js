@@ -56,6 +56,52 @@ router.get(
 );
 
 /**
+ * @route   POST /api/majors
+ * @desc    Create new major
+ * @access  Private (Admin only)
+ */
+router.post(
+  '/',
+  authenticate,
+  isAdmin,
+  [
+    body('major_name')
+      .trim()
+      .notEmpty()
+      .withMessage('Major name is required')
+      .isLength({ min: 2, max: 100 })
+      .withMessage('Major name must be between 2 and 100 characters'),
+    body('code')
+      .trim()
+      .notEmpty()
+      .withMessage('Major code is required')
+      .isLength({ min: 2, max: 20 })
+      .withMessage('Major code must be between 2 and 20 characters'),
+    body('description')
+      .optional()
+      .trim(),
+    body('duration')
+      .optional()
+      .isInt({ min: 1, max: 10 })
+      .withMessage('Duration must be between 1 and 10 years'),
+    body('degree_type')
+      .optional()
+      .isIn(['bachelor', 'master', 'doctor'])
+      .withMessage('Invalid degree type'),
+    body('status')
+      .optional()
+      .isIn(['active', 'inactive'])
+      .withMessage('Invalid status'),
+    body('faculty_id')
+      .optional()
+      .isInt({ min: 1 })
+      .withMessage('Invalid faculty ID'),
+    handleValidationErrors
+  ],
+  majorController.createMajor
+);
+
+/**
  * @route   PUT /api/majors/:id
  * @desc    Update major
  * @access  Private (Admin only)

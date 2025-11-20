@@ -151,12 +151,6 @@ export const STUDENT_ROUTES: Routes = [
         title: 'Thư viện tài liệu - NTT Student'
       },
       {
-        path: 'portal',
-        loadComponent: () =>
-          import('../public/student-portal/student-portal.component').then(m => m.StudentPortalComponent),
-        title: 'Student Portal Dashboard - NTT Student'
-      },
-      {
         path: 'resources',
         loadComponent: () =>
           import('../public/resources/resources.component').then(m => m.ResourcesComponent),

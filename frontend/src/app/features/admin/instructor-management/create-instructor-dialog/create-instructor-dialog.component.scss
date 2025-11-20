@@ -1,0 +1,44 @@
+::ng-deep .mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 8px;
+}
+
+.instructor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  min-width: 600px;
+  max-height: 70vh;
+  overflow-y: auto;
+
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+
+    h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      border-bottom: 2px solid #1976d2;
+      padding-bottom: 8px;
+    }
+
+    mat-form-field {
+      width: 100%;
+
+      &.full-width {
+        width: 100%;
+      }
+    }
+  }
+}
+
+mat-dialog-actions {
+  padding: 16px 24px;
+  gap: 12px;
+}

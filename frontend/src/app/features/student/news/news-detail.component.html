@@ -58,7 +58,7 @@
             @if (news()!.author) {
               <div class="meta-item">
                 <mat-icon>person</mat-icon>
-                <span><strong>Tác giả:</strong> {{ news()!.author?.full_name }}</span>
+                <span><strong>Tác giả:</strong> {{ getAuthorName(news()!.author) }}</span>
               </div>
             }
             
@@ -69,7 +69,7 @@
 
             <div class="meta-item">
               <mat-icon>visibility</mat-icon>
-              <span>{{ news()!.views }} lượt xem</span>
+              <span>{{ getViewCount(news()) }} lượt xem</span>
             </div>
           </div>
 

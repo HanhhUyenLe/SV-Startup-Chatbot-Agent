@@ -10,7 +10,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MarkdownModule } from 'ngx-markdown';
 
 import { NewsService } from '@core/services/news.service';
-import { News } from '@shared/models/news.model';
+import { News, NewsAuthor } from '@shared/models/news.model';
 
 /**
  * News Detail Component
@@ -138,5 +138,19 @@ export class NewsDetailComponent implements OnInit {
    */
   getImageUrl(news: News): string {
     return news.image_url || '/assets/images/news-placeholder.svg';
+  }
+
+  getAuthorName(author?: string | NewsAuthor | null): string {
+    if (!author) {
+      return 'Phòng Truyền thông';
+    }
+    if (typeof author === 'string') {
+      return author;
+    }
+    return author.full_name || 'Phòng Truyền thông';
+  }
+
+  getViewCount(news: News | null): number {
+    return news?.view_count ?? 0;
   }
 }

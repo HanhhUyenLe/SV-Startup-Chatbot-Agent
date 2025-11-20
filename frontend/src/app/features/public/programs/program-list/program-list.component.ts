@@ -1,16 +1,23 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { FormsModule } from '@angular/forms';
-import { MajorService } from '../../../../core/services/major.service';
-import { Major } from '../../../../shared/models/major.model';
+import { PublicService } from '../../../../core/services/public.service';
+import { ProgramDetailListItem } from '../../../../shared/models/major.model';
+import { LandingStats } from '../../../../shared/models/public.model';
+
+type DegreeFilter = 'all' | 'bachelor' | 'master' | 'doctor';
+
+interface DegreeFilterOption {
+  id: DegreeFilter;
+  label: string;
+  icon: string;
+}
 
 @Component({
   selector: 'app-program-list',
@@ -18,166 +25,225 @@ import { Major } from '../../../../shared/models/major.model';
   imports: [
     CommonModule,
     RouterModule,
-    MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
-    FormsModule
+    MatSelectModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './program-list.component.html',
-  styleUrls: ['./program-list.component.scss']
+  styleUrls: ['./program-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProgramListComponent implements OnInit {
-  searchQuery: string = '';
-  selectedCategory: string = 'all';
-  
-  allPrograms = signal<Major[]>([]);
-  isLoading = signal<boolean>(false);
-  error = signal<string | null>(null);
+  private readonly pageSize = 16;
+  private searchDebounce?: number;
 
-  // Các khối ngành (nhóm ngành) để lọc theo "khối" hơn là theo từng khoa
-  categories = [
-    { id: 'all', name: 'Tất cả' },
-    { id: 'suc-khoe', name: 'Khối Sức khỏe' },
-    { id: 'cong-nghe', name: 'Khối Công nghệ & Kỹ thuật' },
-    { id: 'kinh-te', name: 'Khối Kinh tế & Quản trị' },
-    { id: 'nghe-thuat', name: 'Khối Nghệ thuật' },
-    { id: 'xa-hoi', name: 'Khối Khoa học xã hội' },
-    { id: 'giao-duc', name: 'Khối Giáo dục' },
-    { id: 'luat', name: 'Khối Luật' },
-    { id: 'ngoai-ngu', name: 'Khối Ngoại ngữ' }
+  readonly degreeFilters: DegreeFilterOption[] = [
+    { id: 'all', label: 'Tất cả bậc đào tạo', icon: 'layers' },
+    { id: 'bachelor', label: 'Đại học', icon: 'school' },
+    { id: 'master', label: 'Thạc sĩ', icon: 'insights' },
+    { id: 'doctor', label: 'Tiến sĩ', icon: 'science' }
   ];
 
-  constructor(private majorService: MajorService) {}
+  programs = signal<ProgramDetailListItem[]>([]);
+  pagination = signal({ total: 0, page: 0, total_pages: 0, limit: this.pageSize });
+  stats = signal<LandingStats | null>(null);
+  isLoading = signal(false);
+  error = signal<string | null>(null);
+  selectedDegree = signal<DegreeFilter>('all');
+  selectedFacultyId = signal<number | 'all'>('all');
+  searchKeyword = signal('');
+  facultiesLookup = signal<Record<number, string>>({});
+
+  readonly visiblePrograms = computed(() => {
+    const degree = this.selectedDegree();
+    let dataset = this.programs();
+
+    // Lọc theo bậc đào tạo trên dữ liệu thật để bám sát thiết kế.
+    if (degree !== 'all') {
+      dataset = dataset.filter(program => program.degree_type === degree);
+    }
+
+    return dataset;
+  });
+
+  readonly featuredProgram = computed(() => {
+    const programs = this.visiblePrograms();
+    return programs.length > 0 ? programs[0] : null;
+  });
+
+  readonly faculties = computed(() => {
+    return Object.entries(this.facultiesLookup())
+      .map(([id, name]) => ({ id: Number(id), name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  readonly hasMore = computed(() => {
+    const meta = this.pagination();
+    return meta.page < meta.total_pages;
+  });
+
+  readonly programsWithSyllabus = computed(() =>
+    this.visiblePrograms().filter(program => program.has_detail).length
+  );
+
+  readonly selectedFacultyName = computed(() => {
+    const facultyId = this.selectedFacultyId();
+    if (facultyId === 'all') {
+      return null;
+    }
+    return this.faculties().find(faculty => faculty.id === facultyId)?.name ?? null;
+  });
+
+  constructor(private publicService: PublicService) {}
 
   ngOnInit(): void {
+    this.loadStats();
     this.loadPrograms();
   }
 
   /**
-   * Load all programs from API
+   * Gọi API công khai để lấy thống kê tổng quan hiển thị trên hero.
    */
-  loadPrograms(): void {
+  private loadStats(): void {
+    this.publicService.getLandingStats().subscribe({
+      next: (data) => this.stats.set(data),
+      error: (err) => console.error('Không thể tải thống kê landing:', err)
+    });
+  }
+
+  /**
+   * Tải danh sách ngành học theo filter hiện tại.
+   */
+  loadPrograms(options: { reset?: boolean } = {}): void {
+    const reset = options.reset ?? true;
+    const nextPage = reset ? 1 : this.pagination().page + 1;
+
     this.isLoading.set(true);
     this.error.set(null);
 
-    this.majorService.getAllMajors().subscribe({
+    const params: Record<string, any> = {
+      page: nextPage,
+      limit: this.pageSize
+    };
+
+    const facultyId = this.selectedFacultyId();
+    if (facultyId !== 'all') {
+      params['faculty_id'] = facultyId;
+    }
+
+    const keyword = this.searchKeyword().trim();
+    if (keyword) {
+      params['search'] = keyword;
+    }
+
+    this.publicService.getProgramDetailsList(params).subscribe({
       next: (response) => {
-        if (response.success && response.data) {
-          this.allPrograms.set(response.data);
-          console.log('✅ Loaded', response.data.length, 'majors from database');
-        }
+        const incoming = response.programs ?? [];
+        const merged = reset ? incoming : [...this.programs(), ...incoming];
+
+        this.programs.set(merged);
+        this.pagination.set(response.pagination ?? {
+          total: merged.length,
+          page: nextPage,
+          total_pages: nextPage,
+          limit: this.pageSize
+        });
+
+        this.collectFaculties(incoming);
         this.isLoading.set(false);
       },
-      error: (err) => {
-        console.error('❌ Error loading majors:', err);
-        this.error.set('Không thể tải danh sách ngành học. Vui lòng thử lại sau.');
+      error: (error) => {
+        console.error('Không thể tải danh sách ngành học:', error);
+        this.error.set(error.error?.message || 'Hiện không truy cập được dữ liệu.');
         this.isLoading.set(false);
       }
     });
   }
 
   /**
-   * Get filtered programs based on search and category
+   * Gom danh sách khoa dựa trên dữ liệu trả về để hiển thị filter.
    */
-  get filteredPrograms(): Major[] {
-    let results = this.allPrograms();
-
-    // Filter by category (using major code mapped to khối ngành)
-    if (this.selectedCategory !== 'all') {
-      results = results.filter(p => {
-        const groupId = this.getFacultyGroup(p);
-        return groupId === this.selectedCategory;
-      });
+  private collectFaculties(programs: ProgramDetailListItem[]): void {
+    if (!programs.length) {
+      return;
     }
 
-    // Filter by search query
-    if (this.searchQuery.trim()) {
-      const query = this.searchQuery.toLowerCase();
-      results = results.filter(p =>
-        p.name.toLowerCase().includes(query) ||
-        p.code.toLowerCase().includes(query) ||
-        (p.description && p.description.toLowerCase().includes(query))
-      );
-    }
+    const current = { ...this.facultiesLookup() };
 
-    return results;
+    programs.forEach(program => {
+      const facultyId = program.major?.faculty_id ?? program.major?.faculty?.id;
+      if (!facultyId || current[facultyId]) {
+        return;
+      }
+      current[facultyId] = program.faculty_name;
+    });
+
+    this.facultiesLookup.set(current);
   }
 
-  /**
-   * Get faculty name by ID (temporary mapping - should come from API)
-   */
-  /**
-   * Map major code -> khối ngành group id
-   * Based on actual major codes from NTT data:
-   * - Khối Sức khỏe: 772xxxx (Y khoa, Dược, Răng-Hàm-Mặt, Điều dưỡng, Xét nghiệm, Phục hồi chức năng, Y cổ truyền), 764xxxx (Thú y)
-   * - Khối Kinh tế: 734xxxx (Quản trị, Marketing, Tài chính, Kế toán), 731xxxx (Kinh tế số)
-   * - Khối Luật: 738xxxx (Luật)
-   * - Khối Công nghệ: 742xxxx (Sinh học, Y sinh), 748xxxx (CNTT, Mạng, Phần mềm, AI), 746xxxx (Khoa học dữ liệu), 
-   *                    751xxxx (Điện-Điện tử, Tự động hóa, Cơ điện tử, Ô tô, Logistics công nghệ), 
-   *                    754xxxx (Công nghệ thực phẩm, Hóa học), 752xxxx (Y sinh, Vật lý y khoa),
-   *                    758xxxx (Kiến trúc, Nội thất, Xây dựng), 785xxxx (Môi trường), 444xxxx (Vật liệu)
-   * - Khối Xã hội: 722xxxx (Ngôn ngữ Anh, Trung), 731xxxx (Tâm lý, Đông phương), 732xxxx (Truyền thông, PR),
-   *                781xxxx (Du lịch, Khách sạn, Nhà hàng)
-   * - Khối Giáo dục: 714xxxx (Công nghệ giáo dục)
-   * - Khối Nghệ thuật: 721xxxx (Thanh nhạc, Piano, Diễn viên, Thiết kế đồ họa, Thời trang, Múa)
-   */
-  getFacultyGroup(major?: Major): string {
-    if (!major?.code) return 'other';
-    
-    const code = major.code.toUpperCase();
-    
-    // Khối Sức khỏe (772xxxx, 764xxxx)
-    if (code.startsWith('772') || code.startsWith('764')) {
-      return 'suc-khoe';
-    }
-    
-    // Khối Kinh tế (734xxxx, 731xxxx - nhưng không phải 7310608 Đông phương học)
-    if (code.startsWith('734') || 
-        (code.startsWith('731') && !code.startsWith('73106') && !code.startsWith('73104'))) {
-      return 'kinh-te';
-    }
-    
-    // Khối Luật (738xxxx)
-    if (code.startsWith('738')) {
-      return 'luat';
-    }
-    
-    // Khối Công nghệ (742, 748, 746, 751, 754, 752, 758, 785, 444)
-    if (code.startsWith('742') || code.startsWith('748') || code.startsWith('746') ||
-        code.startsWith('751') || code.startsWith('754') || code.startsWith('752') ||
-        code.startsWith('758') || code.startsWith('785') || code.startsWith('444')) {
-      return 'cong-nghe';
-    }
-    
-    // Khối Xã hội (722xxxx Ngôn ngữ, 7310608 Đông phương, 7310401 Tâm lý, 732xxxx Truyền thông, 781xxxx Du lịch)
-    if (code.startsWith('722') || code.startsWith('73106') || code.startsWith('73104') ||
-        code.startsWith('732') || code.startsWith('781')) {
-      return 'xa-hoi';
-    }
-    
-    // Khối Giáo dục (714xxxx)
-    if (code.startsWith('714')) {
-      return 'giao-duc';
-    }
-    
-    // Khối Nghệ thuật (721xxxx)
-    if (code.startsWith('721')) {
-      return 'nghe-thuat';
-    }
-    
-    return 'other';
+  onSearchChange(value: string): void {
+    window.clearTimeout(this.searchDebounce);
+    this.searchKeyword.set(value);
+
+    this.searchDebounce = window.setTimeout(() => {
+      this.loadPrograms({ reset: true });
+    }, 350);
   }
 
-  selectCategory(categoryId: string): void {
-    this.selectedCategory = categoryId;
+  selectFaculty(value: number | 'all'): void {
+    if (this.selectedFacultyId() === value) {
+      return;
+    }
+    this.selectedFacultyId.set(value);
+    this.loadPrograms({ reset: true });
+  }
+
+  selectDegree(filter: DegreeFilter): void {
+    this.selectedDegree.set(filter);
+  }
+
+  clearFilters(): void {
+    this.selectedDegree.set('all');
+    this.selectedFacultyId.set('all');
+    this.searchKeyword.set('');
+    this.loadPrograms({ reset: true });
+  }
+
+  loadMore(): void {
+    if (this.isLoading() || !this.hasMore()) {
+      return;
+    }
+    this.loadPrograms({ reset: false });
+  }
+
+  degreeLabel(type?: string): string {
+    switch (type) {
+      case 'bachelor':
+        return 'Đại học';
+      case 'master':
+        return 'Thạc sĩ';
+      case 'doctor':
+        return 'Tiến sĩ';
+      default:
+        return 'Bậc đào tạo khác';
+    }
+  }
+
+  formatNumber(value?: number): string {
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      return '—';
+    }
+    return new Intl.NumberFormat('vi-VN').format(value);
+  }
+
+  trackByProgram(_: number, program: ProgramDetailListItem): number {
+    return program.id;
   }
 
   openChatbot(): void {
     console.log('Opening chatbot for program consultation...');
-    // TODO: Integrate with actual chatbot widget
   }
 }

@@ -11,16 +11,71 @@ const fs = require('fs');
 
 /**
  * Get all library resources with filters
+ * Filtered by student's enrolled courses if student is logged in
  * GET /api/student/library
  */
 exports.getLibraryResources = async (req, res) => {
   try {
     const { category, semester, search, course_code, limit, offset } = req.query;
+    const userId = req.user?.id;
 
     // Build where clause
     const where = {
       is_active: true
     };
+
+    // If student is logged in, filter by their enrolled courses
+    if (userId) {
+      const { Student } = require('../models');
+      const { sequelize } = require('../config/database');
+
+      // Use raw query to avoid any model scope issues
+      const [students] = await sequelize.query(`
+        SELECT id, user_id, student_code
+        FROM students
+        WHERE user_id = :userId
+        LIMIT 1
+      `, {
+        replacements: { userId }
+      });
+
+      if (students && students.length > 0) {
+        const student = students[0];
+        
+        // Get all courses student is enrolled in
+        const [enrolledCourses] = await sequelize.query(`
+          SELECT DISTINCT c.code
+          FROM course_schedules cs
+          JOIN courses c ON cs.course_id = c.id
+          WHERE cs.student_id = :studentId
+          AND cs.status = 'active'
+        `, {
+          replacements: { studentId: student.id }
+        });
+
+        const courseCodes = enrolledCourses.map(row => row.code);
+
+        if (courseCodes.length > 0) {
+          // Only show resources for enrolled courses
+          where.course_code = { [Op.in]: courseCodes };
+          
+          logger.info(`Filtering library for student ${student.id}: ${courseCodes.length} enrolled courses - ${courseCodes.join(', ')}`);
+        } else {
+          // Student has no enrolled courses - show empty results
+          logger.info(`Student ${student.id} has no enrolled courses`);
+          return res.json({
+            success: true,
+            message: 'Bạn chưa đăng ký môn học nào. Tài liệu sẽ hiển thị sau khi đăng ký lớp học.',
+            data: {
+              resources: [],
+              total: 0,
+              limit: parseInt(limit) || 100,
+              offset: parseInt(offset) || 0
+            }
+          });
+        }
+      }
+    }
 
     if (category && category !== 'all') {
       where.category = category;

@@ -42,8 +42,20 @@
                 <mat-label>Email</mat-label>
                 <input matInput type="email" formControlName="email" placeholder="student@ntt.edu.vn" />
                 <mat-icon matPrefix>email</mat-icon>
+                <mat-hint *ngIf="isEditMode">Email cannot be changed</mat-hint>
                 <mat-error *ngIf="hasError('email')">
                   {{ getErrorMessage('email') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Password (only for create mode) -->
+              <mat-form-field appearance="outline" class="full-width" *ngIf="!isEditMode">
+                <mat-label>Password</mat-label>
+                <input matInput type="password" formControlName="password" placeholder="Enter password (min 6 characters)" />
+                <mat-icon matPrefix>lock</mat-icon>
+                <mat-hint>Minimum 6 characters required</mat-hint>
+                <mat-error *ngIf="hasError('password')">
+                  {{ getErrorMessage('password') }}
                 </mat-error>
               </mat-form-field>
 

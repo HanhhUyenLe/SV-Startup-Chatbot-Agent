@@ -40,16 +40,16 @@ import { ExamService, Exam, AllExamsResponse } from '../../../core/services/exam
       <!-- Header -->
       <mat-card class="header-card">
         <mat-card-header>
-          <mat-card-title>
-            <mat-icon>event_note</mat-icon>
+          <mat-card-title style="color: #0f172a;">
+          
             Lịch Thi Của Tôi
           </mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <!-- Filters -->
-          <div class="filters">
+        <div class="filters filters-card">
             <mat-form-field appearance="outline">
-              <mat-label>Lọc theo</mat-label>
+              <mat-label style="color: #0f172a;">Lọc theo</mat-label>
               <mat-select [(ngModel)]="selectedView" (selectionChange)="onViewChange()">
                 <mat-option value="all">Tất cả</mat-option>
                 <mat-option value="today">Hôm nay</mat-option>
@@ -59,7 +59,7 @@ import { ExamService, Exam, AllExamsResponse } from '../../../core/services/exam
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="semester-filter">
-              <mat-label>Học kỳ</mat-label>
+              <mat-label style="color: #0f172a;">Học kỳ</mat-label>
               <mat-select [(ngModel)]="selectedSemester" (selectionChange)="onFilterChange()">
                 <mat-option value="">Tất cả</mat-option>
                 <mat-option value="HK1">Học kỳ 1</mat-option>
@@ -145,7 +145,7 @@ import { ExamService, Exam, AllExamsResponse } from '../../../core/services/exam
                    class="exam-card" 
                    [class.urgent]="isUrgentExam(exam)">
                 <div class="exam-header">
-                  <h3>{{ exam.course?.name || 'N/A' }}</h3>
+                  <h3 style="color: #0f172a;">{{ exam.course?.name || 'N/A' }}</h3>
                   <mat-chip class="type-chip">{{ getExamTypeName(exam.exam_type) }}</mat-chip>
                 </div>
                 <div class="exam-details">
@@ -186,7 +186,7 @@ import { ExamService, Exam, AllExamsResponse } from '../../../core/services/exam
             <div class="exam-grid">
               <div *ngFor="let exam of pastExams" class="exam-card past">
                 <div class="exam-header">
-                  <h3>{{ exam.course?.name || 'N/A' }}</h3>
+                  <h3 style="color: #0f172a;">{{ exam.course?.name || 'N/A' }}</h3>
                   <mat-chip class="type-chip past-chip">{{ getExamTypeName(exam.exam_type) }}</mat-chip>
                 </div>
                 <div class="exam-details">

@@ -3,7 +3,6 @@
   <div class="news-header">
     <div class="header-content">
       <h1>
-        <mat-icon>newspaper</mat-icon>
         Tin tức & Thông báo
       </h1>
       <p class="subtitle">Cập nhật tin tức mới nhất từ Trường Đại học Nguyễn Tất Thành</p>
@@ -55,7 +54,7 @@
             mat-stroked-button 
             color="warn"
             (click)="clearFilters()"
-            class="clear-button">
+            class="clear-button clear-filters-btn">
             <mat-icon>clear</mat-icon>
             Xóa bộ lọc
           </button>
@@ -107,7 +106,7 @@
         }
       </p>
       @if (searchControl.value || selectedCategory() !== 'all') {
-        <button mat-raised-button color="primary" (click)="clearFilters()">
+        <button mat-stroked-button color="primary" class="clear-filters-btn" (click)="clearFilters()">
           <mat-icon>clear</mat-icon>
           Xóa bộ lọc
         </button>

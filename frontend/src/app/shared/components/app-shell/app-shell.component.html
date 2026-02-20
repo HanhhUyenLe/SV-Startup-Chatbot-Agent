@@ -25,9 +25,9 @@
           routerLinkActive="active"
           [routerLink]="item.route"
           class="nav-link"
+          rel="nofollow"
         >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <div matListItemTitle>
+          <div matListItemTitle class="nav-text-only">
             {{ item.label }}
             <span class="nav-description" *ngIf="item.description">{{ item.description }}</span>
           </div>
@@ -64,26 +64,6 @@
       </div>
 
       <div class="toolbar-actions">
-        <button
-          mat-icon-button
-          *ngIf="showThemeToggle"
-          (click)="toggleTheme()"
-          [matTooltip]="theme() === 'light' ? 'Chế độ tối' : 'Chế độ sáng'"
-        >
-          <mat-icon>{{ theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          *ngIf="showNotifications"
-          (click)="onNotificationClick()"
-          [matBadge]="notifications"
-          matBadgeColor="warn"
-          matBadgeHidden="!notifications"
-          matTooltip="Thông báo"
-        >
-          <mat-icon>notifications</mat-icon>
-        </button>
-
         <ng-content select="[app-shell-toolbar-actions]"></ng-content>
 
         <ng-container *ngIf="showUserMenu && user as currentUser">
@@ -109,10 +89,6 @@
               </div>
             </div>
             <mat-divider></mat-divider>
-            <button mat-menu-item (click)="onNotificationClick()">
-              <mat-icon>notifications</mat-icon>
-              <span>Trung tâm thông báo</span>
-            </button>
             <button mat-menu-item (click)="onLogout()">
               <mat-icon color="warn">logout</mat-icon>
               <span>Đăng xuất</span>

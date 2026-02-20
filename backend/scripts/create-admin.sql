@@ -6,7 +6,7 @@
 -- Tạo admin user (password: admin123)
 INSERT INTO users (email, password, full_name, role, status, created_at, updated_at)
 VALUES (
-  'ad@ntt.edu.vn',
+  'admin@ntt.edu.vn',
   '$2b$10$YourHashedPasswordHere', -- Sẽ thay sau
   'Administrator',
   'admin',
@@ -16,4 +16,4 @@ VALUES (
 );
 
 -- Lấy user_id vừa tạo
-SELECT id FROM users WHERE email = 'ad@ntt.edu.vn';
+SELECT id FROM users WHERE email = 'admin@ntt.edu.vn';

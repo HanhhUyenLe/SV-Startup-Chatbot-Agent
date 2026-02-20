@@ -18,6 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatCardModule } from '@angular/material/card';
 
 // Services
 import { HttpClient } from '@angular/common/http';
@@ -72,7 +73,8 @@ interface ApiResponse<T> {
     MatProgressSpinnerModule,
     MatTooltipModule,
     MatSlideToggleModule,
-    MatDividerModule
+    MatDividerModule,
+    MatCardModule
   ],
   templateUrl: './major-management.component.html',
   styleUrls: ['./major-management.component.scss']
@@ -109,6 +111,64 @@ export class MajorManagementComponent implements OnInit {
   ];
 
   private apiUrl = environment.apiUrl;
+
+  /**
+   * Dashboard metrics getters
+   */
+  get totalMajors(): number {
+    return this.totalItems || this.dataSource.length;
+  }
+
+  get visibleMajors(): number {
+    return this.dataSource.length;
+  }
+
+  get activeMajors(): number {
+    return this.dataSource.filter(item => item.status === 'active').length;
+  }
+
+  get inactiveMajors(): number {
+    return this.dataSource.filter(item => item.status === 'inactive').length;
+  }
+
+  get activeMajorsPercentage(): number {
+    const total = this.visibleMajors;
+    return total ? (this.activeMajors / total) * 100 : 0;
+  }
+
+  get totalStudents(): number {
+    return this.dataSource.reduce((sum, major) => sum + (major.student_count || 0), 0);
+  }
+
+  get averageStudentsPerMajor(): number {
+    const total = this.visibleMajors;
+    return total ? this.totalStudents / total : 0;
+  }
+
+  get averageDuration(): number {
+    const durations = this.dataSource
+      .map(major => major.duration)
+      .filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
+    if (!durations.length) {
+      return 0;
+    }
+    const sumDuration = durations.reduce((sum, value) => sum + value, 0);
+    return sumDuration / durations.length;
+  }
+
+  get minDuration(): number {
+    const durations = this.dataSource
+      .map(major => major.duration)
+      .filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
+    return durations.length ? Math.min(...durations) : 0;
+  }
+
+  get maxDuration(): number {
+    const durations = this.dataSource
+      .map(major => major.duration)
+      .filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
+    return durations.length ? Math.max(...durations) : 0;
+  }
 
   ngOnInit(): void {
     this.loadMajors();
@@ -239,7 +299,20 @@ export class MajorManagementComponent implements OnInit {
    * View major detail
    */
   viewMajor(major: Major): void {
-    this.router.navigate(['/admin/majors', major.id]);
+    import('./major-detail-dialog.component').then(m => {
+      const dialogRef = this.dialog.open(m.MajorDetailDialogComponent, {
+        width: '900px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+        data: { major }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result && result.action === 'edit') {
+          this.editMajor(result.major);
+        }
+      });
+    });
   }
 
   /**

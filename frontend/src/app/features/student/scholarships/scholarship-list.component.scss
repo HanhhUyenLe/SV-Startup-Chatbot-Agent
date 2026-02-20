@@ -6,6 +6,14 @@
 
 .header {
   margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+
+  > div {
+    flex: 1;
+  }
 
   h1 {
     display: flex;
@@ -27,6 +35,13 @@
     color: #666;
     margin: 0;
     font-size: 14px;
+  }
+
+  button {
+    white-space: nowrap;
+    mat-icon {
+      margin-right: 8px;
+    }
   }
 }
 

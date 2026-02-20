@@ -18,6 +18,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { AuthService } from '@core/services/auth.service';
 import { User } from '@shared/models/user.model';
 import { StudentProfileService } from './student-profile.service';
+import { GradesService } from '@core/services/grades.service';
 import { ChangePasswordDialogComponent } from './change-password-dialog.component';
 import { environment } from '@env/environment';
 
@@ -56,6 +57,7 @@ import { environment } from '@env/environment';
 export class StudentProfileComponent implements OnInit {
   private authService = inject(AuthService);
   private profileService = inject(StudentProfileService);
+  private gradesService = inject(GradesService);
   private fb = inject(FormBuilder);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
@@ -165,6 +167,7 @@ export class StudentProfileComponent implements OnInit {
           // Create user object compatible with existing code
           const user: any = {
             ...profileData.user,
+            last_login: profileData.user?.last_login || null,
             student: {
               phone: profileData.phone,
               address: profileData.address,
@@ -174,7 +177,8 @@ export class StudentProfileComponent implements OnInit {
               gpa: profileData.gpa,
               enrollment_year: profileData.enrollment_year,
               photo_url: profileData.photo_url,
-              major: profileData.major // ✅ Include major from backend response
+              major: profileData.major, // ✅ Include major from backend response
+              status: profileData.status || 'active'
             }
           };
           
@@ -190,6 +194,9 @@ export class StudentProfileComponent implements OnInit {
           } else {
             this.photoPreview.set(null);
           }
+
+          // Đồng bộ GPA, tín chỉ, năm học với dữ liệu điểm (grades)
+          this.syncWithGrades(user);
         }
         this.isLoading.set(false);
       },
@@ -197,6 +204,36 @@ export class StudentProfileComponent implements OnInit {
         console.error('Failed to load profile:', error);
         this.showMessage('Không thể tải thông tin hồ sơ', 'error');
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  /**
+   * Đồng bộ GPA/credits/năm học với dữ liệu điểm (grades service)
+   */
+  private syncWithGrades(baseUser: any): void {
+    this.gradesService.getGrades().subscribe({
+      next: (gradesResp) => {
+        const stats = gradesResp.statistics;
+        const cumulativeGPA = stats?.gpa?.cumulativeGPA ?? 0;
+        const totalCredits = stats?.credits?.totalCreditsEarned ?? 0;
+        const enrollmentYear = new Date().getFullYear(); // hiển thị sinh viên năm nhất
+
+        const updatedUser = {
+          ...baseUser,
+          student: {
+            ...baseUser.student,
+            gpa: cumulativeGPA,
+            completed_credits: totalCredits,
+            enrollment_year: enrollmentYear
+          }
+        };
+
+        this.currentUser.set(updatedUser as User);
+        // form chỉ dùng contact info, không cần thay đổi khác
+      },
+      error: (err) => {
+        console.warn('Sync grades to profile failed:', err);
       }
     });
   }

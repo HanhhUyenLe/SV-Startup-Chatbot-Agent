@@ -22,6 +22,7 @@ export interface ScheduleClass {
 export interface DaySchedule {
   day: string;
   day_vi: string;
+  date?: string;
   classes: ScheduleClass[];
 }
 
@@ -39,9 +40,11 @@ export interface TodayClass {
 
 export interface WeekInfo {
   week_number: number;
+  week_offset: number;
   start_date: string;
   end_date: string;
   current_day: string;
+  is_current_week: boolean;
 }
 
 export interface ScheduleStatistics {
@@ -69,10 +72,10 @@ export class ScheduleService {
 
   constructor(private http: HttpClient) {}
 
-  getSchedule(semester?: number, week?: number): Observable<ScheduleResponse> {
+  getSchedule(semester?: number, weekOffset?: number): Observable<ScheduleResponse> {
     let params = new HttpParams();
     if (semester) params = params.set('semester', semester.toString());
-    if (week) params = params.set('week', week.toString());
+    if (weekOffset !== undefined) params = params.set('week_offset', weekOffset.toString());
 
     return this.http.get<ScheduleResponse>(this.apiUrl, { params });
   }

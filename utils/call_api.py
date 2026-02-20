@@ -1,17 +1,30 @@
 import requests
 import json
 import time
-from utils.tts_formatter import  process_vietnamese_only
+from utils.tts_formatter import process_vietnamese_only
+from utils.api_key_manager import get_key_manager
 
-def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=2):
+def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=3):
     """
-    Gọi API LLM với retry logic tối ưu
-    IMPROVEMENT: Giảm max_retries từ 4 xuống 2 để tăng tốc độ phản hồi
+    Gọi API LLM với retry logic tối ưu + API key rotation
+    IMPROVEMENT: Tự động rotate sang key khác khi bị rate limit
     """
+    
+    # Khởi tạo key manager
+    key_manager = get_key_manager()
     
     # Nếu không có trong cache, gọi API với retry logic
     for attempt in range(max_retries):
         try:
+            # Lấy API key hiện tại (từ manager hoặc fallback về param)
+            current_key = api_key
+            try:
+                current_key = key_manager.get_current_key()
+                if attempt == 0:
+                    debug.append(f"🔑 Using API key {key_manager.current_index + 1}/{len(key_manager.keys)}")
+            except:
+                debug.append(f"⚠️ Key manager unavailable, using default key")
+            
             # Thêm chỉ thị rõ ràng về ngôn ngữ vào system message
             if messages and messages[0]["role"] == "system":
                 if "\n\nRẤT QUAN TRỌNG:" not in messages[0]["content"]:
@@ -20,12 +33,13 @@ def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=2)
             payload = {
                 "model": model,
                 "messages": messages,
-                "temperature": 0.7
+                "temperature": 0.3,  # GIẢM từ 0.7 → 0.3 để LLM ít tự do/sáng tạo hơn (ít bịa)
+                "top_p": 0.9  # Thêm top_p để kiểm soát chặt hơn
             }
             
             headers = {
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}"
+                "Authorization": f"Bearer {current_key}"  # Dùng current_key thay vì api_key
             }
             
             if attempt > 0:
@@ -46,15 +60,23 @@ def call_api(messages, api_url, api_key, model, api_cache, debug, max_retries=2)
             
             # Check for rate limiting (429)
             if response.status_code == 429:
+                # Rotate to next key ngay lập tức
+                try:
+                    new_key = key_manager.rotate_to_next_key(mark_failed=True)
+                    debug.append(f"🔄 Rate limit hit! Rotated to next key")
+                    current_key = new_key  # CẬP NHẬT current_key cho lần retry
+                except Exception as e:
+                    debug.append(f"⚠️ Cannot rotate key: {str(e)}")
+                
                 if attempt < max_retries - 1:
-                    # GIẢM wait time: 2s, 4s thay vì 3s, 6s, 12s
-                    wait_time = 2 * (2 ** attempt)
-                    debug.append(f"⏳ Rate limited (429). Waiting {wait_time}s before retry...")
+                    # Đợi ngắn hơn vì đã đổi key
+                    wait_time = 2 * (2 ** attempt)  # 2s, 4s, 8s
+                    debug.append(f"⏳ Waiting {wait_time}s before retry with new key...")
                     time.sleep(wait_time)
-                    continue  # Retry
+                    continue  # Retry với key mới
                 else:
                     # Last attempt failed
-                    debug.append("❌ Rate limit exceeded after all retries")
+                    debug.append("❌ Rate limit exceeded after all retries and key rotations")
                     return "Xin lỗi, hệ thống đang quá tải. Vui lòng đợi 5-10 giây rồi thử lại. 🙏"
             
             response.raise_for_status()

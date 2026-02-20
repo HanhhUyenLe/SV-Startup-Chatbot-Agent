@@ -286,30 +286,33 @@ export class Dashboard implements OnInit {
    * Process dashboard data from ReportsService
    */
   processDashboardData(data: any): void {
-    // Update statistics from overview
-    if (data.overview) {
-      this.stats.totalStudents = data.overview.total_students || 0;
-      this.stats.totalFaculties = data.overview.total_faculties || 0;
-      this.stats.totalMajors = data.overview.total_courses || 0; // Using total_courses as proxy for majors
-      
-      // Calculate active students (assuming 80% of total for now)
-      this.stats.activeStudents = Math.floor(this.stats.totalStudents * 0.8);
-      this.stats.inactiveStudents = this.stats.totalStudents - this.stats.activeStudents;
-    }
+    // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      // Update statistics from overview
+      if (data.overview) {
+        this.stats.totalStudents = data.overview.total_students || 0;
+        this.stats.totalFaculties = data.overview.total_faculties || 0;
+        this.stats.totalMajors = data.overview.total_courses || 0; // Using total_courses as proxy for majors
+        
+        // Calculate active students (assuming 80% of total for now)
+        this.stats.activeStudents = Math.floor(this.stats.totalStudents * 0.8);
+        this.stats.inactiveStudents = this.stats.totalStudents - this.stats.activeStudents;
+      }
 
-    // Update enrollment by faculty chart
-    if (data.enrollment_by_faculty && data.enrollment_by_faculty.length > 0) {
-      this.majorChartData = {
-        labels: data.enrollment_by_faculty.map((f: any) => f.faculty_name || 'Unknown'),
-        datasets: [{
-          data: data.enrollment_by_faculty.map((f: any) => f.student_count || 0),
-          label: 'Số sinh viên theo Khoa',
-          backgroundColor: '#1976d2',
-          borderColor: '#1565c0',
-          borderWidth: 1
-        }]
-      };
-    }
+      // Update enrollment by faculty chart
+      if (data.enrollment_by_faculty && data.enrollment_by_faculty.length > 0) {
+        this.majorChartData = {
+          labels: data.enrollment_by_faculty.map((f: any) => f.faculty_name || 'Unknown'),
+          datasets: [{
+            data: data.enrollment_by_faculty.map((f: any) => f.student_count || 0),
+            label: 'Số sinh viên theo Khoa',
+            backgroundColor: '#1976d2',
+            borderColor: '#1565c0',
+            borderWidth: 1
+          }]
+        };
+      }
+    });
 
     // Also load additional data from old endpoint for backwards compatibility
     this.loadAdditionalStats();
@@ -340,89 +343,92 @@ export class Dashboard implements OnInit {
    * Process API response data (legacy method - kept for compatibility)
    */
   processData(data: any): void {
-    // Update statistics with more detailed data
-    this.stats = {
-      totalStudents: data.total_students || this.stats.totalStudents,
-      activeStudents: data.active_students || this.stats.activeStudents,
-      inactiveStudents: data.inactive_students || this.stats.inactiveStudents,
-      graduatedStudents: data.graduated_students || 0,
-      suspendedStudents: data.suspended_students || 0,
-      totalMajors: data.total_majors || this.stats.totalMajors,
-      averageGPA: data.average_gpa || 0,
-      totalFaculties: data.total_faculties || this.stats.totalFaculties,
-      totalNews: data.total_news || 0,
-      totalChatConversations: data.total_chat_conversations || 0,
-      pendingTasks: data.pending_tasks || 0
-    };
-
-    // Students by Major (only update if we have data)
-    if (data.students_by_major && data.students_by_major.length > 0) {
-      this.majorChartData = {
-        labels: data.students_by_major.map((m: any) => m.major_name),
-        datasets: [{
-          data: data.students_by_major.map((m: any) => m.count),
-          label: 'Số sinh viên',
-          backgroundColor: '#1976d2',
-          borderColor: '#1565c0',
-          borderWidth: 1
-        }]
+    // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      // Update statistics with more detailed data
+      this.stats = {
+        totalStudents: data.total_students || this.stats.totalStudents,
+        activeStudents: data.active_students || this.stats.activeStudents,
+        inactiveStudents: data.inactive_students || this.stats.inactiveStudents,
+        graduatedStudents: data.graduated_students || 0,
+        suspendedStudents: data.suspended_students || 0,
+        totalMajors: data.total_majors || this.stats.totalMajors,
+        averageGPA: data.average_gpa || 0,
+        totalFaculties: data.total_faculties || this.stats.totalFaculties,
+        totalNews: data.total_news || 0,
+        totalChatConversations: data.total_chat_conversations || 0,
+        pendingTasks: data.pending_tasks || 0
       };
-    }
 
-    // Status Distribution
-    if (data.students_by_status) {
-      this.statusChartData = {
-        labels: ['Đang học', 'Tạm nghỉ', 'Đã tốt nghiệp', 'Đình chỉ'],
-        datasets: [{
-          data: [
-            data.students_by_status.active || 0,
-            data.students_by_status.inactive || 0,
-            data.students_by_status.graduated || 0,
-            data.students_by_status.suspended || 0
-          ],
-          backgroundColor: ['#4caf50', '#ff9800', '#2196f3', '#f44336'],
-          borderWidth: 2,
-          borderColor: '#ffffff'
-        }]
-      };
-    }
+      // Students by Major (only update if we have data)
+      if (data.students_by_major && data.students_by_major.length > 0) {
+        this.majorChartData = {
+          labels: data.students_by_major.map((m: any) => m.major_name),
+          datasets: [{
+            data: data.students_by_major.map((m: any) => m.count),
+            label: 'Số sinh viên',
+            backgroundColor: '#1976d2',
+            borderColor: '#1565c0',
+            borderWidth: 1
+          }]
+        };
+      }
 
-    // Enrollment by Year
-    if (data.students_by_year && data.students_by_year.length > 0) {
-      this.enrollmentChartData = {
-        labels: data.students_by_year.map((y: any) => y.year.toString()),
-        datasets: [{
-          data: data.students_by_year.map((y: any) => y.count),
-          label: 'Số sinh viên nhập học',
-          borderColor: '#1976d2',
-          backgroundColor: 'rgba(25, 118, 210, 0.1)',
-          fill: true,
-          tension: 0.4,
-          pointRadius: 5,
-          pointHoverRadius: 7
-        }]
-      };
-    }
+      // Status Distribution
+      if (data.students_by_status) {
+        this.statusChartData = {
+          labels: ['Đang học', 'Tạm nghỉ', 'Đã tốt nghiệp', 'Đình chỉ'],
+          datasets: [{
+            data: [
+              data.students_by_status.active || 0,
+              data.students_by_status.inactive || 0,
+              data.students_by_status.graduated || 0,
+              data.students_by_status.suspended || 0
+            ],
+            backgroundColor: ['#4caf50', '#ff9800', '#2196f3', '#f44336'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        };
+      }
 
-    // GPA Distribution
-    if (data.gpa_distribution) {
-      this.gpaChartData = {
-        labels: ['0-1.0', '1.0-2.0', '2.0-2.5', '2.5-3.0', '3.0-3.5', '3.5-4.0'],
-        datasets: [{
-          data: [
-            data.gpa_distribution['0-1'] || 0,
-            data.gpa_distribution['1-2'] || 0,
-            data.gpa_distribution['2-2.5'] || 0,
-            data.gpa_distribution['2.5-3'] || 0,
-            data.gpa_distribution['3-3.5'] || 0,
-            data.gpa_distribution['3.5-4'] || 0
-          ],
-          label: 'Số sinh viên',
-          backgroundColor: ['#f44336', '#ff9800', '#ffc107', '#8bc34a', '#4caf50', '#2196f3'],
-          borderWidth: 1
-        }]
-      };
-    }
+      // Enrollment by Year
+      if (data.students_by_year && data.students_by_year.length > 0) {
+        this.enrollmentChartData = {
+          labels: data.students_by_year.map((y: any) => y.year.toString()),
+          datasets: [{
+            data: data.students_by_year.map((y: any) => y.count),
+            label: 'Số sinh viên nhập học',
+            borderColor: '#1976d2',
+            backgroundColor: 'rgba(25, 118, 210, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        };
+      }
+
+      // GPA Distribution
+      if (data.gpa_distribution) {
+        this.gpaChartData = {
+          labels: ['0-1.0', '1.0-2.0', '2.0-2.5', '2.5-3.0', '3.0-3.5', '3.5-4.0'],
+          datasets: [{
+            data: [
+              data.gpa_distribution['0-1'] || 0,
+              data.gpa_distribution['1-2'] || 0,
+              data.gpa_distribution['2-2.5'] || 0,
+              data.gpa_distribution['2.5-3'] || 0,
+              data.gpa_distribution['3-3.5'] || 0,
+              data.gpa_distribution['3.5-4'] || 0
+            ],
+            label: 'Số sinh viên',
+            backgroundColor: ['#f44336', '#ff9800', '#ffc107', '#8bc34a', '#4caf50', '#2196f3'],
+            borderWidth: 1
+          }]
+        };
+      }
+    });
   }
 
   /**

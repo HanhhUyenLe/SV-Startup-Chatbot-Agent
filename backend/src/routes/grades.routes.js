@@ -8,6 +8,10 @@ const router = express.Router();
 const gradesController = require('../controllers/grades.controller');
 const { authenticate, isStudent } = require('../middlewares/auth.middleware');
 
+// 🔍 DEBUG: Log all registered routes
+console.log('📊 [DEBUG] Grades routes file loaded');
+console.log('📊 [DEBUG] exportToExcel function exists:', typeof gradesController.exportToExcel);
+
 /**
  * @route   GET /api/students/grades
  * @desc    Get all grades for student
@@ -19,6 +23,27 @@ router.get(
   authenticate,
   isStudent,
   gradesController.getMyGrades
+);
+
+/**
+ * @route   GET /api/students/grades/transcript
+ * @desc    Get complete academic transcript (JSON or Excel based on Accept header)
+ * @access  Private (Student)
+ */
+router.get(
+  '/transcript',
+  authenticate,
+  isStudent,
+  (req, res, next) => {
+    // Check if client wants Excel export via query param
+    if (req.query.format === 'excel') {
+      console.log('📊 [DEBUG] Excel export requested via /transcript?format=excel');
+      return gradesController.exportToExcel(req, res);
+    }
+    console.log('📊 [DEBUG] JSON transcript requested');
+    next();
+  },
+  gradesController.getTranscript
 );
 
 /**
@@ -58,5 +83,29 @@ router.get(
   isStudent,
   gradesController.getGradeStatistics
 );
+
+/**
+ * @route   GET /api/students/grades/export
+ * @desc    Export grades to Excel
+ * @access  Private (Student)
+ */
+router.get(
+  '/export',
+  authenticate,
+  isStudent,
+  (req, res, next) => {
+    console.log('📊 [DEBUG] Export route hit! User:', req.user?.id);
+    next();
+  },
+  gradesController.exportToExcel
+);
+
+// 🔍 DEBUG: Log all routes after registration
+console.log('📊 [DEBUG] Registered routes:');
+router.stack.forEach(layer => {
+  if (layer.route) {
+    console.log(`  ${Object.keys(layer.route.methods).join(',').toUpperCase()} ${layer.route.path}`);
+  }
+});
 
 module.exports = router;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 
@@ -32,7 +32,9 @@ import { PublicChatbotComponent } from '../public-chatbot/public-chatbot.compone
   templateUrl: './public-layout.component.html',
   styleUrls: ['./public-layout.component.scss']
 })
-export class PublicLayoutComponent {
+export class PublicLayoutComponent implements AfterViewInit {
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef;
+  
   /** Năm hiện tại dùng cho footer. */
   readonly currentYear = new Date().getFullYear();
 
@@ -49,7 +51,6 @@ export class PublicLayoutComponent {
     { label: 'Tuyển sinh', route: '/admission', icon: 'how_to_reg' },
     { label: 'Tin tức', route: '/news', icon: 'article' },
     { label: 'Giới thiệu', route: '/about', icon: 'info' },
-    { label: 'Tính năng', route: '/features', icon: 'star' },
     { label: 'Liên hệ', route: '/contact', icon: 'contact_mail' }
   ];
 
@@ -62,6 +63,10 @@ export class PublicLayoutComponent {
 
 
   constructor(private router: Router) {}
+
+  ngAfterViewInit(): void {
+    // Component initialized
+  }
 
   /**
    * Navigate to login
@@ -80,10 +85,42 @@ export class PublicLayoutComponent {
   }
 
   /**
-   * Scroll to top
+   * Scroll to top - Target app-shell-content (mat-sidenav-content)
    */
   scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    console.log('🔝 Scroll to top clicked!');
+    
+    // Priority 1: app-shell-content is the actual scroll container
+    const appShellContent = document.querySelector('.app-shell-content') as HTMLElement;
+    if (appShellContent) {
+      console.log('✅ Found .app-shell-content, current scroll:', appShellContent.scrollTop);
+      appShellContent.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: 'smooth'
+      });
+      return;
+    }
+    
+    // Priority 2: Try mat-sidenav-content (Angular Material's actual class)
+    const sidenavContent = document.querySelector('mat-sidenav-content') as HTMLElement;
+    if (sidenavContent) {
+      console.log('✅ Found mat-sidenav-content, scrolling...');
+      sidenavContent.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: 'smooth'
+      });
+      return;
+    }
+    
+    // Priority 3: Standard fallback
+    console.log('⚠️ Using fallback scroll');
+    (document.scrollingElement || document.documentElement).scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    });
   }
 
   /**

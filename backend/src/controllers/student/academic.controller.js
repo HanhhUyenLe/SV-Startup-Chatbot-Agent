@@ -3,6 +3,7 @@ const Student = require('../../models/student.model');
 const Major = require('../../models/major.model');
 const Enrollment = require('../../models/enrollment.model');
 const Course = require('../../models/course.model');
+const GradeService = require('../../services/GradeService');
 const logger = require('../../config/logger');
 
 /**
@@ -73,16 +74,9 @@ exports.getAcademicStats = async (req, res) => {
     const failedCount = enrollments.filter(e => e.status === 'failed').length;
     const droppedCount = enrollments.filter(e => e.status === 'dropped').length;
 
-    // Calculate GPA from completed courses with grades
-    const coursesWithGrades = completedEnrollments.filter(e => e.total_score !== null);
-    let gpa = 0;
-    if (coursesWithGrades.length > 0) {
-      const totalScore = coursesWithGrades.reduce((sum, e) => sum + e.total_score, 0);
-      gpa = (totalScore / coursesWithGrades.length).toFixed(2);
-    } else {
-      // Use GPA from student profile if available
-      gpa = student.gpa || 0;
-    }
+    // Calculate GPA using GradeService (always get latest calculated GPA)
+    const { gpa: calculatedGpa } = await GradeService.calculateGPA(studentId);
+    const gpa = parseFloat(calculatedGpa);
 
     // Determine academic standing based on GPA
     let academicStanding = 'Good';

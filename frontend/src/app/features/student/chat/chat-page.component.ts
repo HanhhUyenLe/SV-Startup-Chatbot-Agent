@@ -1,18 +1,15 @@
 import { Component, OnInit, inject, signal, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
 import { MatBadgeModule } from '@angular/material/badge';
+import { MatMenuModule } from '@angular/material/menu';
 import { MarkdownModule } from 'ngx-markdown';
 
 import { ChatService } from '@core/services/chat.service';
@@ -58,18 +55,15 @@ interface ChatSession {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatDividerModule,
     MatSnackBarModule,
-    MatSidenavModule,
-    MatListModule,
     MatBadgeModule,
+    MatMenuModule,
     MarkdownModule
   ],
   templateUrl: './chat-page.component.html',
@@ -92,7 +86,9 @@ export class ChatPageComponent implements OnInit, AfterViewChecked {
   isSending = signal<boolean>(false);
   isTyping = signal<boolean>(false);
   error = signal<string | null>(null);
-  sidebarOpen = signal<boolean>(false);
+
+  readonly userDisplayName: string =
+    this.authService.getCurrentUser()?.full_name || 'Sinh viên NTT';
 
   // Auto-scroll flag
   private shouldAutoScroll = true;
@@ -123,6 +119,8 @@ export class ChatPageComponent implements OnInit, AfterViewChecked {
   private initializeChat(): void {
     const sessionId = this.generateSessionId();
     this.currentSessionId.set(sessionId);
+    this.shouldAutoScroll = true;
+    this.error.set(null);
     this.loadMessagesFromLocalStorage(sessionId);
   }
 
@@ -177,24 +175,7 @@ export class ChatPageComponent implements OnInit, AfterViewChecked {
    * Add welcome message
    */
   private addWelcomeMessage(): void {
-    const welcomeMsg: ChatMessage = {
-      id: 'welcome',
-      message: `Xin chào! Tôi là trợ lý AI của Trường Đại học Nguyễn Tất Thành. 
-      
-Tôi có thể giúp bạn:
-- 📚 Tra cứu thông tin về trường, khoa, chương trình đào tạo
-- 🗺️ Hướng dẫn đường đi đến các cơ sở
-- 🏠 Tìm kiếm phòng trọ gần trường
-- 🚌 Tra cứu tuyến xe buýt
-- ❓ Trả lời các câu hỏi thường gặp
-
-Bạn muốn hỏi gì?`,
-      is_user: false,
-      timestamp: new Date(),
-      session_id: this.currentSessionId()
-    };
-
-    this.messages.set([welcomeMsg]);
+    this.messages.set([]);
     this.saveMessagesToLocalStorage();
   }
 
@@ -238,6 +219,10 @@ Bạn muốn hỏi gì?`,
         messageText,
         false // ttsEnabled
       ).toPromise();
+
+      console.log('Chat API response:', response);
+      console.log('Response data:', response?.data);
+      console.log('Answer:', response?.data?.answer);
 
       // Add bot response
       const botMessage: ChatMessage = {
@@ -294,6 +279,15 @@ Bạn muốn hỏi gì?`,
     } catch (error) {
       console.error('Error playing audio:', error);
     }
+  }
+
+  /**
+   * Start a new chat session while preserving history
+   */
+  startNewSession(): void {
+    this.saveMessagesToLocalStorage();
+    this.initializeChat();
+    this.snackBar.open('Đã tạo cuộc trò chuyện mới', 'Đóng', { duration: 2500 });
   }
 
   /**
@@ -391,7 +385,6 @@ Bạn muốn hỏi gì?`,
   loadSession(sessionId: string): void {
     this.currentSessionId.set(sessionId);
     this.loadMessagesFromLocalStorage(sessionId);
-    this.sidebarOpen.set(false);
     this.snackBar.open('Đã tải cuộc trò chuyện', 'Đóng', { duration: 2000 });
   }
 
@@ -411,13 +404,6 @@ Bạn muốn hỏi gì?`,
       
       this.snackBar.open('Đã xóa cuộc trò chuyện', 'Đóng', { duration: 3000 });
     }
-  }
-
-  /**
-   * Toggle sidebar
-   */
-  toggleSidebar(): void {
-    this.sidebarOpen.update(open => !open);
   }
 
   /**

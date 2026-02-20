@@ -28,10 +28,16 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   ],
   template: `
     <div class="change-password-dialog">
-      <h2 mat-dialog-title>
-        <mat-icon>lock</mat-icon>
-        Đổi mật khẩu
-      </h2>
+      <div class="dialog-hero">
+        <div class="hero-icon">
+          <mat-icon>lock_reset</mat-icon>
+        </div>
+        <div class="hero-text">
+          <p class="eyebrow">Bảo mật tài khoản</p>
+          <h2>Đổi mật khẩu</h2>
+          <span>Thiết lập mật khẩu mới an toàn hơn</span>
+        </div>
+      </div>
 
       <mat-dialog-content>
         <form [formGroup]="passwordForm" class="password-form">
@@ -60,67 +66,71 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
           </mat-form-field>
 
           <!-- New Password -->
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Mật khẩu mới</mat-label>
-            <input
-              matInput
-              [type]="hideNewPassword() ? 'password' : 'text'"
-              formControlName="new_password"
-              autocomplete="new-password"
-            />
-            <mat-icon matPrefix>vpn_key</mat-icon>
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              (click)="hideNewPassword.set(!hideNewPassword())"
-            >
-              <mat-icon>{{ hideNewPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-            </button>
-            @if (passwordForm.get('new_password')?.hasError('required')) {
-              <mat-error>Vui lòng nhập mật khẩu mới</mat-error>
-            }
-            @if (passwordForm.get('new_password')?.hasError('minlength')) {
-              <mat-error>Mật khẩu phải có ít nhất 6 ký tự</mat-error>
-            }
-            <mat-hint>Tối thiểu 6 ký tự</mat-hint>
-          </mat-form-field>
+          <div class="two-col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mật khẩu mới</mat-label>
+              <input
+                matInput
+                [type]="hideNewPassword() ? 'password' : 'text'"
+                formControlName="new_password"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>vpn_key</mat-icon>
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="hideNewPassword.set(!hideNewPassword())"
+              >
+                <mat-icon>{{ hideNewPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (passwordForm.get('new_password')?.hasError('required')) {
+                <mat-error>Vui lòng nhập mật khẩu mới</mat-error>
+              }
+              @if (passwordForm.get('new_password')?.hasError('minlength')) {
+                <mat-error>Mật khẩu phải có ít nhất 6 ký tự</mat-error>
+              }
+              <mat-hint>Tối thiểu 6 ký tự</mat-hint>
+            </mat-form-field>
 
-          <!-- Confirm Password -->
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Xác nhận mật khẩu mới</mat-label>
-            <input
-              matInput
-              [type]="hideConfirmPassword() ? 'password' : 'text'"
-              formControlName="confirm_password"
-              autocomplete="new-password"
-            />
-            <mat-icon matPrefix>check_circle</mat-icon>
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              (click)="hideConfirmPassword.set(!hideConfirmPassword())"
-            >
-              <mat-icon>{{ hideConfirmPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-            </button>
-            @if (passwordForm.get('confirm_password')?.hasError('required')) {
-              <mat-error>Vui lòng xác nhận mật khẩu mới</mat-error>
-            }
-            @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirm_password')?.touched) {
-              <mat-error>Mật khẩu xác nhận không khớp</mat-error>
-            }
-          </mat-form-field>
+            <!-- Confirm Password -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Xác nhận mật khẩu mới</mat-label>
+              <input
+                matInput
+                [type]="hideConfirmPassword() ? 'password' : 'text'"
+                formControlName="confirm_password"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>check_circle</mat-icon>
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+              >
+                <mat-icon>{{ hideConfirmPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (passwordForm.get('confirm_password')?.hasError('required')) {
+                <mat-error>Vui lòng xác nhận mật khẩu mới</mat-error>
+              }
+              @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirm_password')?.touched) {
+                <mat-error>Mật khẩu xác nhận không khớp</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
           <!-- Password Requirements -->
           <div class="password-requirements">
-            <mat-icon>info</mat-icon>
+            <div class="req-icon">
+              <mat-icon>shield</mat-icon>
+            </div>
             <div>
-              <p><strong>Yêu cầu mật khẩu:</strong></p>
+              <p><strong>Yêu cầu mật khẩu</strong></p>
               <ul>
                 <li>Ít nhất 6 ký tự</li>
-                <li>Nên kết hợp chữ và số</li>
-                <li>Không nên sử dụng mật khẩu đơn giản</li>
+                <li>Nên kết hợp chữ hoa, chữ thường và số</li>
+                <li>Tránh mật khẩu dễ đoán (123456, qwerty...)</li>
               </ul>
             </div>
           </div>
@@ -152,24 +162,59 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     .change-password-dialog {
       width: 500px;
       max-width: 90vw;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    h2[mat-dialog-title] {
-      display: flex;
-      align-items: center;
+    .dialog-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
       gap: 12px;
-      margin: 0 0 16px 0;
-      color: #1976d2;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(33,150,243,0.12), rgba(59,130,246,0.14));
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+
+    .hero-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(59,130,246,0.2);
 
       mat-icon {
+        color: #1e88e5;
         font-size: 28px;
-        width: 28px;
-        height: 28px;
       }
     }
 
+    .hero-text .eyebrow {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #1e88e5;
+      font-weight: 700;
+    }
+
+    .hero-text h2 {
+      margin: 4px 0;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .hero-text span {
+      color: #475569;
+      font-size: 14px;
+    }
+
     mat-dialog-content {
-      padding: 0 24px 24px 24px;
+      padding: 0 0 8px 0;
       margin: 0;
     }
 
@@ -183,17 +228,32 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
       width: 100%;
     }
 
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
     .password-requirements {
       display: flex;
       gap: 12px;
-      padding: 16px;
-      background: #e3f2fd;
-      border-radius: 8px;
-      border-left: 4px solid #1976d2;
+      padding: 14px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      border: 1px dashed rgba(15, 23, 42, 0.12);
+      align-items: flex-start;
 
-      mat-icon {
-        color: #1976d2;
-        margin-top: 2px;
+      .req-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #e0f2fe;
+        display: grid;
+        place-items: center;
+
+        mat-icon {
+          color: #0284c7;
+        }
       }
 
       p {
@@ -214,7 +274,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     }
 
     mat-dialog-actions {
-      padding: 16px 24px;
+      padding: 12px 0 0 0;
       margin: 0;
 
       button {

@@ -428,8 +428,10 @@ export class StudentList implements OnInit {
    * Get full photo URL
    */
   getPhotoUrl(photoUrl?: string): string {
+    const fallback = 'assets/images/default-avatar.svg';
+
     if (!photoUrl) {
-      return 'assets/images/default-avatar.svg';
+      return fallback;
     }
     // If it's a relative path, prepend the backend URL
     if (photoUrl.startsWith('/uploads/')) {
@@ -443,8 +445,14 @@ export class StudentList implements OnInit {
    */
   onImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.style.display = 'none';
-    // The placeholder will show instead
+    if (img.dataset['fallbackApplied'] === 'true') {
+      img.style.display = 'none';
+      return;
+    }
+
+    img.dataset['fallbackApplied'] = 'true';
+    img.src = this.getPhotoUrl();
+    img.style.display = 'inline-block';
   }
 
   /**

@@ -132,6 +132,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     }
 
     .spinner-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
       margin: 0 auto 24px;
       animation: fadeInUp 1s ease-out 0.5s both;
     }

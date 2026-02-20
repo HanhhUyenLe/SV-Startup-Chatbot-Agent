@@ -53,7 +53,7 @@
         </mat-form-field>
 
         <!-- Clear Filters -->
-        <button mat-stroked-button (click)="clearFilters()" class="clear-button">
+        <button mat-stroked-button (click)="clearFilters()" class="clear-button clear-filters-btn">
           <mat-icon>clear_all</mat-icon>
           Xóa bộ lọc
         </button>
@@ -212,7 +212,7 @@
               <div class="no-data-message">
                 <mat-icon>search_off</mat-icon>
                 <p>Không tìm thấy sinh viên nào</p>
-                <button mat-stroked-button (click)="clearFilters()">Xóa bộ lọc</button>
+                <button mat-stroked-button class="clear-filters-btn" (click)="clearFilters()">Xóa bộ lọc</button>
               </div>
             </td>
           </tr>

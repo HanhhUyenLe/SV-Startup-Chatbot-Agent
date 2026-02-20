@@ -24,19 +24,19 @@ export interface RelatedNewsItem {
 export interface News {
   id: number;
   title: string;
-  slug: string;
-  summary?: string;
-  content: string;
+  slug?: string;
   category: NewsCategory;
-  image_url?: string;
+  summary?: string;
+  content?: string;
+  thumbnail_url?: string;
+  cover_image_url?: string;
   author?: string | NewsAuthor;
-  author_id?: number;
-  is_featured?: boolean;
-  view_count?: number;
-  published_at: string;
+  published_at?: string;
   created_at?: string;
   updated_at?: string;
-  related_news?: RelatedNewsItem[];
+  view_count?: number;
+  is_featured?: boolean;
+  tags?: string[];
 }
 
 export interface NewsPagination {

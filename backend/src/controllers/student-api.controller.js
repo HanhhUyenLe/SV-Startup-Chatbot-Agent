@@ -4,7 +4,7 @@
  */
 
 const { Op } = require('sequelize');
-const { Student, User, Major, Faculty, Schedule, Course, Instructor, Attendance, Enrollment, Tuition, TuitionPayment, Exam } = require('../models');
+const { Student, User, Major, Faculty, Schedule, Course, Instructor, Attendance, Enrollment, Tuition, TuitionPayment, Exam, CourseSchedule } = require('../models');
 const StudentGrade = require('../models/student-grade.model'); // NEW: Import StudentGrade model
 const logger = require('../config/logger');
 const { groupByWeek, groupByMonth, getAttendanceTrend } = require('../utils/attendance-helpers');
@@ -398,12 +398,18 @@ exports.changePassword = async (req, res) => {
  */
 exports.getSchedule = async (req, res) => {
   try {
+    console.log('=== GET SCHEDULE REQUEST ===');
+    console.log('User ID:', req.user?.id);
+    console.log('Query params:', req.query);
+    
     const userId = req.user.id;
-    const { date, week, semester, day_of_week } = req.query;
+    const { date, week, semester, year, day_of_week } = req.query;
 
     const student = await Student.findOne({ where: { user_id: userId } });
+    console.log('Student found:', student?.id);
 
     if (!student) {
+      console.log('❌ Student not found for user_id:', userId);
       return res.status(404).json({
         success: false,
         message: 'Không tìm thấy thông tin sinh viên',
@@ -411,89 +417,59 @@ exports.getSchedule = async (req, res) => {
       });
     }
 
-    // Get current or specified semester
-    const targetSemester = semester || 'HK1';
-    const currentYear = 2024;
-    
+    // Lấy enrollments của sinh viên
     const enrollments = await Enrollment.findAll({
       where: {
         student_id: student.id,
-        semester: targetSemester,
-        academic_year: currentYear,
-        status: 'enrolled'
+        status: { [Op.in]: ['enrolled', 'completed'] }
       },
-      attributes: ['course_id', 'is_retake', 'attempts'],
-      include: [
-        {
-          model: Course,
-          as: 'course',
-          attributes: ['code', 'name']
-        }
-      ]
-    });
-
-    const enrolledCourseIds = enrollments.map(e => e.course_id);
-
-    if (enrolledCourseIds.length === 0) {
-      return res.json({
-        success: true,
-        message: 'Sinh viên chưa đăng ký môn học nào trong kỳ này',
-        data: {
-          schedules: [],
-          enrollments_info: {
-            total: 0,
-            retakes: 0
-          },
-          date: date || new Date().toISOString().split('T')[0],
-          day_of_week: null,
-          semester: targetSemester
-        }
-      });
-    }
-
-    // Determine which day(s) to get schedule for
-    const targetDate = date ? new Date(date) : new Date();
-    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const targetDayOfWeek = day_of_week || days[targetDate.getDay()];
-
-    // Build where clause for schedules
-    const whereClause = {
-      course_id: enrolledCourseIds,
-      status: 'scheduled',
-      semester: `${currentYear}-1`
-    };
-
-    // Apply filters
-    if (week === 'current' || week === 'next') {
-      // Get full week schedule - don't filter by day
-    } else if (day_of_week) {
-      // User specified exact day
-      whereClause.day_of_week = day_of_week;
-    } else {
-      // Get schedule for today
-      whereClause.day_of_week = targetDayOfWeek;
-    }
-
-    // Fetch schedules for enrolled courses only
-    const schedules = await Schedule.findAll({
-      where: whereClause,
       include: [
         {
           model: Course,
           as: 'course',
           attributes: ['id', 'code', 'name', 'credits']
-        },
+        }
+      ]
+    });
+    console.log('Enrollments found:', enrollments.length);
+
+    // Lấy lịch theo bảng schedules
+    const targetSemester = semester || '1';
+    const targetYear = year || new Date().getFullYear();
+    console.log('Target semester:', targetSemester, 'year:', targetYear);
+
+    const scheduleWhere = {};
+    
+    if (day_of_week) {
+      scheduleWhere.day_of_week = day_of_week;
+    }
+    
+    // date -> map ra day_of_week
+    if (date) {
+      const dateObj = new Date(date);
+      const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      scheduleWhere.day_of_week = days[dateObj.getDay()];
+    }
+
+    // Lấy danh sách course_id từ enrollments
+    const enrolledCourseIds = enrollments.map(e => e.course_id);
+    console.log('Enrolled course IDs:', enrolledCourseIds);
+    
+    if (enrolledCourseIds.length > 0) {
+      scheduleWhere.course_id = { [Op.in]: enrolledCourseIds };
+    }
+    
+    // Status can be 'scheduled', 'ongoing', or 'completed' (not 'active')
+    scheduleWhere.status = { [Op.in]: ['scheduled', 'ongoing'] };
+    console.log('Schedule WHERE:', JSON.stringify(scheduleWhere, null, 2));
+
+    const schedules = await Schedule.findAll({
+      where: scheduleWhere,
+      include: [
         {
-          model: Instructor,
-          as: 'instructor',
-          attributes: ['id', 'degree', 'department', 'phone'],
-          include: [
-            {
-              model: User,
-              as: 'user',
-              attributes: ['full_name', 'email']
-            }
-          ]
+          model: Course,
+          as: 'course',
+          attributes: ['id', 'code', 'name', 'credits']
         }
       ],
       order: [
@@ -501,8 +477,12 @@ exports.getSchedule = async (req, res) => {
         ['start_time', 'ASC']
       ]
     });
+    console.log('Schedules found:', schedules.length);
 
-    // Format schedules with status and additional info
+    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const targetDate = date ? new Date(date) : new Date();
+    const targetDayOfWeek = scheduleWhere.day_of_week || days[targetDate.getDay()];
+
     const now = new Date();
     const currentTime = now.getHours() * 60 + now.getMinutes();
     const isToday = targetDate.toDateString() === now.toDateString();
@@ -510,13 +490,10 @@ exports.getSchedule = async (req, res) => {
     const formattedSchedules = schedules.map(schedule => {
       const [startHour, startMin] = schedule.start_time.split(':').map(Number);
       const [endHour, endMin] = schedule.end_time.split(':').map(Number);
-      
       const startMinutes = startHour * 60 + startMin;
       const endMinutes = endHour * 60 + endMin;
 
       let status = 'upcoming';
-      
-      // Only calculate status for today's classes
       if (isToday && schedule.day_of_week === targetDayOfWeek) {
         if (currentTime >= startMinutes && currentTime < endMinutes) {
           status = 'ongoing';
@@ -525,20 +502,23 @@ exports.getSchedule = async (req, res) => {
         }
       }
 
-      // Check if this course is a retake
-      const enrollment = enrollments.find(e => e.course_id === schedule.course_id);
-      const isRetake = enrollment ? enrollment.is_retake : false;
-      const attempts = enrollment ? enrollment.attempts : 1;
-
       return {
-        ...schedule.toJSON(),
+        id: schedule.id,
+        course_id: schedule.course_id,
+        course_code: schedule.course?.code || 'N/A',
+        course_name: schedule.course?.name || 'Unknown',
+        credits: schedule.course?.credits || 3,
+        room: schedule.room || 'TBA',
+        building: schedule.room ? (schedule.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa ' + schedule.room.charAt(0)) : 'TBA',
+        instructor: 'Chưa phân công',
+        day_of_week: schedule.day_of_week,
+        start_time: schedule.start_time,
+        end_time: schedule.end_time,
         status,
-        is_retake: isRetake,
-        attempts
+        semester: targetSemester
       };
     });
 
-    // Calculate enrollment statistics
     const retakeCount = enrollments.filter(e => e.is_retake).length;
 
     res.json({
@@ -550,10 +530,10 @@ exports.getSchedule = async (req, res) => {
           total: enrollments.length,
           retakes: retakeCount,
           courses: enrollments.map(e => ({
-            code: e.course.code,
-            name: e.course.name,
-            is_retake: e.is_retake,
-            attempts: e.attempts
+            code: e.course?.code || 'N/A',
+            name: e.course?.name || 'Unknown',
+            is_retake: e.is_retake || false,
+            attempts: e.attempts || 1
           }))
         },
         date: targetDate.toISOString().split('T')[0],
@@ -562,7 +542,12 @@ exports.getSchedule = async (req, res) => {
         total_classes: formattedSchedules.length
       }
     });
+    console.log('✅ Response sent successfully');
   } catch (error) {
+    console.error('❌ ERROR in getSchedule:');
+    console.error('Message:', error.message);
+    console.error('Stack:', error.stack);
+    console.error('Full error:', error);
     logger.error('Get schedule error:', error);
     res.status(500).json({
       success: false,

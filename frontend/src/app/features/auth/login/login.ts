@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '@core/services';
@@ -23,7 +24,8 @@ import { AuthService } from '@core/services';
     MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatTooltipModule
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss'
@@ -68,6 +70,8 @@ export class Login {
           const user = this.authService.getCurrentUser();
           if (user?.role === 'admin') {
             this.router.navigate(['/admin/students']);
+          } else if (user?.role === 'instructor') {
+            this.router.navigate(['/instructor/dashboard']);
           } else {
             this.router.navigate(['/student/home']);
           }

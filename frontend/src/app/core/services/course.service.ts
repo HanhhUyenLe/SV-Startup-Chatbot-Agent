@@ -73,9 +73,24 @@ export class CourseService {
   }
 
   /**
-   * Toggle course status (active/inactive)
+   * Toggle course status (active/inactive) using dedicated endpoint
    */
-  toggleStatus(id: number, status: 'active' | 'inactive'): Observable<ApiResponse<Course>> {
-    return this.updateCourse(id, { status });
+  toggleStatus(id: number, status?: 'active' | 'inactive'): Observable<ApiResponse<Course>> {
+    if (status) {
+      // Set specific status
+      return this.http.patch<ApiResponse<Course>>(`${this.apiUrl}/${id}/status`, { status });
+    } else {
+      // Toggle current status
+      return this.http.patch<ApiResponse<Course>>(`${this.apiUrl}/${id}/toggle-status`, {});
+    }
+  }
+
+  /**
+   * Batch delete courses
+   */
+  batchDeleteCourses(courseIds: number[]): Observable<ApiResponse<{ deleted_count: number }>> {
+    return this.http.delete<ApiResponse<{ deleted_count: number }>>(`${this.apiUrl}/batch`, {
+      body: { course_ids: courseIds }
+    });
   }
 }

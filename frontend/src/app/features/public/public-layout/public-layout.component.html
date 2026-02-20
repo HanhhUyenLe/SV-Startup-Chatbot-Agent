@@ -3,21 +3,14 @@
   [brand]="brand"
   [navigation]="menuItems"
   [user]="null"
-  [notifications]="0"
   [showUserMenu]="false"
-  [showNotifications]="false"
   [showLogoutButton]="false"
   (logout)="navigateToLogin()"
-  (notificationClick)="openNotificationCenter()"
 >
   <div app-shell-toolbar-actions class="public-toolbar-ctas">
-    <button mat-stroked-button color="primary" (click)="navigateToLogin()">
+    <button mat-raised-button color="primary" (click)="navigateToLogin()">
       <mat-icon>login</mat-icon>
       <span>Đăng nhập</span>
-    </button>
-    <button mat-raised-button color="accent" (click)="navigateToRegister()">
-      <mat-icon>person_add</mat-icon>
-      <span>Đăng ký</span>
     </button>
   </div>
 
@@ -63,13 +56,7 @@
                   <mat-icon>chevron_right</mat-icon>
                   Giới thiệu
                 </a>
-              </li>
-              <li>
-                <a routerLink="/features">
-                  <mat-icon>chevron_right</mat-icon>
-                  Tính năng
-                </a>
-              </li>
+              </li >
               <li>
                 <a routerLink="/contact">
                   <mat-icon>chevron_right</mat-icon>
@@ -83,7 +70,7 @@
             <h3>Liên hệ</h3>
             <ul class="contact-info">
               <li>
-                <mat-icon>location_on</mat-icon>
+                <mat-icon style="width: 50px;">location_on</mat-icon>
                 <span>300A Nguyễn Tất Thành, Quận 4, TP.HCM</span>
               </li>
               <li>
@@ -130,16 +117,18 @@
       </div>
     </footer>
 
-    <button
-      mat-fab
-      color="primary"
-      class="scroll-to-top"
-      (click)="scrollToTop()"
-      aria-label="Scroll to top"
-    >
-      <mat-icon>keyboard_arrow_up</mat-icon>
-    </button>
+    <div class="floating-actions">
+      <button
+        mat-fab
+        color="primary"
+        class="scroll-to-top"
+        (click)="scrollToTop()"
+        aria-label="Scroll to top"
+      >
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      </button>
 
-    <app-public-chatbot></app-public-chatbot>
+      <app-public-chatbot></app-public-chatbot>
+    </div>
   </section>
 </app-shell>

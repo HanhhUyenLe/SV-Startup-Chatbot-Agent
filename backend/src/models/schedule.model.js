@@ -54,6 +54,11 @@ const Schedule = sequelize.define('Schedule', {
     allowNull: true,  // Changed to true - semester is optional
     comment: 'Semester identifier (e.g., "2024-1", "Fall 2024")'
   },
+  academic_year: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    comment: 'Academic year (e.g., 2024, 2025)'
+  },
   max_students: {
     type: DataTypes.INTEGER,
     allowNull: true,

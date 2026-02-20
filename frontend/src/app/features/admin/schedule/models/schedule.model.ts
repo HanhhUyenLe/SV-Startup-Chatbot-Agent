@@ -13,7 +13,7 @@ export interface Schedule {
   end_time: string;   // "HH:MM:SS" or "HH:MM"
   semester?: string;
   academic_year?: string;
-  status: 'active' | 'cancelled' | 'completed';
+  status: 'scheduled' | 'ongoing' | 'completed' | 'cancelled';
   created_at: Date;
   updated_at: Date;
   

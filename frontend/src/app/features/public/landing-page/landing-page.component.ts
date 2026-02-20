@@ -101,6 +101,20 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   statsCards = signal<StatCard[]>(this.defaultStatCards);
   testimonials = signal<TestimonialModel[]>([]);
   partners = signal<Partner[]>([]);
+  readonly placeholderLogo =
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="100"><rect width="220" height="100" rx="12" fill="%23f3f4f6"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="%23717c87" font-family="Arial" font-size="16">NTT Partner</text></svg>';
+  private readonly fallbackPartners: Partner[] = [
+    { id: 1, name: 'Vingroup', logo_url: 'https://logo.clearbit.com/vingroup.net', website_url: 'https://vingroup.net', type: 'company', is_featured: true, created_at: '' },
+    { id: 2, name: 'FPT', logo_url: 'https://logo.clearbit.com/fpt.com.vn', website_url: 'https://fpt.com.vn', type: 'company', is_featured: true, created_at: '' },
+    { id: 3, name: 'VNPT', logo_url: 'https://logo.clearbit.com/vnpt.vn', website_url: 'https://vnpt.vn', type: 'company', is_featured: true, created_at: '' },
+    { id: 4, name: 'Viettel', logo_url: 'https://logo.clearbit.com/viettel.com.vn', website_url: 'https://viettel.com.vn', type: 'company', is_featured: true, created_at: '' },
+    { id: 5, name: 'KMS Technology', logo_url: 'https://logo.clearbit.com/kms-technology.com', website_url: 'https://kms-technology.com', type: 'company', is_featured: true, created_at: '' },
+    { id: 6, name: 'NashTech', logo_url: 'https://logo.clearbit.com/nashtechglobal.com', website_url: 'https://nashtechglobal.com', type: 'company', is_featured: true, created_at: '' },
+    { id: 7, name: 'CMC', logo_url: 'https://logo.clearbit.com/cmc.com.vn', website_url: 'https://cmc.com.vn', type: 'company', is_featured: true, created_at: '' },
+    { id: 8, name: 'KPMG', logo_url: 'https://logo.clearbit.com/kpmg.com', website_url: 'https://kpmg.com', type: 'company', is_featured: true, created_at: '' },
+    { id: 9, name: 'Deloitte', logo_url: 'https://logo.clearbit.com/deloitte.com', website_url: 'https://deloitte.com', type: 'company', is_featured: true, created_at: '' },
+    { id: 10, name: 'PwC', logo_url: 'https://logo.clearbit.com/pwc.com', website_url: 'https://pwc.com', type: 'company', is_featured: true, created_at: '' }
+  ];
 
   // UI state
   currentTestimonialIndex = signal(0);
@@ -150,7 +164,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
             icon: 'groups',
             value: `${stats.total_students.toLocaleString()}+`,
             label: 'Sinh viên',
-            description: 'Đang học trên nền tảng'
+            description: 'Đang học học tại trường'
           },
           {
             icon: 'school',
@@ -181,6 +195,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         return of([]);
       })
     ).subscribe(testimonials => {
+      console.log('Loaded testimonials:', testimonials);
       this.testimonials.set(testimonials);
       this.isLoading.set(false);
     });
@@ -192,7 +207,11 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         return of([]);
       })
     ).subscribe(partners => {
-      this.partners.set(partners);
+      if (partners && partners.length > 0) {
+        this.partners.set(partners);
+      } else {
+        this.partners.set(this.fallbackPartners);
+      }
     });
 
     // Load highlighted programs
@@ -202,7 +221,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         return of({ programs: [] });
       })
     ).subscribe(response => {
-      this.featuredPrograms.set(response?.programs ?? []);
+      const programs = (response?.programs ?? []).map(program => this.normalizeProgram(program));
+      this.featuredPrograms.set(programs);
     });
 
     // Load highlighted platform features
@@ -236,6 +256,14 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  onPartnerLogoError(partnerId: number): void {
+    this.partners.update(list =>
+      list.map(p =>
+        p.id === partnerId ? { ...p, logo_url: this.placeholderLogo } : p
+      )
+    );
+  }
+
   navigateToPrograms(): void {
     this.router.navigate(['/programs']);
   }
@@ -255,6 +283,25 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     return value >= 1000 ? value.toLocaleString('vi-VN') : value.toString();
   }
 
+  private normalizeProgram(raw: any): ProgramDetailListItem {
+    return {
+      id: raw?.id ?? crypto.randomUUID(),
+      program_code: raw?.program_code ?? raw?.code ?? 'NTT-PRG',
+      program_name: raw?.program_name ?? raw?.name ?? 'Chương trình đào tạo',
+      major_name: raw?.major_name ?? raw?.major ?? 'Ngành học',
+      faculty_name: raw?.faculty_name ?? raw?.faculty ?? 'Khoa/Viện',
+      faculty_id: raw?.faculty_id ?? raw?.major?.faculty_id ?? raw?.faculty?.id,
+      degree_name: raw?.degree_name ?? raw?.degree ?? 'Bằng cấp',
+      degree_type: raw?.degree_type ?? raw?.degree ?? 'bachelor',
+      duration: raw?.duration ?? raw?.duration_text ?? 'Đang cập nhật',
+      tuition_fee: raw?.tuition_fee ?? raw?.tuition ?? undefined,
+      accreditation: raw?.accreditation ?? undefined,
+      total_credits: raw?.total_credits ?? raw?.credits ?? undefined,
+      next_intake: raw?.next_intake ?? undefined,
+      has_detail: raw?.has_detail ?? raw?.syllabus_available ?? false
+    };
+  }
+
   nextTestimonial(): void {
     const testimonialsCount = this.testimonials().length;
     if (testimonialsCount > 0) {
@@ -269,5 +316,12 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       const prev = (this.currentTestimonialIndex() - 1 + testimonialsCount) % testimonialsCount;
       this.currentTestimonialIndex.set(prev);
     }
+  }
+
+  onImageError(event: Event): void {
+    console.error('Failed to load avatar image:', event);
+    const img = event.target as HTMLImageElement;
+    // Set fallback to Material icon by removing the image
+    img.style.display = 'none';
   }
 }

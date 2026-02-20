@@ -1,0 +1,100 @@
+Document Hoàn Chỉnh: Ý Tưởng Và Hướng Dẫn Triển Khai Chức Năng Tìm Kiếm Phòng Trọ Cho Chatbot Tại TP.HCM
+
+1. Giới Thiệu
+
+Mô Tả Ý Tưởng
+Chatbot được nâng cấp để hỗ trợ người dùng tìm kiếm phòng trọ tại các khu vực TP.HCM (sau sáp nhập 2025), với khả năng:
+- Tìm theo địa bàn hành chính (quận, phường, xã, đặc khu).
+- Tìm theo tên đường, khu phố, địa danh cụ thể.
+- Lọc theo giá, diện tích, tiện nghi, số điện thoại liên hệ.
+- Trả về thông tin chính xác và phù hợp với yêu cầu truy vấn.
+
+Dữ liệu được thu thập tự động từ các nguồn bất động sản uy tín (Batdongsan.com.vn, Chotot.com, Muaban.net, Homedy.com, v.v.), được xử lý để tạo phản hồi tự nhiên, dễ đọc, có liên kết bản đồ Google Maps.
+
+Mục Tiêu
+- Trả kết quả chính xác đúng theo yêu cầu người hỏi (quận, giá, tên đường, SĐT).
+- Tăng độ thông minh của chatbot bằng NLP + entity extraction.
+- Tối ưu trải nghiệm hiển thị (Markdown, bảng, hình ảnh, link Google Maps).
+- Cập nhật dữ liệu hành chính mới nhất sau Nghị quyết 1685/NQ-UBTVQH15 (2025).
+
+2. Cập Nhật Danh Sách Khu Vực Hành Chính TP.HCM (2025)
+Lưu danh sách 168 đơn vị hành chính trong cơ sở dữ liệu (SQLite/MySQL).
+
+3. Các Thành Phần Chính Của Chức Năng
+
+3.1 Nhận Diện Ý Định Người Dùng (Intent Detection)
+Sử dụng NLP (spaCy, Rasa NLU, Cohere, v.v.) để nhận diện intent như: tim_phong_tro, tra_cuu_hanh_chinh, duong_di_phong_tro.
+Ví dụ:
+“Tìm phòng trọ ở Quận 7 dưới 5 triệu” → quận=7, giá<=5tr
+
+3.2 Thu Thập Dữ Liệu Từ Web
+Scrape hoặc dùng API để lấy dữ liệu, lưu dưới dạng JSON.
+
+3.3 Xử Lý Và Cấu Trúc Phản Hồi
+Từ dữ liệu gốc, chatbot lọc kết quả phù hợp và hiển thị Markdown:
+
+🏠 Phòng trọ tại Quận 7 - Đường Nguyễn Thị Thập
+💰 Giá: 4.5 triệu/tháng
+📍 Địa chỉ: 35 Nguyễn Thị Thập, P.Tân Hưng, Quận 7
+📞 Liên hệ: 0909 123 456
+🗺️ [Xem bản đồ](https://maps.google.com/...)
+
+4. CẢI TIẾN MỚI: Lọc Kết Quả Chính Xác Theo Yêu Cầu Người Dùng
+
+Chatbot sẽ lọc kết quả theo các điều kiện người dùng nhập:
+- Giá phòng (>=, <=)
+- Quận/huyện
+- Tên đường
+- Tiện nghi
+- Số điện thoại (nếu có)
+
+Pseudo-code ví dụ:
+
+def filter_results(data, filters):
+    return [item for item in data if
+            filters['quan'] in item['dia_chi'] and
+            item['gia'] <= filters['max_price'] and
+            filters['duong'] in item['dia_chi']]
+
+Ví dụ người hỏi: “Phòng trọ dưới 5 triệu ở Quận 7 đường Nguyễn Thị Thập”
+→ lọc theo:
+{ quan: "Quận 7", duong: "Nguyễn Thị Thập", max_price: 5000000 }
+
+Kết quả trả về dạng bảng Markdown:
+
+| 🏠 Tiêu đề | 💰 Giá | 📍 Địa chỉ | 📞 Liên hệ |
+|-------------|--------|-------------|-------------|
+| Phòng trọ Q7, Nguyễn Thị Thập, full nội thất | 4.8tr | 45 Nguyễn Thị Thập | 0909 123 456 |
+| Phòng 25m² gần RMIT, có chỗ để xe | 4.5tr | 32 Nguyễn Thị Thập | 0933 888 222 |
+
+5. Tích Hợp Google Maps API
+- Dùng Geocoding API để lấy tọa độ.
+- Dùng Directions API để tạo link chỉ đường.
+- Dùng Static Maps API để hiển thị bản đồ (nếu có).
+
+6. API Và Dữ Liệu
+
+API /api/find-room:
+Request:
+{
+  "query": "phòng trọ dưới 5 triệu quận 7 đường Nguyễn Thị Thập",
+  "filters": { "gia_max": 5000000, "quan": "Quận 7", "duong": "Nguyễn Thị Thập" }
+}
+
+Response:
+{
+  "results": [...],
+  "total": 8,
+  "matched_filters": ["Quận 7", "Nguyễn Thị Thập", "<5 triệu"]
+}
+
+7. Rủi Ro Và Lưu Ý
+- Tuân thủ pháp lý khi scrape dữ liệu.
+- Kiểm tra dữ liệu đầu ra thường xuyên.
+- Cập nhật danh mục hành chính định kỳ.
+
+8. Kết Luận
+Phiên bản chatbot này:
+- Tìm kiếm phòng trọ chính xác theo giá, quận, đường, số điện thoại.
+- Cập nhật dữ liệu hành chính 2025.
+- Hiển thị trực quan và dễ sử dụng.

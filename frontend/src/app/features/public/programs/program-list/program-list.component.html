@@ -60,7 +60,7 @@
   </div>
 </section>
 
-<section class="filters">
+<section class="filters filters-card">
   <div class="filters__row">
     <mat-form-field appearance="outline" class="filters__search">
       <mat-label>Tìm theo tên hoặc mã ngành</mat-label>
@@ -81,7 +81,7 @@
     <button
       mat-stroked-button
       type="button"
-      class="reset-button"
+      class="reset-button clear-filters-btn"
       (click)="clearFilters()"
       [disabled]="!searchKeyword() && selectedFacultyId() === 'all' && selectedDegree() === 'all'"
     >
@@ -162,8 +162,6 @@
       <div class="program-card__header">
         <span class="chip">{{ program.faculty_name }}</span>
         <span class="status" [class.is-active]="program.has_detail">
-          <mat-icon>{{ program.has_detail ? 'task_alt' : 'update' }}</mat-icon>
-          {{ program.has_detail ? 'Đã có đề cương' : 'Đang cập nhật' }}
         </span>
       </div>
       <h3>{{ program.major_name }}</h3>

@@ -14,6 +14,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
 import { ToastrService } from 'ngx-toastr';
 import { FacultyService, Faculty } from '@core/services/faculty.service';
 
@@ -39,7 +42,10 @@ import { FacultyService, Faculty } from '@core/services/faculty.service';
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatPaginatorModule,
-    MatSelectModule
+    MatSelectModule,
+    MatTabsModule,
+    MatMenuModule,
+    MatDividerModule
   ],
   templateUrl: './faculty-management.component.html',
   styleUrls: ['./faculty-management.component.scss']
@@ -69,6 +75,9 @@ export class FacultyManagementComponent implements OnInit {
   dialogTitle = '';
   facultyForm!: FormGroup;
   editingFaculty: Faculty | null = null;
+  // Detail view state
+  detailFaculty: Faculty | null = null;
+  isDetailOpen = false;
   
   // Inject services
   private facultyService = inject(FacultyService);
@@ -92,12 +101,13 @@ export class FacultyManagementComponent implements OnInit {
     this.facultyForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       code: ['', [Validators.required, Validators.maxLength(10)]],
+      established_year: [''],
       description: [''],
       dean_name: [''],
       email: ['', [Validators.email]],
       phone: ['', [Validators.pattern(/^[0-9]{10,11}$/)]],
-      office_location: [''],
-      website: [''],
+      location: [''],
+      website_url: [''],
       status: ['active', Validators.required]
     });
   }
@@ -200,12 +210,13 @@ export class FacultyManagementComponent implements OnInit {
     this.facultyForm.patchValue({
       name: faculty.name,
       code: faculty.code,
+      established_year: faculty.established_year || '',
       description: faculty.description,
       dean_name: faculty.dean_name,
       email: faculty.email,
       phone: faculty.phone,
-      office_location: faculty.office_location,
-      website: faculty.website,
+      location: faculty.office_location, // Map office_location -> location
+      website_url: faculty.website, // Map website -> website_url
       status: faculty.status
     });
     this.isDialogOpen = true;
@@ -232,10 +243,23 @@ export class FacultyManagementComponent implements OnInit {
     }
 
     const formValue = this.facultyForm.value;
+    
+    // Map form fields to backend API fields
+    const facultyData = {
+      name: formValue.name,
+      code: formValue.code,
+      description: formValue.description,
+      dean_name: formValue.dean_name,
+      email: formValue.email,
+      phone: formValue.phone,
+      office_location: formValue.location, // Map location -> office_location
+      website: formValue.website_url, // Map website_url -> website
+      status: formValue.status
+    };
 
     if (this.editingFaculty) {
       // ✅ UPDATE - Call Backend API
-      this.facultyService.updateFaculty(this.editingFaculty.id, formValue).subscribe({
+      this.facultyService.updateFaculty(this.editingFaculty.id, facultyData).subscribe({
         next: (response) => {
           if (response.success) {
             setTimeout(() => {
@@ -254,7 +278,7 @@ export class FacultyManagementComponent implements OnInit {
       });
     } else {
       // ✅ ADD - Call Backend API
-      this.facultyService.createFaculty(formValue).subscribe({
+      this.facultyService.createFaculty(facultyData).subscribe({
         next: (response) => {
           if (response.success) {
             setTimeout(() => {
@@ -330,8 +354,16 @@ export class FacultyManagementComponent implements OnInit {
    * View faculty details
    */
   viewFacultyDetails(faculty: Faculty): void {
-    // TODO: Navigate to faculty detail page
-    this.toastr.info(`Xem chi tiết khoa: ${faculty.name}`, 'Thông tin');
+    this.detailFaculty = faculty;
+    this.isDetailOpen = true;
+  }
+
+  /**
+   * Close detail view
+   */
+  closeDetail(): void {
+    this.isDetailOpen = false;
+    this.detailFaculty = null;
   }
 
   /**

@@ -143,8 +143,9 @@ exports.getTestimonials = async (req, res, next) => {
 
     const testimonialsQuery = `
       SELECT 
-        id, student_name, avatar_url, quote, major,
-        graduation_year, current_position, display_order
+        id, student_name, avatar_url as photo_url, quote as content, major as student_major,
+        graduation_year, current_position, display_order, 5 as rating, 1 as is_featured,
+        NOW() as created_at
       FROM testimonials
       WHERE status = 'active'
       ORDER BY display_order ASC
@@ -155,10 +156,19 @@ exports.getTestimonials = async (req, res, next) => {
       replacements: [limit]
     });
 
+    // Generate avatar URLs for testimonials without photos
+    const testimonialsWithAvatars = testimonials.map((t, index) => {
+      // Always use generated avatars for consistency
+      const gender = index % 2 === 0 ? 'boy' : 'girl';
+      const seed = t.student_name.charCodeAt(0) + index;
+      t.photo_url = `https://avatar.iran.liara.run/public/${gender}?username=${encodeURIComponent(t.student_name)}&seed=${seed}`;
+      return t;
+    });
+
     return apiResponse.success(
       res,
-      testimonials,
-      `Retrieved ${testimonials.length} testimonials`
+      testimonialsWithAvatars,
+      `Retrieved ${testimonialsWithAvatars.length} testimonials`
     );
   } catch (error) {
     logger.error('Error getting testimonials:', error);

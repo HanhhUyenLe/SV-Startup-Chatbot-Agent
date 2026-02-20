@@ -1,31 +1,34 @@
 @import '../../../../styles/legacy-design-tokens.scss';
 
 .hero-section {
-  background: $primary-gradient;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   padding: $spacing-24 $spacing-6;
   text-align: center;
   position: relative;
   overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 
   .hero-icon {
     width: 80px;
     height: 80px;
     font-size: 80px;
-    color: $white;
+    color: #667eea;
     margin: 0 auto $spacing-6;
     animation: float 3s ease-in-out infinite;
   }
 
   .hero-title {
     font-size: $font-4xl;
-    font-weight: 700;
-    color: $white;
+    font-weight: 800;
+    color: #000000;
     margin: 0 0 $spacing-4;
   }
 
   .hero-subtitle {
     font-size: $font-lg;
-    color: rgba(255, 255, 255, 0.95);
+    color: #374151;
     max-width: 700px;
     margin: 0 auto;
   }
@@ -33,19 +36,19 @@
 
 .features-section {
   padding: $spacing-20 $spacing-6;
-  background: $bg-page;
+  background: transparent;
 
   .section-title {
     font-size: $font-3xl;
-    font-weight: 700;
-    color: $text-primary;
+    font-weight: 800;
+    color: #000000;
     text-align: center;
     margin: 0 0 $spacing-3;
   }
 
   .section-subtitle {
     font-size: $font-lg;
-    color: $text-secondary;
+    color: #374151;
     text-align: center;
     margin: 0 0 $spacing-12;
   }
@@ -59,14 +62,18 @@
   .feature-card {
     padding: $spacing-8;
     border-radius: $radius-lg;
-    box-shadow: $shadow-md;
+    background: #f3f4f6;
+    box-shadow: 
+      8px 8px 16px #d1d5db,
+      -8px -8px 16px #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     transition: $transition-medium;
-    border: 2px solid transparent;
 
     &:hover {
       transform: translateY(-8px);
-      box-shadow: $shadow-xl;
-      border-color: $primary-start;
+      box-shadow: 
+        12px 12px 24px #d1d5db,
+        -12px -12px 24px #ffffff;
     }
 
     .feature-icon {
@@ -77,26 +84,28 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto $spacing-6;
+      background: #f3f4f6;
+      box-shadow: inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff;
 
       mat-icon {
         font-size: 40px;
         width: 40px;
         height: 40px;
-        color: $white;
+        color: #667eea;
       }
     }
 
     .feature-title {
       font-size: $font-xl;
-      font-weight: 600;
-      color: $text-primary;
+      font-weight: 700;
+      color: #000000;
       text-align: center;
       margin: 0 0 $spacing-3;
     }
 
     .feature-description {
       font-size: $font-base;
-      color: $text-secondary;
+      color: #374151;
       text-align: center;
       margin: 0 0 $spacing-6;
     }
@@ -112,7 +121,7 @@
         gap: $spacing-2;
         padding: $spacing-2 0;
         font-size: $font-sm;
-        color: $text-secondary;
+        color: #374151;
 
         mat-icon {
           color: $success;
@@ -137,7 +146,7 @@
 
 .platform-section {
   padding: $spacing-20 $spacing-6;
-  background: $white;
+  background: transparent;
 
   .platform-grid {
     display: grid;
@@ -148,21 +157,27 @@
   .platform-card {
     border-radius: $radius-lg;
     overflow: hidden;
-    box-shadow: $shadow-lg;
+    background: #f3f4f6;
+    box-shadow: 
+      12px 12px 24px #d1d5db,
+      -12px -12px 24px #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     transition: $transition-medium;
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: $shadow-xl;
+      box-shadow: 
+        16px 16px 32px #d1d5db,
+        -16px -16px 32px #ffffff;
     }
 
     .platform-image {
       height: 300px;
-      background: linear-gradient(135deg, rgba($primary-start, 0.1) 0%, rgba($primary-end, 0.1) 100%);
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 3px solid $primary-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 
       img {
         max-width: 100%;
@@ -176,14 +191,14 @@
 
       .platform-title {
         font-size: $font-2xl;
-        font-weight: 600;
-        color: $text-primary;
+        font-weight: 700;
+        color: #000000;
         margin: 0 0 $spacing-3;
       }
 
       .platform-description {
         font-size: $font-base;
-        color: $text-secondary;
+        color: #374151;
         margin: 0 0 $spacing-4;
       }
 
@@ -198,10 +213,10 @@
           gap: $spacing-2;
           padding: $spacing-2 0;
           font-size: $font-sm;
-          color: $text-secondary;
+          color: #374151;
 
           mat-icon {
-            color: $primary-start;
+            color: #667eea;
             font-size: 18px;
             width: 18px;
             height: 18px;
@@ -214,7 +229,7 @@
 
 .tech-section {
   padding: $spacing-20 $spacing-6;
-  background: linear-gradient(180deg, $white 0%, rgba($primary-start, 0.03) 100%);
+  background: transparent;
 
   .tech-tabs {
     margin-top: $spacing-8;
@@ -222,10 +237,15 @@
     ::ng-deep .mat-mdc-tab-label {
       min-width: 150px;
       font-weight: 600;
+      color: #374151;
 
       mat-icon {
         margin-right: $spacing-2;
       }
+    }
+    
+    ::ng-deep .mat-mdc-tab-label-active {
+      color: #000000;
     }
   }
 
@@ -240,32 +260,38 @@
     padding: $spacing-6;
     text-align: center;
     border-radius: $radius-lg;
-    box-shadow: $shadow-sm;
+    background: #f3f4f6;
+    box-shadow: 
+      6px 6px 12px #d1d5db,
+      -6px -6px 12px #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     transition: $transition-medium;
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: $shadow-md;
+      box-shadow: 
+        10px 10px 20px #d1d5db,
+        -10px -10px 20px #ffffff;
     }
 
     .tech-icon {
       font-size: 48px;
       width: 48px;
       height: 48px;
-      color: $primary-start;
+      color: #667eea;
       margin: 0 auto $spacing-4;
     }
 
     .tech-name {
       font-size: $font-lg;
-      font-weight: 600;
-      color: $text-primary;
+      font-weight: 700;
+      color: #000000;
       margin: 0 0 $spacing-2;
     }
 
     .tech-description {
       font-size: $font-sm;
-      color: $text-secondary;
+      color: #374151;
       margin: 0;
     }
   }
@@ -273,7 +299,7 @@
 
 .benefits-section {
   padding: $spacing-20 $spacing-6;
-  background: $white;
+  background: transparent;
 
   .benefits-grid {
     display: grid;
@@ -284,54 +310,61 @@
   .benefit-item {
     text-align: center;
     padding: $spacing-6;
+    background: #f3f4f6;
+    border-radius: $radius-lg;
+    box-shadow: 
+      6px 6px 12px #d1d5db,
+      -6px -6px 12px #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
 
     .benefit-icon {
       width: 64px;
       height: 64px;
       font-size: 64px;
-      color: $primary-start;
+      color: #667eea;
       margin: 0 auto $spacing-4;
     }
 
     h3 {
       font-size: $font-xl;
-      font-weight: 600;
-      color: $text-primary;
+      font-weight: 700;
+      color: #000000;
       margin: 0 0 $spacing-2;
     }
 
     p {
       font-size: $font-base;
-      color: $text-secondary;
+      color: #374151;
       margin: 0;
     }
   }
 }
 
 .cta-section {
-  background: $primary-gradient;
+  background: #f3f4f6;
   padding: $spacing-24 $spacing-6;
   text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
 
   .cta-icon {
     width: 80px;
     height: 80px;
     font-size: 80px;
-    color: $white;
+    color: #667eea;
     margin: 0 auto $spacing-6;
     animation: rotate 3s linear infinite;
   }
 
   .cta-title {
     font-size: $font-4xl;
-    font-weight: 700;
-    color: $white;
+    font-weight: 800;
+    color: #000000;
     margin: 0 0 $spacing-4;
   }
 
   .cta-text {
     font-size: $font-lg;
-    color: rgba(255, 255, 255, 0.95);
+    color: #374151;
     margin: 0 0 $spacing-8;
   }
 
@@ -344,20 +377,31 @@
       padding: $spacing-4 $spacing-8;
       font-weight: 600;
       border-radius: $radius-full;
-      box-shadow: $shadow-lg;
+      box-shadow: 
+        6px 6px 12px #d1d5db,
+        -6px -6px 12px #ffffff;
 
       mat-icon {
         margin-right: $spacing-2;
       }
 
+      &.cta-btn-primary {
+        background: #f3f4f6;
+        color: #667eea;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
       &.cta-btn-primary:hover {
         transform: translateY(-4px);
-        box-shadow: $shadow-xl;
+        box-shadow: 
+          10px 10px 20px #d1d5db,
+          -10px -10px 20px #ffffff;
       }
 
       &.cta-btn-secondary {
-        background: $white;
-        color: $primary-start;
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid rgba(255, 255, 255, 0.5);
 
         &:hover {
           transform: translateY(-4px);

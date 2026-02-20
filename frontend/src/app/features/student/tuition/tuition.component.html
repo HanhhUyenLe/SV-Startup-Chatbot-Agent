@@ -15,7 +15,7 @@
           <mat-icon>{{ debt.totalDebt > 0 ? 'account_balance_wallet' : 'check_circle' }}</mat-icon>
         </div>
         <div class="debt-info">
-          <h2>{{ debt.totalDebt > 0 ? 'Còn nợ' : 'Đã thanh toán đầy đủ' }}</h2>
+          <h2 style="color: #0f172a;">{{ debt.totalDebt > 0 ? 'Còn nợ' : 'Đã thanh toán đầy đủ' }}</h2>
           <div class="debt-amount">{{ formatCurrency(debt.totalDebt) }}</div>
           <p *ngIf="debt.overdueAmount > 0" class="overdue-warning">
             <mat-icon>warning</mat-icon>
@@ -23,7 +23,7 @@
           </p>
         </div>
         <div class="debt-actions" *ngIf="debt.totalDebt > 0">
-          <button mat-raised-button color="primary" class="pay-button">
+        <button mat-raised-button color="primary" class="pay-button" routerLink="/student/tuition/pay">
             <mat-icon>payment</mat-icon>
             Thanh toán ngay
           </button>
@@ -45,7 +45,7 @@
       <div *ngIf="!isLoading && semesters.length > 0">
         <div *ngFor="let semester of semesters" class="semester-tuition">
           <div class="semester-header">
-            <h2>Học kỳ {{ semester.semester }} - Năm học {{ semester.academicYear }}</h2>
+            <h2 style="color: #0f172a;">Học kỳ {{ semester.semester }} - Năm học {{ semester.academicYear }}</h2>
             <div class="semester-status">
               <mat-chip [color]="getStatusColor(semester.status)">
                 {{ semester.status === 'paid' ? 'Đã thanh toán' : semester.status === 'partial' ? 'Thanh toán một phần' : 'Chưa thanh toán' }}
@@ -55,20 +55,26 @@
 
           <div class="tuition-summary">
             <div class="summary-item">
-              <span class="label">Tổng học phí:</span>
+              <span class="label" style="color: #0f172a;">Tổng học phí:</span>
               <span class="value">{{ formatCurrency(semester.totalAmount) }}</span>
             </div>
             <div class="summary-item">
-              <span class="label">Đã thanh toán:</span>
+              <span class="label" style="color: #0f172a;">Đã thanh toán:</span>
               <span class="value success">{{ formatCurrency(semester.paidAmount) }}</span>
             </div>
             <div class="summary-item">
-              <span class="label">Còn lại:</span>
+              <span class="label" style="color: #0f172a;">Còn lại:</span>
               <span class="value warn">{{ formatCurrency(semester.remainingAmount) }}</span>
             </div>
             <div class="summary-item">
-              <span class="label">Hạn thanh toán:</span>
+              <span class="label" style="color: #0f172a;">Hạn thanh toán:</span>
               <span class="value">{{ semester.dueDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="summary-item" *ngIf="semester.remainingAmount > 0">
+              <button mat-raised-button color="primary" (click)="goPay()">
+                <mat-icon>payment</mat-icon>
+                Thanh toán kỳ này
+              </button>
             </div>
           </div>
 

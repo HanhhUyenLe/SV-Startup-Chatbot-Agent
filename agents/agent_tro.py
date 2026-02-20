@@ -67,7 +67,7 @@ except ImportError:
 # Optional imports for future LLM integration
 try:
     from openai import AsyncOpenAI
-except ImportError:
+except Exception:
     AsyncOpenAI = None
 
 # Use importlib to perform a runtime import so static analyzers that cannot resolve
@@ -207,7 +207,7 @@ class AgentTro:
         
         # Whitelist - override blacklist if these appear
         self.WHITELIST_KEYWORDS = [
-            'phòng trọ máy lạnh',  # OK: "máy lạnh" as amenity
+            ' máy lạnh',  # OK: "máy lạnh" as amenity
             'phòng có nệm',         # OK: "nệm" as amenity
             'ktx có tủ lạnh'        # OK: "tủ lạnh" as amenity
         ]
@@ -327,7 +327,8 @@ class AgentTro:
         start_time = time.time()
         
         # Generate cache key for this search query (includes location if provided)
-        cache_key = self._generate_cache_key(
+        # VERSION: v2 - sorted by Alonhadat first
+        cache_key = "v2_" + self._generate_cache_key(
             district, min_price, max_price, min_area, max_area, limit,
             user_location, max_distance_km
         )
@@ -358,20 +359,20 @@ class AgentTro:
             # Target: Tùy theo limit parameter (20-100)
             # 
             # Phân bổ theo nguồn:
-            # - Phongtro123: Có duplicates cao → Cần 6x limit
-            # - Alonhadat: Limit thực tế ~2.5x
-            # - Thuephongtro: Limit thực tế ~1.5x
+            # - Phongtro123: Có duplicates cao → Cần 8x limit (tăng từ 6x)
+            # - Alonhadat: Limit thực tế ~4x (tăng từ 2.5x)
+            # - Thuephongtro: Limit thực tế ~1.5x (giữ nguyên)
             
             # DYNAMIC LIMITS: Tăng theo limit parameter
             if district:
                 # Có filter quận
-                phongtro_limit = min(limit * 6, 500)      # Max 500 để tránh scrape quá lâu
-                alonhadat_limit = min(limit * 2.5, 150)
+                phongtro_limit = min(limit * 8, 800)      # Max 800 (tăng từ 500)
+                alonhadat_limit = min(limit * 4, 200)     # Max 200 (tăng từ 150)
                 thuephongtro_limit = min(limit * 1.5, 100)
             else:
                 # Không filter: tăng thêm 50%
-                phongtro_limit = min(limit * 9, 800)
-                alonhadat_limit = min(limit * 3.5, 200)
+                phongtro_limit = min(limit * 12, 1000)    # Max 1000 (tăng từ 800)
+                alonhadat_limit = min(limit * 5, 300)     # Max 300 (tăng từ 200)
                 thuephongtro_limit = min(limit * 2, 150)
             
             # Convert to int
@@ -379,11 +380,11 @@ class AgentTro:
             alonhadat_limit = int(alonhadat_limit)
             thuephongtro_limit = int(thuephongtro_limit)
             
-            print(f"🌐 SCRAPING LIMITS:", flush=True)
+            print(f" SCRAPING LIMITS:", flush=True)
             print(f"   Phongtro123: {phongtro_limit}", flush=True)
             print(f"   Alonhadat: {alonhadat_limit}", flush=True)
             print(f"   Thuephongtro: {thuephongtro_limit}", flush=True)
-            print(f"   Total target: {limit} phòng", flush=True)
+            # print(f"   Total target: {limit} rooms", flush=True)
             
             tasks = [
                 # self._scrape_chotot(district, min_price, max_price, min_area, max_area, extended_limit),  # DISABLED: Unsuitable API
@@ -493,10 +494,10 @@ class AgentTro:
                     criteria_filtered.append(rental)
                 
                 if district_removed > 0:
-                    logger.info(f"🗺️ District filter removed {district_removed} rentals (wrong district)")
+                    logger.info(f" District filter removed {district_removed} rentals (wrong district)")
                 if criteria_removed > 0:
                     logger.info(f"✂️ Criteria filter removed {criteria_removed} rentals (price/area mismatch)")
-                logger.info(f"✅ {len(criteria_filtered)} rentals match user's criteria")
+                logger.info(f" {len(criteria_filtered)} rentals match user's criteria")
             
             # Step 3: LLM validation (intelligent, final quality check)
             if self.use_llm and self.openai_client:
@@ -519,10 +520,10 @@ class AgentTro:
                             llm_validated.append(rental)
                         else:
                             llm_rejected += 1
-                            logger.debug(f"🤖 LLM rejected: {rental.title[:40]} - {reason}")
+                            logger.debug(f" LLM rejected: {rental.title[:40]} - {reason}")
                 
                 if llm_rejected > 0:
-                    logger.info(f"🤖 LLM removed {llm_rejected} additional low-quality listings")
+                    logger.info(f" LLM removed {llm_rejected} additional low-quality listings")
                 
                 valid_rentals = llm_validated
             else:
@@ -534,7 +535,7 @@ class AgentTro:
             
             # Geocoding: Add lat/lng to each rental (if needed for distance filtering)
             if user_location and max_distance_km:
-                logger.info(f"🗺️ Geocoding {len(unique_rentals)} rentals for distance filtering...")
+                logger.info(f" Geocoding {len(unique_rentals)} rentals for distance filtering...")
                 geocoded_count = 0
                 
                 for rental in unique_rentals:
@@ -555,7 +556,7 @@ class AgentTro:
                         rental.latitude = None
                         rental.longitude = None
                 
-                logger.info(f"✅ Geocoded {geocoded_count}/{len(unique_rentals)} rentals")
+                logger.info(f" Geocoded {geocoded_count}/{len(unique_rentals)} rentals")
                 
                 # Distance filtering: Keep only rentals within max_distance_km
                 distance_filtered = []
@@ -584,10 +585,23 @@ class AgentTro:
                 unique_rentals = distance_filtered
                 
                 # Sort by distance (closest first) when using location filter
-                unique_rentals.sort(key=lambda x: x.distance_km)
+                # But prioritize Alonhadat first, then by distance
+                unique_rentals.sort(key=lambda x: (
+                    0 if x.source == 'alonhadat' else 1,  # Alonhadat first
+                    x.distance_km  # Then by distance
+                ))
             else:
-                # No location filter, sort by price (low to high)
-                unique_rentals.sort(key=lambda x: x.price)
+                # No location filter, prioritize Alonhadat first, then sort by price
+                unique_rentals.sort(key=lambda x: (
+                    0 if x.source == 'alonhadat' else 1,  # Alonhadat first
+                    x.price  # Then by price (low to high)
+                ))
+            
+            # DEBUG: Check sort result
+            print("\n=== DEBUG agent_tro: After sorting, first 5 sources ===")
+            for i, r in enumerate(unique_rentals[:5], 1):
+                print(f"   {i}. {r.source.upper()} - Price: {r.price}")
+            print("=== END DEBUG ===")
             
             # UPDATED LIMIT LOGIC:
             # - Có filter quận: giới hạn 20-30 (đủ để chọn)
@@ -637,9 +651,9 @@ class AgentTro:
                         cache_ttl,
                         json.dumps(result)
                     )
-                    logger.info(f"💾 Cached result: {cache_key[:30]}... (TTL: {cache_ttl}s)")
+                    logger.info(f" Cached result: {cache_key[:30]}... (TTL: {cache_ttl}s)")
                 except Exception as e:
-                    logger.warning(f"⚠️ Redis cache write error: {e}")
+                    logger.warning(f" Redis cache write error: {e}")
             
             return result
             
@@ -683,7 +697,7 @@ class AgentTro:
             url = "https://gateway.chotot.com/v1/public/ad-listing"
             
             # Build search query with district
-            search_query = "phòng trọ cho thuê"
+            search_query = " cho thuê"
             if district:
                 search_query += f" {district}"
             
@@ -736,10 +750,10 @@ class AgentTro:
                     ]
                     
                     # Valid room rental keywords (at least one must be present)
-                    # Note: Chotot API returns "bán nhà trọ" for "phòng trọ cho thuê" query
+                    # Note: Chotot API returns "bán nhà trọ" for " cho thuê" query
                     # So we check if title talks about rooms, then rely on price filter
                     valid_keywords = [
-                        'phòng trọ', 'phong tro', 'phòng ngủ', 'phong ngu',
+                        '', 'phong tro', 'phòng ngủ', 'phong ngu',
                         'cho thuê phòng', 'thue phong', 'ktx', 'ký túc xá'
                     ]
                     
@@ -780,7 +794,7 @@ class AgentTro:
                             logger.warning(f"Failed to parse Chotot ad: {e}")
                             continue
                     
-                    logger.info(f"✅ Chotot: {len(rentals)} after filtering (from {len(ads)} raw)")
+                    logger.info(f" Chotot: {len(rentals)} after filtering (from {len(ads)} raw)")
                     return rentals[:limit]
         
         except asyncio.TimeoutError:
@@ -1255,12 +1269,12 @@ class AgentTro:
             # Build search URL - Muaban uses search query
             base_url = "https://muaban.net/s/viet-nam/ho-chi-minh"
             params = {
-                'q': 'phòng trọ'
+                'q': ''
             }
             
             # Add district to query if provided
             if district:
-                params['q'] = f"phòng trọ {district}"
+                params['q'] = f" {district}"
             
             # Headers with User-Agent rotation
             user_agents = [
@@ -1533,9 +1547,9 @@ class AgentTro:
                     if page < pages_to_scrape:
                         await asyncio.sleep(random.uniform(1.0, 2.0))
             
-            logger.info(f"✅ Alonhadat: {len(all_rentals)} after filtering")
+            logger.info(f" Alonhadat: {len(all_rentals)} after filtering")
             
-            # ⚠️ KHÔNG FETCH FULL ADDRESS - Alonhadat has CAPTCHA on detail pages
+            #  KHÔNG FETCH FULL ADDRESS - Alonhadat has CAPTCHA on detail pages
             # Address from listing page is already extracted in _parse_alonhadat_html()
             
             return all_rentals
@@ -1730,9 +1744,9 @@ class AgentTro:
                 )
                 rentals.append(rental)
             
-            logger.info(f"✅ Phongtro123: {len(rentals)} after conversion")
+            logger.info(f" Phongtro123: {len(rentals)} after conversion")
             
-            # ⚠️ KHÔNG FETCH FULL ADDRESS - Phongtro123 may have anti-bot protection
+            #  KHÔNG FETCH FULL ADDRESS - Phongtro123 may have anti-bot protection
             # Address from API is already available (though limited to district/ward level)
             
             return rentals[:limit]
@@ -1905,7 +1919,7 @@ class AgentTro:
             params = {
                 'region_id': '1',  # TP.HCM
                 'category_id': '1',  # Cho thuê
-                'property_type_id': '11',  # Phòng trọ
+                'property_type_id': '11',  # 
                 'limit': min(limit * 2, 50),
                 'offset': 0
             }
@@ -2147,7 +2161,7 @@ class AgentTro:
         
         duplicates = len(rentals) - len(unique_rentals)
         if duplicates > 0:
-            logger.info(f"🔄 Deduplication: removed {duplicates} duplicates ({len(unique_rentals)} unique)")
+            logger.info(f" Deduplication: removed {duplicates} duplicates ({len(unique_rentals)} unique)")
         
         return unique_rentals
     
@@ -2249,30 +2263,30 @@ class AgentTro:
         
         for blacklisted_url in BLACKLISTED_URLS:
             if rental.listing_url and blacklisted_url in rental.listing_url:
-                logger.debug(f"❌ Rejected (URL blacklisted): {rental.title[:50]} - {rental.listing_url}")
+                logger.debug(f" Rejected (URL blacklisted): {rental.title[:50]} - {rental.listing_url}")
                 return False
         
         title_lower = rental.title.lower().strip()
         
         # 1. Title length validation
         if len(rental.title) < self.MIN_TITLE_LENGTH:
-            logger.debug(f"❌ Rejected (title too short): {rental.title}")
+            logger.debug(f" Rejected (title too short): {rental.title}")
             return False
         
         if len(rental.title) > self.MAX_TITLE_LENGTH:
-            logger.debug(f"❌ Rejected (title too long): {rental.title[:50]}...")
+            logger.debug(f" Rejected (title too long): {rental.title[:50]}...")
             return False
         
         # 2. Whitelist override - if contains whitelist phrase, auto-accept
         for whitelist_phrase in self.WHITELIST_KEYWORDS:
             if whitelist_phrase in title_lower:
-                logger.debug(f"✅ Whitelisted: {rental.title[:50]}")
+                logger.debug(f" Whitelisted: {rental.title[:50]}")
                 return True
         
         # 3. Blacklist check - reject if contains spam keywords
         for keyword in self.BLACKLIST_KEYWORDS:
             if keyword in title_lower:
-                logger.debug(f"❌ Rejected (blacklist '{keyword}'): {rental.title[:50]}")
+                logger.debug(f" Rejected (blacklist '{keyword}'): {rental.title[:50]}")
                 return False
         
         # 4. Required keywords - RELAXED FOR TRUSTED SOURCES
@@ -2284,18 +2298,18 @@ class AgentTro:
             # Source không tin cậy: cần có required keywords
             has_required = any(keyword in title_lower for keyword in self.REQUIRED_KEYWORDS)
             if not has_required:
-                logger.debug(f"❌ Rejected (no required keywords, untrusted source): {rental.title[:50]}")
+                logger.debug(f" Rejected (no required keywords, untrusted source): {rental.title[:50]}")
                 return False
         # Else: Trusted source → skip required keywords check
         
         # 5. Price validation - reasonable range for rentals
         if rental.price > 0:  # Skip if price is 0 (Thỏa thuận)
             if rental.price < self.MIN_RENTAL_PRICE:
-                logger.debug(f"❌ Rejected (price too low {rental.price:,}): {rental.title[:50]}")
+                logger.debug(f" Rejected (price too low {rental.price:,}): {rental.title[:50]}")
                 return False
             
             if rental.price > self.MAX_RENTAL_PRICE:
-                logger.debug(f"❌ Rejected (price too high {rental.price:,}): {rental.title[:50]}")
+                logger.debug(f" Rejected (price too high {rental.price:,}): {rental.title[:50]}")
                 return False
         
         # All checks passed
@@ -2321,9 +2335,9 @@ class AgentTro:
         
         try:
             # Build prompt for LLM
-            prompt = f"""Bạn là chuyên gia phân tích tin đăng phòng trọ tại Việt Nam.
+            prompt = f"""Bạn là chuyên gia phân tích tin đăng  tại Việt Nam.
 
-Hãy xác định xem đây có phải là tin đăng CHO THUÊ PHÒNG TRỌ/CĂN HỘ thực sự hay không.
+Hãy xác định xem đây có phải là tin đăng CHO THUÊ /CĂN HỘ thực sự hay không.
 
 THÔNG TIN TIN ĐĂNG:
 - Tiêu đề: {rental.title}
@@ -2333,13 +2347,13 @@ THÔNG TIN TIN ĐĂNG:
 - Nguồn: {rental.source}
 
 TIÊU CHÍ ĐÁNH GIÁ:
-✅ TIN HỢP LỆ nếu:
-- Rõ ràng là cho thuê phòng trọ/căn hộ/homestay/ktx
+TIN HỢP LỆ nếu:
+- Rõ ràng là cho thuê /căn hộ/homestay/ktx
 - Giá từ 500k-25 triệu VND/tháng (hợp lý)
 - Có địa chỉ tại TP.HCM
 - Tiêu đề liên quan đến thuê nhà/phòng
 
-❌ TIN KHÔNG HỢP LỆ nếu:
+ TIN KHÔNG HỢP LỆ nếu:
 - Tin tuyển dụng (sales, môi giới, nhân viên...)
 - Tin bán hàng (sách, đồ dùng, thùng rác...)
 - Tin cho thuê dịch vụ (không phải phòng)
@@ -2467,11 +2481,11 @@ Trả lời CHÍNH XÁC theo format JSON:
                 except Exception as e:
                     logger.warning(f"⚠️ Redis cache write error: {e}")
             
-            logger.debug(f"📍 Geocoded: {address[:30]}... → {location['lat']:.4f},{location['lng']:.4f}")
+            logger.debug(f" Geocoded: {address[:30]}... → {location['lat']:.4f},{location['lng']:.4f}")
             return geocode_data
             
         except Exception as e:
-            logger.warning(f"📍 Geocoding error for '{address[:30]}...': {e}")
+            logger.warning(f" Geocoding error for '{address[:30]}...': {e}")
             return None
     
     
@@ -2547,19 +2561,19 @@ async def demo_agent_tro():
         )
         # Test connection
         redis_client.ping()
-        print("✅ Redis: CONNECTED (localhost:6379)")
-        print("💾 Cache TTL: 5 minutes for search results")
+        print(" Redis: CONNECTED (localhost:6379)")
+        print(" Cache TTL: 5 minutes for search results")
     except Exception as e:
-        print(f"⚠️ Redis: NOT AVAILABLE ({e})")
-        print("ℹ️  Caching disabled, will still work without Redis")
+        print(f" Redis: NOT AVAILABLE ({e})")
+        print("ℹ  Caching disabled, will still work without Redis")
         redis_client = None
     
     # Initialize agent with LLM + Redis
     groq_api_key = os.getenv('API_KEY')  # Groq API key from .env
     
     if groq_api_key:
-        print("🤖 LLM Validation: ENABLED (Groq Llama-3.1-8b-instant)")
-        print("🎯 Expected: 70%+ data quality (intelligent spam filtering)")
+        print(" LLM Validation: ENABLED (Groq Llama-3.1-8b-instant)")
+        print(" Expected: 70%+ data quality (intelligent spam filtering)")
         print()
         agent = AgentTro(
             openai_api_key=groq_api_key,  # Groq API key (OpenAI-compatible)
@@ -2567,8 +2581,8 @@ async def demo_agent_tro():
             use_llm=True  # ENABLE LLM VALIDATION
         )
     else:
-        print("⚠️ LLM Validation: DISABLED (No API key found)")
-        print("🎯 Using keyword-only filtering (50% quality)")
+        print(" LLM Validation: DISABLED (No API key found)")
+        print(" Using keyword-only filtering (50% quality)")
         print()
         agent = AgentTro(
             redis_client=redis_client,

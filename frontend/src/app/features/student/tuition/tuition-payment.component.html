@@ -1,0 +1,168 @@
+<div class="tuition-pay-page">
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>payments</mat-icon>
+      <div>
+        <p class="eyebrow">Thanh toán học phí</p>
+        <h1>Hoàn tất nghĩa vụ học phí nhanh chóng</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" (click)="fetchData()">
+        <mat-icon>refresh</mat-icon>
+        Làm mới
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    <mat-spinner></mat-spinner>
+    <span>Đang tải dữ liệu thanh toán...</span>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <div class="grid">
+      <mat-card class="summary">
+        <mat-card-content>
+          <div class="summary-main">
+            <div>
+              <p class="eyebrow">Tổng phải đóng</p>
+              <div class="amount">{{ formatCurrency(totalDue) }}</div>
+              <p class="muted" *ngIf="lastUpdated">Cập nhật: {{ lastUpdated | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <div class="summary-actions">
+              <div class="method-label">Phương thức</div>
+              <div class="methods">
+                <mat-chip
+                  [class.active]="paymentMethod === 'vnpay'"
+                  (click)="selectMethod('vnpay')"
+                  color="primary">
+                  VNPay
+                </mat-chip>
+                <mat-chip
+                  [class.active]="paymentMethod === 'momo'"
+                  (click)="selectMethod('momo')"
+                  color="accent">
+                  MoMo
+                </mat-chip>
+                <mat-chip
+                  [class.active]="paymentMethod === 'bank'"
+                  (click)="selectMethod('bank')">
+                  Chuyển khoản
+                </mat-chip>
+              </div>
+              <button mat-raised-button color="primary" (click)="payAll()" [disabled]="!hasDue || isPaying">
+                <mat-icon>payment</mat-icon>
+                Thanh toán tất cả
+              </button>
+            </div>
+          </div>
+          <div class="summary-stats">
+            <div class="stat">
+              <span class="label">Số khoản cần đóng</span>
+              <span class="value">{{ dueItems.length }}</span>
+            </div>
+            <div class="stat">
+              <span class="label">Tình trạng</span>
+              <span class="chip success" *ngIf="hasDue">Còn nợ</span>
+              <span class="chip neutral" *ngIf="!hasDue">Đã hoàn tất</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="items-card">
+        <mat-card-header>
+          <mat-card-title>Các khoản cần thanh toán</mat-card-title>
+          <mat-card-subtitle *ngIf="hasDue">Chọn từng khoản để thanh toán</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="empty" *ngIf="!hasDue">
+            <mat-icon>check_circle</mat-icon>
+            <p>Không còn khoản nào cần thanh toán</p>
+          </div>
+
+          <div class="items" *ngIf="hasDue">
+            <div class="item" *ngFor="let item of dueItems">
+              <div class="item-head">
+                <div>
+                  <div class="title">{{ item.feeType || 'Học phí' }}</div>
+                  <div class="sub">HK {{ item.semester }} · {{ item.academicYear }}</div>
+                </div>
+                <mat-chip [color]="item.isOverdue ? 'warn' : 'primary'">
+                  {{ item.isOverdue ? 'Quá hạn' : 'Chưa thanh toán' }}
+                </mat-chip>
+              </div>
+
+              <div class="item-grid">
+                <div class="cell">
+                  <span class="label">Tổng</span>
+                  <span class="value">{{ formatCurrency(item.totalAmount) }}</span>
+                </div>
+                <div class="cell">
+                  <span class="label">Đã thanh toán</span>
+                  <span class="success">{{ formatCurrency(item.paidAmount) }}</span>
+                </div>
+                <div class="cell">
+                  <span class="label">Còn lại</span>
+                  <span class="warn">{{ formatCurrency(item.remainingAmount) }}</span>
+                </div>
+                <div class="cell">
+                  <span class="label">Hạn</span>
+                  <span>{{ item.dueDate | date:'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+
+              <div class="item-actions">
+                <div class="tags">
+                  <mat-chip color="primary" *ngIf="item.isOverdue" class="outlined-chip">Ưu tiên thanh toán</mat-chip>
+                  <mat-chip *ngIf="!item.isOverdue" class="outlined-chip">Đúng hạn</mat-chip>
+                </div>
+                <button mat-stroked-button color="primary"
+                  (click)="payItem(item.id, item.remainingAmount)"
+                  [disabled]="item.remainingAmount <= 0 || isPaying">
+                  <mat-icon>credit_card</mat-icon>
+                  Thanh toán khoản này
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="info-row">
+      <mat-card class="note" appearance="outlined">
+        <mat-card-content>
+          <div class="note-title">
+            <mat-icon>info</mat-icon>
+            <div>
+              <p class="eyebrow">Hướng dẫn</p>
+              <h3>Quy trình thanh toán</h3>
+            </div>
+          </div>
+          <ul>
+            <li>Chọn phương thức VNPay / MoMo hoặc chuyển khoản ngân hàng.</li>
+            <li>Nhấn “Thanh toán tất cả” hoặc từng khoản; hệ thống mở cổng thanh toán.</li>
+            <li>Sau khi thanh toán thành công, quay lại trang để kiểm tra trạng thái.</li>
+          </ul>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="support" appearance="outlined">
+        <mat-card-content>
+          <div class="note-title">
+            <mat-icon>support_agent</mat-icon>
+            <div>
+              <p class="eyebrow">Hỗ trợ</p>
+              <h3>Liên hệ phòng tài vụ</h3>
+            </div>
+          </div>
+          <p class="muted">Email: finance@ntt.edu.vn</p>
+          <p class="muted">Hotline: 1900 1234</p>
+          <p class="muted">Thời gian: 8h00 - 17h00 (T2 - T6)</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>
+

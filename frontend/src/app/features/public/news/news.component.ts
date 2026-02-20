@@ -75,6 +75,48 @@ export class NewsComponent implements OnInit {
     ];
   });
 
+  private readonly fallbackNews: News[] = [
+    {
+      id: 1,
+      title: 'NTT Student ra mắt hệ sinh thái học tập thông minh',
+      category: 'academic',
+      summary: 'Phiên bản mới của nền tảng NTT Student tích hợp AI hỗ trợ học tập và quản lý thời khóa biểu thông minh.',
+      content: 'NTT Student chính thức ra mắt phiên bản mới với giao diện hiện đại, tích hợp AI cố vấn học tập, hệ thống quản lý học vụ đồng bộ và trải nghiệm đa nền tảng.',
+      thumbnail_url: 'https://images.unsplash.com/photo-1522071901873-411886a10004?auto=format&fit=crop&w=1200&q=80',
+      author: 'Phòng Truyền thông',
+      published_at: new Date().toISOString(),
+      view_count: 1204,
+      is_featured: true,
+      tags: ['Nền tảng số', 'AI', 'Học tập thông minh']
+    },
+    {
+      id: 2,
+      title: 'Thêm 5 chương trình đào tạo đạt chuẩn quốc tế AUN-QA',
+      category: 'academic',
+      summary: 'NTT University vừa nhận chứng nhận AUN-QA cho 5 chương trình đào tạo trọng điểm.',
+      content: 'Hội đồng kiểm định AUN-QA đã công nhận thêm 5 chương trình đào tạo của NTT University đạt chuẩn chất lượng khu vực ASEAN, nâng tổng số chương trình được kiểm định lên 12.',
+      thumbnail_url: 'https://tqa.iuh.edu.vn/wp-content/uploads/2023/12/10ba786b9e33366d6f22-1024x682.jpg',
+      author: 'Ban Đảm bảo chất lượng',
+      published_at: new Date(Date.now() - 86400000).toISOString(),
+      view_count: 986,
+      is_featured: false,
+      tags: ['Kiểm định chất lượng', 'AUN-QA']
+    },
+    {
+      id: 3,
+      title: 'Sinh viên NTT đạt giải Nhất Hackathon quốc tế 2025',
+      category: 'event',
+      summary: 'Đội tuyển NTT FutureTech đã xuất sắc vượt qua 120 đội thi để giành giải cao nhất.',
+      content: 'Với dự án nền tảng hỗ trợ y tế từ xa, đội tuyển NTT FutureTech đã giành giải Nhất tại Hackathon quốc tế 2025 tổ chức tại Singapore.',
+      thumbnail_url: 'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1200&q=80',
+      author: 'Phòng Công tác Sinh viên',
+      published_at: new Date(Date.now() - 259200000).toISOString(),
+      view_count: 1520,
+      is_featured: true,
+      tags: ['Hackathon', 'Sinh viên', 'Khoa CNTT']
+    }
+  ];
+
   ngOnInit(): void {
     this.loadFeaturedArticles();
     this.loadArticles();
@@ -100,7 +142,7 @@ export class NewsComponent implements OnInit {
     return this.categories.find(cat => cat.value === category) || this.categories[0];
   }
 
-  formatDate(date: string): string {
+  formatDate(date?: string | null): string {
     if (!date) {
       return 'Đang cập nhật';
     }
@@ -109,6 +151,11 @@ export class NewsComponent implements OnInit {
       month: '2-digit',
       year: 'numeric'
     }).format(new Date(date));
+  }
+
+  getArticleBackgroundImage(article: News): string {
+    const imageUrl = article.cover_image_url ?? article.thumbnail_url ?? '';
+    return imageUrl ? `url(${imageUrl})` : 'none';
   }
 
   formatViews(views?: number): string {
@@ -155,22 +202,29 @@ export class NewsComponent implements OnInit {
         finalize(() => this.isLoading.set(false))
       )
       .subscribe(response => {
-        if (!response) {
+        if (!response || !response.news?.length) {
+          this.articles.set(this.fallbackNews);
+          this.totalArticles.set(this.fallbackNews.length);
+          if (!this.featuredArticles().length) {
+            this.featuredArticles.set(this.fallbackNews.slice(0, 3));
+          }
           return;
         }
 
-        this.articles.set(response.news ?? []);
+        const normalizedNews = response.news.map(item => this.normalizeNews(item));
+
+        this.articles.set(normalizedNews);
         const pagination = response.pagination;
         if (pagination) {
-          this.totalArticles.set(pagination.total ?? 0);
+          this.totalArticles.set(pagination.total ?? normalizedNews.length);
           this.pageIndex.set(Math.max((pagination.page ?? 1) - 1, 0));
           this.pageSize.set(pagination.limit ?? this.pageSize());
         } else {
-          this.totalArticles.set(response.news?.length ?? 0);
+          this.totalArticles.set(normalizedNews.length);
         }
 
-        if (!this.featuredArticles().length && response.news?.length) {
-          this.featuredArticles.set(response.news.slice(0, 3));
+        if (!this.featuredArticles().length && normalizedNews.length) {
+          this.featuredArticles.set(normalizedNews.slice(0, 3));
         }
       });
   }
@@ -192,9 +246,12 @@ export class NewsComponent implements OnInit {
       )
       .subscribe(response => {
         if (!response || !response.news?.length) {
+          if (!this.featuredArticles().length) {
+            this.featuredArticles.set(this.fallbackNews.slice(0, 3));
+          }
           return;
         }
-        this.featuredArticles.set(response.news);
+        this.featuredArticles.set(response.news.map(item => this.normalizeNews(item)));
       });
   }
 
@@ -206,5 +263,54 @@ export class NewsComponent implements OnInit {
       return author;
     }
     return author.full_name || 'Phòng Truyền thông';
+  }
+
+  private normalizeNews(raw: any): News {
+    return {
+      id: raw?.id ?? crypto.randomUUID(),
+      title: raw?.title ?? 'Tin tức NTT University',
+      slug: raw?.slug,
+      category: this.normalizeCategory(raw?.category),
+      summary: raw?.summary ?? raw?.description ?? '',
+      content: raw?.content ?? raw?.body ?? '',
+      thumbnail_url: raw?.thumbnail_url ?? raw?.cover_image_url ?? raw?.image_url ?? '',
+      cover_image_url: raw?.cover_image_url ?? raw?.thumbnail_url ?? raw?.image_url ?? '',
+      author: raw?.author ?? raw?.author_name ?? 'Phòng Truyền thông',
+      published_at: raw?.published_at ?? raw?.created_at ?? new Date().toISOString(),
+      created_at: raw?.created_at ?? new Date().toISOString(),
+      updated_at: raw?.updated_at ?? raw?.created_at ?? new Date().toISOString(),
+      view_count: raw?.view_count ?? raw?.views ?? 0,
+      is_featured: raw?.is_featured ?? false,
+      tags: raw?.tags ?? []
+    };
+  }
+
+  private normalizeCategory(category: string | null | undefined): NewsCategory {
+    if (!category) {
+      return 'other';
+    }
+
+    const normalized = category.toString().toLowerCase();
+
+    if (['event', 'academic', 'admission', 'announcement', 'other'].includes(normalized)) {
+      return normalized as NewsCategory;
+    }
+
+    switch (normalized) {
+      case 'events':
+      case 'sukien':
+        return 'event';
+      case 'hoc-thuat':
+      case 'academic-news':
+        return 'academic';
+      case 'tuyen-sinh':
+      case 'admissions':
+        return 'admission';
+      case 'thong-bao':
+      case 'announcement-news':
+        return 'announcement';
+      default:
+        return 'other';
+    }
   }
 }

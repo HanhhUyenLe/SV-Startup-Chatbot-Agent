@@ -1,8 +1,24 @@
+$surface-bg: #f3f4f6;
+$surface-shadow-lg: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+$surface-shadow-md: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
+$surface-border: rgba(255, 255, 255, 0.5);
+$glass-bg: rgba(255, 255, 255, 0.6);
+$glass-border: rgba(255, 255, 255, 0.5);
+$primary: #667eea;
+$primary-dark: #4c51bf;
+$accent: #10b981;
+$warning: #f59e0b;
+$text-primary: #000000;
+$text-secondary: #374151;
+$text-tertiary: #6b7280;
+
 .guide-detail-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
   min-height: calc(100vh - 200px);
+  color: $text-primary;
+  background: transparent;
 
   // Loading
   .loading-container {
@@ -14,7 +30,7 @@
     
     p {
       margin-top: 16px;
-      color: #666;
+      color: $text-tertiary;
       font-size: 16px;
     }
   }
@@ -23,25 +39,29 @@
   .not-found {
     text-align: center;
     padding: 80px 24px;
+    background: $surface-bg;
+    border-radius: 32px;
+    box-shadow: $surface-shadow-lg;
+    border: 1px solid $surface-border;
 
     mat-icon {
       font-size: 72px;
       width: 72px;
       height: 72px;
-      color: #ff9800;
+      color: $warning;
       margin-bottom: 24px;
     }
 
     h2 {
       font-size: 28px;
       font-weight: 600;
-      color: #333;
+      color: $text-primary;
       margin-bottom: 16px;
     }
 
     p {
       font-size: 16px;
-      color: #666;
+      color: $text-secondary;
       margin-bottom: 32px;
     }
 
@@ -53,6 +73,7 @@
         height: 20px;
         font-size: 20px;
         margin-right: 8px;
+        color: inherit;
       }
     }
   }
@@ -63,10 +84,15 @@
     align-items: center;
     margin-bottom: 32px;
     gap: 16px;
+  border-radius: 24px;
+  background: $surface-bg;
+  padding: 16px 24px;
+  box-shadow: $surface-shadow-md;
+  border: 1px solid $surface-border;
 
     .back-button {
       mat-icon {
-        color: #1976d2;
+      color: $primary;
       }
     }
 
@@ -74,33 +100,38 @@
       margin: 0;
       font-size: 32px;
       font-weight: 700;
-      color: #1a237e;
+    color: $text-primary;
       flex: 1;
     }
   }
 
   // Content card
   .content-card {
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background: $surface-bg;
+  border-radius: 32px;
+  box-shadow: $surface-shadow-lg;
+  border: 1px solid $surface-border;
     overflow: hidden;
 
     // HTML content
     .html-content {
       padding: 32px;
+    color: $text-primary;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(243, 244, 246, 0.8));
 
       // Intro text box
       .intro-text {
         margin-bottom: 24px;
-        padding: 20px;
-        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-        border-left: 4px solid #2196f3;
-        border-radius: 4px;
+      padding: 24px;
+      background: $glass-bg;
+      backdrop-filter: blur(18px);
+      border: 1px solid $glass-border;
+      border-radius: 24px;
+      box-shadow: $surface-shadow-md;
 
         p {
           margin: 0;
-          color: #1565c0;
+        color: $text-secondary;
           font-size: 16px;
           line-height: 1.6;
 
@@ -116,17 +147,18 @@
         width: 100%;
         margin: 24px 0;
         border-collapse: collapse;
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
+        border: 1px solid $surface-border;
+        border-radius: 24px;
         overflow: hidden;
+        box-shadow: $surface-shadow-md;
 
         thead {
-          background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+          background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.15) 100%);
 
           th {
             padding: 16px;
             text-align: left;
-            color: white;
+            color: $primary-dark;
             font-weight: 600;
             font-size: 14px;
             text-transform: uppercase;
@@ -143,22 +175,22 @@
             transition: background-color 0.2s;
 
             &:nth-child(even) {
-              background-color: #f9f9f9;
+              background-color: rgba(243, 244, 246, 0.8);
             }
 
             &:hover {
-              background-color: #e3f2fd;
+              background-color: rgba(102, 126, 234, 0.12);
             }
 
             td {
               padding: 16px;
-              border-bottom: 1px solid #e0e0e0;
+              border-bottom: 1px solid rgba(209, 213, 219, 0.5);
               vertical-align: top;
 
               &.text-center {
                 text-align: center;
                 font-weight: 600;
-                color: #1976d2;
+                color: $primary;
               }
 
               .phone-list {
@@ -167,7 +199,7 @@
                 gap: 8px;
 
                 .phone-link {
-                  color: #1976d2;
+                  color: $primary;
                   text-decoration: none;
                   font-weight: 500;
                   font-size: 15px;
@@ -176,7 +208,7 @@
                   transition: color 0.2s;
 
                   &:hover {
-                    color: #0d47a1;
+                    color: darken($primary, 10%);
                     text-decoration: underline;
                   }
 
@@ -189,7 +221,7 @@
 
               .support-list {
                 div {
-                  color: #555;
+                  color: $text-secondary;
                   line-height: 1.8;
                   font-size: 14px;
                 }
@@ -202,19 +234,19 @@
       // General post content
       .post-content {
         line-height: 1.8;
-        color: #333;
+      color: $text-secondary;
 
         h2 {
-          color: #1a237e;
+        color: $text-primary;
           font-size: 24px;
           font-weight: 600;
           margin: 32px 0 16px;
           padding-bottom: 8px;
-          border-bottom: 2px solid #e0e0e0;
+        border-bottom: 2px solid rgba(209, 213, 219, 0.4);
         }
 
         h3 {
-          color: #1976d2;
+        color: $primary;
           font-size: 20px;
           font-weight: 600;
           margin: 24px 0 12px;
@@ -239,8 +271,8 @@
           height: auto;
           display: block;
           margin: 24px auto;
-          border-radius: 8px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-radius: 16px;
+        box-shadow: $surface-shadow-md;
         }
       }
     }
@@ -251,7 +283,10 @@
       height: 80vh;
       min-height: 600px;
       position: relative;
-      background: #f5f5f5;
+      background: $surface-bg;
+      border: 1px solid $surface-border;
+      border-radius: 24px;
+      box-shadow: $surface-shadow-md;
 
       .pdf-viewer {
         width: 100%;
@@ -264,11 +299,14 @@
     .external-link-container {
       text-align: center;
       padding: 80px 24px;
-      background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+      background: $surface-bg;
+      border-radius: 32px;
+      box-shadow: $surface-shadow-lg;
+      border: 1px solid $surface-border;
 
       p {
         margin-bottom: 24px;
-        color: #666;
+        color: $text-secondary;
         font-size: 18px;
         font-weight: 500;
       }
@@ -283,8 +321,8 @@
     // Footer metadata
     .guide-footer {
       padding: 32px;
-      background: #fafafa;
-      border-top: 1px solid #e0e0e0;
+      background: $surface-bg;
+      border-top: 1px solid rgba(209, 213, 219, 0.4);
 
       .metadata {
         display: flex;
@@ -301,14 +339,14 @@
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          color: #666;
+          color: $text-tertiary;
           font-size: 14px;
 
           mat-icon {
             width: 18px;
             height: 18px;
             font-size: 18px;
-            color: #999;
+            color: $primary;
           }
         }
       }
@@ -316,18 +354,18 @@
       .tags-section {
         margin-top: 24px;
         padding-top: 24px;
-        border-top: 1px solid #e0e0e0;
+        border-top: 1px solid rgba(209, 213, 219, 0.4);
 
         h3 {
           font-size: 16px;
           font-weight: 600;
-          color: #333;
+          color: $text-primary;
           margin-bottom: 12px;
         }
 
         mat-chip {
-          background-color: #e3f2fd;
-          color: #1565c0;
+          background-color: rgba($primary, 0.12);
+          color: $primary;
           font-weight: 500;
         }
       }
@@ -335,34 +373,35 @@
       .related-guides {
         margin-top: 32px;
         padding-top: 24px;
-        border-top: 1px solid #e0e0e0;
+        border-top: 1px solid rgba(209, 213, 219, 0.4);
 
         h3 {
           font-size: 18px;
           font-weight: 600;
-          color: #333;
+          color: $text-primary;
           margin-bottom: 16px;
         }
 
         mat-nav-list {
-          background: white;
-          border-radius: 8px;
+          background: $surface-bg;
+          border-radius: 24px;
           overflow: hidden;
+          box-shadow: $surface-shadow-md;
 
           a {
             transition: background-color 0.2s;
             cursor: pointer;
 
             &:hover {
-              background-color: #e3f2fd;
+              background-color: rgba($primary, 0.1);
             }
 
             mat-icon {
-              color: #1976d2;
+              color: $primary;
             }
 
             span {
-              color: #333;
+              color: $text-secondary;
               font-weight: 500;
             }
           }
@@ -375,7 +414,10 @@
       padding: 32px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       line-height: 1.8;
-      color: #333;
+    color: $text-secondary;
+    background: $surface-bg;
+    border-radius: 24px;
+    box-shadow: $surface-shadow-md;
 
       ::ng-deep {
         // Headings
@@ -384,7 +426,7 @@
           margin-bottom: 16px;
           font-weight: 600;
           line-height: 1.4;
-          color: #1a237e;
+        color: $text-primary;
 
           &:first-child {
             margin-top: 0;
@@ -393,13 +435,13 @@
 
         h1 {
           font-size: 32px;
-          border-bottom: 2px solid #e0e0e0;
+        border-bottom: 2px solid rgba(209, 213, 219, 0.4);
           padding-bottom: 12px;
         }
 
         h2 {
           font-size: 28px;
-          border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid rgba(209, 213, 219, 0.4);
           padding-bottom: 8px;
         }
 
@@ -448,10 +490,10 @@
         blockquote {
           margin: 24px 0;
           padding: 16px 20px;
-          background: #f5f5f5;
-          border-left: 4px solid #2196f3;
-          border-radius: 4px;
-          color: #555;
+        background: $glass-bg;
+        border-left: 4px solid $primary;
+        border-radius: 16px;
+        color: $text-secondary;
           font-style: italic;
 
           p {
@@ -461,27 +503,27 @@
 
         // Code blocks
         code {
-          background: #f5f5f5;
+        background: rgba(0, 0, 0, 0.05);
           padding: 2px 6px;
           border-radius: 3px;
           font-family: 'Courier New', Courier, monospace;
           font-size: 14px;
-          color: #d32f2f;
+        color: $primary-dark;
         }
 
         pre {
-          background: #263238;
-          color: #aed581;
+        background: #111827;
+        color: #cbd5f5;
           padding: 20px;
-          border-radius: 8px;
+        border-radius: 16px;
           overflow-x: auto;
           margin: 24px 0;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 16px 32px rgba(17, 24, 39, 0.35);
 
           code {
             background: transparent;
             padding: 0;
-            color: #aed581;
+          color: inherit;
             font-size: 14px;
             line-height: 1.6;
           }
@@ -492,13 +534,13 @@
           width: 100%;
           border-collapse: collapse;
           margin: 24px 0;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-          border-radius: 8px;
+        box-shadow: $surface-shadow-md;
+        border-radius: 16px;
           overflow: hidden;
 
           thead {
-            background: linear-gradient(135deg, #1976d2, #2196f3);
-            color: white;
+          background: linear-gradient(135deg, rgba(102, 126, 234, 0.25), rgba(118, 75, 162, 0.18));
+          color: $text-primary;
 
             th {
               padding: 16px;
@@ -510,11 +552,11 @@
 
           tbody {
             tr {
-              border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid rgba(209, 213, 219, 0.4);
               transition: background-color 0.2s;
 
               &:hover {
-                background: #f5f5f5;
+              background: rgba(102, 126, 234, 0.1);
               }
 
               &:last-child {
@@ -531,13 +573,13 @@
 
         // Links
         a {
-          color: #2196f3;
+        color: $primary;
           text-decoration: none;
           border-bottom: 1px solid transparent;
           transition: all 0.2s;
 
           &:hover {
-            border-bottom-color: #2196f3;
+          border-bottom-color: $primary;
           }
         }
 
@@ -545,27 +587,27 @@
         hr {
           margin: 32px 0;
           border: none;
-          border-top: 2px solid #e0e0e0;
+        border-top: 2px solid rgba(209, 213, 219, 0.4);
         }
 
         // Images
         img {
           max-width: 100%;
           height: auto;
-          border-radius: 8px;
-          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        border-radius: 16px;
+        box-shadow: $surface-shadow-md;
           margin: 24px 0;
         }
 
         // Special formatting
         strong {
           font-weight: 700;
-          color: #1a237e;
+        color: $text-primary;
         }
 
         em {
           font-style: italic;
-          color: #555;
+        color: $text-tertiary;
         }
 
         // Task lists
@@ -579,14 +621,14 @@
 
           dt {
             font-weight: 600;
-            color: #1a237e;
+          color: $text-primary;
             margin-top: 12px;
           }
 
           dd {
             margin-left: 24px;
             margin-bottom: 8px;
-            color: #555;
+          color: $text-tertiary;
           }
         }
       }

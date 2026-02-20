@@ -1,0 +1,3 @@
+|**`Glassmorphism`** | `Frosted glass, transparent, blurred background, layered, vibrant background, light source, depth.` | `Translucent colors, vibrant background colors (blue, purple, pink), white/light text.` | `Background blur (backdrop-filter), subtle border, light source reflection, layered Z-index structure.` |
+|
+| **`Neumorphism`** | `Soft UI, embossed, debossed, convex, concave, light source, subtle depth, rounded corners, monochromatic.` | `Light pastel colors, soft gradients, low-contrast colors, dominant single color with light/dark variations.` | `Soft box-shadows (multiple layers), smooth press/release animation, subtle inner shadow, no hard lines.` |

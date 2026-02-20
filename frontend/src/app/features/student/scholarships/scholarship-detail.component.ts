@@ -7,7 +7,7 @@
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subject, takeUntil } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
@@ -19,6 +19,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-scholarship-detail',
@@ -33,7 +34,8 @@ import { FormsModule } from '@angular/forms';
     MatInputModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
-    MatChipsModule
+    MatChipsModule,
+    RouterModule
   ],
   template: `
     <div class="detail-container">
@@ -47,18 +49,34 @@ import { FormsModule } from '@angular/forms';
       </div>
 
       <mat-card *ngIf="scholarship && !isLoading" class="scholarship-detail">
-        <h1>{{ scholarship.name }}</h1>
-        
-        <div class="amount">{{ formatCurrency(scholarship.amount) }}</div>
+        <div class="header-row">
+          <div class="title-block">
+            <h1>{{ scholarship.name }}</h1>
+            <div class="badges">
+              <mat-chip color="primary" selected>{{ statusLabel(scholarship.status) }}</mat-chip>
+              <mat-chip *ngIf="scholarship.days_remaining !== undefined">
+                {{ daysTextDetail(scholarship.days_remaining) }}
+              </mat-chip>
+            </div>
+          </div>
+          <div class="amount">{{ formatCurrency(scholarship.amount) }}</div>
+        </div>
         
         <div class="section">
           <h3><mat-icon>description</mat-icon> Mô tả</h3>
-          <p>{{ scholarship.description }}</p>
+          <p style="color: #0f172a;">{{ scholarship.description }}</p>
         </div>
 
         <div class="section" *ngIf="scholarship.eligibility">
           <h3><mat-icon>checklist</mat-icon> Điều kiện</h3>
-          <p>{{ scholarship.eligibility }}</p>
+          <ng-container *ngIf="parsedEligibility()?.length; else rawEligibility">
+            <ul>
+              <li *ngFor="let item of parsedEligibility()">{{ item }}</li>
+            </ul>
+          </ng-container>
+          <ng-template #rawEligibility>
+            <p>{{ scholarship.eligibility }}</p>
+          </ng-template>
         </div>
 
         <div class="section" *ngIf="scholarship.required_documents">
@@ -69,27 +87,32 @@ import { FormsModule } from '@angular/forms';
         </div>
 
         <!-- Application Form -->
-        <mat-card class="apply-form" *ngIf="scholarship.can_register">
+        <mat-card class="apply-form" *ngIf="scholarship.can_apply">
           <h2>Nộp đơn học bổng</h2>
-          
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Thư động lực</mat-label>
-            <textarea 
-              matInput 
-              [(ngModel)]="motivationLetter"
-              rows="6"
-              placeholder="Trình bày lý do bạn xứng đáng nhận học bổng này..."
-            ></textarea>
-          </mat-form-field>
-
-          <button 
-            mat-raised-button 
-            color="primary" 
-            (click)="submitApplication()"
-            [disabled]="isSubmitting || !motivationLetter"
-          >
+          <button
+            mat-raised-button
+            color="primary"
+            [routerLink]="['/student/scholarships', scholarship.id, 'apply']">
             <mat-icon>send</mat-icon>
-            {{ isSubmitting ? 'Đang gửi...' : 'Nộp đơn' }}
+            Đi tới form nộp đơn
+          </button>
+          <button mat-button type="button" (click)="goMyApplications()">
+            <mat-icon>list</mat-icon>
+            Xem đơn đã nộp
+          </button>
+        </mat-card>
+
+        <mat-card class="apply-form" *ngIf="!scholarship.can_apply">
+          <h3>
+            <ng-container [ngSwitch]="scholarship.status">
+              <span *ngSwitchCase="'upcoming'">Học bổng chưa mở, vui lòng quay lại sau.</span>
+              <span *ngSwitchCase="'open'">Học bổng hiện không mở nộp đơn.</span>
+              <span *ngSwitchDefault>Học bổng đã đóng nộp đơn.</span>
+            </ng-container>
+          </h3>
+          <button mat-button type="button" (click)="goMyApplications()">
+            <mat-icon>list</mat-icon>
+            Xem đơn đã nộp
           </button>
         </mat-card>
       </mat-card>
@@ -151,7 +174,7 @@ export class ScholarshipDetailComponent implements OnInit, OnDestroy {
   motivationLetter = '';
   
   private destroy$ = new Subject<void>();
-  private apiUrl = 'http://localhost:3000/api/students/scholarships';
+  private apiUrl = `${environment.apiUrl}/students/scholarships`;
 
   constructor(
     private route: ActivatedRoute,
@@ -167,6 +190,10 @@ export class ScholarshipDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  goMyApplications(): void {
+    this.router.navigate(['/student/scholarships/applications']);
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
@@ -179,7 +206,12 @@ export class ScholarshipDetailComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.scholarship = response.data;
+            const data = response.data;
+            const normalized = {
+              ...data,
+              can_apply: data?.can_apply ?? this.computeCanApplyFallback(data)
+            };
+            this.scholarship = normalized;
           }
           this.isLoading = false;
         },
@@ -189,6 +221,49 @@ export class ScholarshipDetailComponent implements OnInit, OnDestroy {
           this.snackBar.open('Không thể tải thông tin học bổng', 'Đóng', { duration: 3000 });
         }
       });
+  }
+
+  private computeCanApplyFallback(s: any): boolean {
+    if (!s) return false;
+    const statusOk = s.status === 'open';
+    const full = s.max_recipients && s.current_recipients >= s.max_recipients;
+    const endDate = s.end_date ? new Date(s.end_date) : null;
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const notExpired = endDate ? endDate >= todayStart : true;
+    return statusOk && !full && notExpired;
+  }
+
+  statusLabel(status: string): string {
+    const map: any = {
+      upcoming: 'Sắp mở',
+      open: 'Đang mở',
+      closed: 'Đã đóng',
+      announced: 'Đã công bố'
+    };
+    return map[status] || status;
+  }
+
+  daysTextDetail(days?: number): string {
+    if (days === undefined || days === null) return '';
+    if (days < 0) return 'Đã hết hạn';
+    if (days === 0) return 'Hôm nay';
+    if (days === 1) return 'Ngày mai';
+    return `Còn ${days} ngày`;
+  }
+
+  parsedEligibility(): string[] {
+    if (!this.scholarship?.eligibility) return [];
+    try {
+      const data = JSON.parse(this.scholarship.eligibility);
+      if (Array.isArray(data)) return data;
+      if (typeof data === 'object') {
+        return Object.entries(data).map(([k, v]) => `${k}: ${v}`);
+      }
+      return [];
+    } catch {
+      return [];
+    }
   }
 
   submitApplication(): void {

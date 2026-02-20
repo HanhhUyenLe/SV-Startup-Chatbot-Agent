@@ -1,0 +1,285 @@
+/**
+ * Glassmorphism Design Tokens
+ * 
+ * Frosted glass effect with vibrant backgrounds.
+ * Translucent surfaces with backdrop blur.
+ */
+
+// ============================================
+// COLOR PALETTE
+// ============================================
+
+// Backgrounds (Neumorphism)
+$glass-surface-light: #ffffff;
+$glass-surface-medium: #f3f4f6;
+$glass-surface-heavy: #e5e7eb;
+
+// Shadows (Neumorphism Soft - Lighter)
+$glass-shadow-sm: 5px 5px 10px #d1d5db, -5px -5px 10px #ffffff;
+$glass-shadow-md: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
+$glass-shadow-lg: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+
+// Text Colors (Black for White Backgrounds)
+$glass-text-primary: #000000;
+$glass-text-secondary: #374151;
+$glass-text-tertiary: #6b7280;
+
+// Brand Colors (Visible on Light)
+$glass-brand-primary: #667eea; // Purple
+$glass-brand-secondary: #764ba2; // Dark Purple
+$glass-brand-accent: #38b2ac; // Teal
+
+// Status Colors
+$glass-status-success: #34d399;
+$glass-status-warning: #fbbf24;
+$glass-status-error: #f87171;
+$glass-status-info: #60a5fa;
+
+// Borders
+$glass-border-light: rgba(255, 255, 255, 0.1);
+$glass-border-medium: rgba(255, 255, 255, 0.2);
+
+// ============================================
+// SPACING
+// ============================================
+
+$glass-spacing-xs: 4px;
+$glass-spacing-sm: 8px;
+$glass-spacing-md: 16px;
+$glass-spacing-lg: 24px;
+$glass-spacing-xl: 32px;
+$glass-spacing-2xl: 48px;
+
+// ============================================
+// BORDER RADIUS
+// ============================================
+
+$glass-radius-sm: 8px;
+$glass-radius-md: 12px;
+$glass-radius-lg: 16px;
+$glass-radius-full: 9999px;
+
+// ============================================
+// SHADOWS
+// ============================================
+
+$glass-shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.1);
+$glass-shadow-md: 0 8px 16px rgba(0, 0, 0, 0.15);
+$glass-shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.2);
+
+// ============================================
+// TRANSITIONS
+// ============================================
+
+$glass-transition-base: 0.3s ease;
+
+// ============================================
+// MIXINS
+// ============================================
+
+@mixin glass-card {
+  background: $glass-surface-medium;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: $glass-radius-lg;
+  padding: $glass-spacing-lg;
+  color: $glass-text-primary;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all $glass-transition-base;
+  position: relative;
+  
+  // Inner glow effect
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    border-radius: $glass-radius-lg $glass-radius-lg 0 0;
+  }
+  
+  &:hover {
+    background: $glass-surface-heavy;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transform: translateY(-4px);
+  }
+}
+
+@mixin glass-button {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.9) 0%, rgba(59, 130, 246, 0.9) 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: $glass-radius-full;
+  padding: $glass-spacing-sm $glass-spacing-lg;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(96, 165, 250, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all $glass-transition-base;
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 1) 0%, rgba(59, 130, 246, 1) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(96, 165, 250, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@mixin glass-input {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: $glass-radius-md;
+  padding: $glass-spacing-md;
+  color: $glass-text-primary;
+  width: 100%;
+  transition: all $glass-transition-base;
+  
+  &::placeholder {
+    color: $glass-text-tertiary;
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: $glass-brand-primary;
+    background: rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  }
+  
+  &:hover:not(:focus) {
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+@mixin glass-icon-container($size: 40px) {
+  width: $size;
+  height: $size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $glass-surface-medium;
+  border-radius: 50%;
+  border: 1px solid $glass-border-light;
+  color: $glass-brand-primary;
+}
+
+@mixin glass-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: rgba(96, 165, 250, 0.2);
+  color: $glass-brand-primary;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: $glass-radius-full;
+  border: 1px solid $glass-border-light;
+}
+
+// ============================================
+// LEGACY MAPPINGS (For Component Compatibility)
+// ============================================
+
+$neuro-bg: transparent;
+$neuro-bg-light: $glass-surface-medium;
+$neuro-bg-dark: rgba(0, 0, 0, 0.2);
+
+// CRITICAL: Map to VISIBLE colors
+$neuro-primary: $glass-brand-primary; // Light Blue (visible on dark)
+$neuro-primary-light: lighten($glass-brand-primary, 10%);
+$neuro-primary-dark: darken($glass-brand-primary, 10%);
+
+$neuro-text-primary: $glass-text-primary; // White
+$neuro-text-secondary: $glass-text-secondary;
+$neuro-text-tertiary: $glass-text-tertiary;
+
+$neuro-accent-red: $glass-status-error;
+$neuro-accent-blue: $glass-status-info;
+$neuro-accent-green: $glass-status-success;
+$neuro-accent-orange: $glass-status-warning;
+
+$neuro-spacing-xs: $glass-spacing-xs;
+$neuro-spacing-sm: $glass-spacing-sm;
+$neuro-spacing-md: $glass-spacing-md;
+$neuro-spacing-lg: $glass-spacing-lg;
+$neuro-spacing-xl: $glass-spacing-xl;
+$neuro-spacing-2xl: $glass-spacing-2xl;
+
+$neuro-radius-sm: $glass-radius-sm;
+$neuro-radius-md: $glass-radius-md;
+$neuro-radius-lg: $glass-radius-lg;
+$neuro-radius-xl: $glass-radius-lg;
+$neuro-radius-full: $glass-radius-full;
+
+$neuro-shadow-floating: $glass-shadow-lg;
+$neuro-transition-base: $glass-transition-base;
+$neuro-transition-fast: 0.15s ease;
+
+// Mixins
+@mixin neuro-raised($size: 'md') {
+  @include glass-card;
+}
+
+@mixin neuro-pressed($size: 'md') {
+  @include glass-input;
+  border: none;
+}
+
+@mixin neuro-flat {
+  background: transparent;
+}
+
+@mixin neuro-interactive($size: 'md') {
+  @include glass-button;
+}
+
+@mixin neuro-colored($color, $size: 'md') {
+  background: $color;
+  color: white;
+  padding: $glass-spacing-md;
+  border-radius: $glass-radius-md;
+  backdrop-filter: blur(8px);
+}
+
+@mixin neuro-icon-container($size: 40px) {
+  @include glass-icon-container($size);
+}
+
+@mixin neuro-badge {
+  @include glass-badge;
+}
+
+@mixin neuro-card {
+  @include glass-card;
+}
+
+@mixin neuro-progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: $glass-radius-full;
+  overflow: hidden;
+}
+
+@mixin neuro-progress-fill($color: $glass-brand-primary) {
+  height: 100%;
+  background: $color;
+  border-radius: $glass-radius-full;
+}
+
+// Swiss compatibility
+$swiss-shadow-float: $glass-shadow-lg;
+
+

@@ -190,62 +190,29 @@ const getStudentById = async (req, res, next) => {
 
     logger.info(`Admin ${req.user.id} fetching student details`, { student_id: id });
 
-    // TODO: Replace with actual database query
-    // Mock data
-    const mockStudent = {
-      id: parseInt(id),
-      student_code: 'SV2025001',
-      user: {
-        id: 101,
-        email: 'student1@ntt.edu.vn',
-        full_name: 'Nguyễn Văn A',
-        role: 'student',
-        created_at: '2025-01-15T10:00:00Z'
-      },
-      major: {
-        id: 1,
-        name: 'Công nghệ thông tin',
-        code: 'CNTT',
-        faculty: {
-          id: 1,
-          name: 'Khoa Công nghệ thông tin',
-          code: 'KCNTT'
+    const student = await Student.findByPk(id, {
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['id', 'email', 'full_name', 'role', 'created_at']
+        },
+        {
+          model: Major,
+          as: 'major',
+          include: [
+            {
+              model: Faculty,
+              as: 'faculty',
+              attributes: ['id', 'name', 'code']
+            }
+          ],
+          attributes: ['id', 'name', 'code']
         }
-      },
-      phone: '0987654321',
-      date_of_birth: '2005-03-15',
-      gender: 'male',
-      address: '123 Nguyễn Văn Linh, Q.7, TP.HCM',
-      emergency_contact: {
-        name: 'Nguyễn Thị D',
-        phone: '0912345678',
-        relationship: 'Mẹ'
-      },
-      status: 'active',
-      gpa: 3.45,
-      total_credits: 60,
-      enrollment_year: 2025,
-      expected_graduation_year: 2029,
-      photo_url: '/uploads/students/SV2025001.jpg',
-      academic_info: {
-        semester: 2,
-        year: 2025,
-        total_courses: 25,
-        completed_courses: 20,
-        current_courses: 5,
-        failed_courses: 0
-      },
-      financial_info: {
-        total_tuition: 36000000,
-        paid_amount: 18000000,
-        remaining_amount: 18000000,
-        scholarship_amount: 0
-      },
-      created_at: '2025-01-15T10:00:00Z',
-      updated_at: '2025-10-20T15:30:00Z'
-    };
+      ]
+    });
 
-    if (!mockStudent) {
+    if (!student) {
       logger.warn(`Student ${id} not found by admin ${req.user.id}`);
       return res.status(404).json({
         success: false,
@@ -254,12 +221,39 @@ const getStudentById = async (req, res, next) => {
       });
     }
 
+    const data = {
+      id: student.id,
+      student_code: student.student_code,
+      user: student.user,
+      major: student.major
+        ? {
+            ...student.major.toJSON(),
+            faculty: student.major.faculty || null
+          }
+        : null,
+      phone: student.phone || '',
+      date_of_birth: student.date_of_birth || null,
+      gender: student.gender || null,
+      address: student.address || '',
+      emergency_contact: null, // not tracked
+      status: student.status || 'active',
+      gpa: student.gpa ?? 0,
+      total_credits: student.total_credits || 0,
+      enrollment_year: student.enrollment_year || null,
+      expected_graduation_year: null,
+      photo_url: student.photo_url || '',
+      academic_info: null,
+      financial_info: null,
+      created_at: student.created_at,
+      updated_at: student.updated_at
+    };
+
     logger.info(`Admin ${req.user.id} fetched student ${id} details`);
 
     return res.status(200).json({
       success: true,
       message: 'Student details retrieved successfully',
-      data: mockStudent
+      data
     });
   } catch (error) {
     logger.error('Get student by ID error:', error);

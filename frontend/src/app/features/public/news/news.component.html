@@ -68,7 +68,7 @@
         <mat-card class="featured-card">
           <div
             class="featured-image"
-            [style.background-image]="article.image_url ? 'url(' + article.image_url + ')' : 'none'"
+            [style.background-image]="getArticleBackgroundImage(article)"
           >
             <mat-chip class="category-chip" [style.background-color]="getCategoryInfo(article.category).color">
               <mat-icon>{{ getCategoryInfo(article.category).icon }}</mat-icon>
@@ -160,7 +160,7 @@
           <mat-card class="article-card">
             <div
               class="article-image"
-              [style.background-image]="article.image_url ? 'url(' + article.image_url + ')' : 'none'"
+              [style.background-image]="getArticleBackgroundImage(article)"
             >
               <mat-chip class="article-category" [style.background-color]="getCategoryInfo(article.category).color">
                 {{ getCategoryInfo(article.category).label }}

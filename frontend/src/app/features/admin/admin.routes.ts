@@ -83,6 +83,31 @@ export const adminRoutes: Routes = [
         path: 'reports',
         loadComponent: () => import('./reports/reports').then(m => m.ReportsComponent)
       }
+      ,
+      {
+        path: 'scholarships/applications',
+        loadComponent: () => import('./scholarships/admin-scholarship-applications.component').then(m => m.AdminScholarshipApplicationsComponent)
+      },
+      {
+        path: 'scholarships',
+        loadComponent: () => import('./scholarships/admin-scholarship-management.component').then(m => m.AdminScholarshipManagementComponent)
+      },
+      {
+        path: 'attendance',
+        loadComponent: () => import('./attendance/attendance-management.component').then(m => m.AttendanceManagementComponent)
+      },
+      {
+        path: 'grade-entry',
+        loadComponent: () => import('./grades/grade-entry.component').then(m => m.GradeEntryComponent)
+      },
+      {
+        path: 'events',
+        loadComponent: () => import('./events/admin-event-management.component').then(m => m.AdminEventManagementComponent)
+      },
+      {
+        path: 'events/registrations',
+        loadComponent: () => import('./events/admin-event-registrations.component').then(m => m.AdminEventRegistrationsComponent)
+      }
       // TODO: Add these routes after creating components:
       // {
       //   path: 'import',

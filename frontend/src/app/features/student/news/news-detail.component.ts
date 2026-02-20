@@ -93,7 +93,10 @@ export class NewsDetailComponent implements OnInit {
   /**
    * Format date to Vietnamese
    */
-  formatDate(date: string | Date): string {
+  formatDate(date?: string | Date | null): string {
+    if (!date) {
+      return 'Đang cập nhật';
+    }
     const d = new Date(date);
     return d.toLocaleDateString('vi-VN', {
       weekday: 'long',
@@ -137,7 +140,11 @@ export class NewsDetailComponent implements OnInit {
    * Get image URL or default
    */
   getImageUrl(news: News): string {
-    return news.image_url || '/assets/images/news-placeholder.svg';
+    return (
+      news.thumbnail_url ||
+      news.cover_image_url ||
+      '/assets/images/news-placeholder.svg'
+    );
   }
 
   getAuthorName(author?: string | NewsAuthor | null): string {

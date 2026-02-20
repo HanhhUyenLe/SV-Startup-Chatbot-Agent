@@ -62,7 +62,8 @@ exports.getProfile = async (req, res) => {
           id: student.user.id,
           email: student.user.email,
           full_name: student.user.full_name,
-          role: student.user.role
+          role: student.user.role,
+          last_login: student.user.last_login
         } : null,
         major: student.major ? {
           id: student.major.id,

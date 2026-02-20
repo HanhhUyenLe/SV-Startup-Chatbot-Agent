@@ -364,23 +364,26 @@
   animation: fadeIn 0.3s ease-in;
 
   .dialog-container {
-    background: white;
-    border-radius: 8px;
-    max-width: 800px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 24px;
+    border: 1px solid rgba(209, 213, 219, 0.6);
+    max-width: 860px;
     width: 100%;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 28px 64px rgba(15, 23, 42, 0.18);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     animation: slideUp 0.3s ease-out;
 
     &.test-dialog {
-      max-width: 900px;
+      max-width: 920px;
     }
 
     .dialog-header {
-      padding: 24px;
-      border-bottom: 1px solid #e0e0e0;
+      padding: 24px 28px 20px 28px;
+      border-bottom: 1px solid rgba(209, 213, 219, 0.5);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -389,7 +392,7 @@
         margin: 0;
         font-size: 20px;
         font-weight: 600;
-        color: #2c3e50;
+        color: #111827;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -401,13 +404,56 @@
     }
 
     .dialog-form {
-      padding: 24px;
+      padding: 24px 28px;
       overflow-y: auto;
       flex: 1;
 
       mat-form-field {
         width: 100%;
         margin-bottom: 16px;
+
+        .mat-mdc-form-field-flex {
+          background: rgba(255, 255, 255, 0.94);
+          border-radius: 18px;
+          box-shadow: 4px 4px 12px rgba(209, 213, 219, 0.5), -4px -4px 12px rgba(255, 255, 255, 0.92);
+          padding: 0 16px;
+          transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+          &:hover {
+            box-shadow: 8px 8px 20px rgba(209, 213, 219, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.95);
+          }
+        }
+
+        .mat-mdc-form-field-infix {
+          min-height: 56px;
+          padding: 12px 0;
+          font-size: 15px;
+          color: #111827;
+        }
+
+        .mat-mdc-form-field-label {
+          color: #4b5563;
+          font-weight: 500;
+        }
+
+        .mat-mdc-form-field-icon-prefix {
+          color: #667eea;
+          margin-right: 10px;
+        }
+
+        .mat-mdc-form-field-icon-suffix,
+        .mat-mdc-select-arrow {
+          color: #6b7280;
+        }
+
+        .mat-mdc-form-field-focus-overlay,
+        .mdc-notched-outline,
+        .mdc-line-ripple {
+          display: none;
+        }
+        ::ng-deep .mat-mdc-select-arrow-wrapper {
+          margin-right: 20px;
+        }
       }
 
       .form-row {
@@ -420,14 +466,14 @@
         display: flex;
         justify-content: flex-end;
         gap: 12px;
-        margin-top: 24px;
+        margin-top: 28px;
         padding-top: 24px;
-        border-top: 1px solid #e0e0e0;
+        border-top: 1px solid rgba(209, 213, 219, 0.5);
       }
     }
 
     .test-dialog-content {
-      padding: 24px;
+      padding: 24px 28px;
       overflow-y: auto;
       flex: 1;
 
@@ -440,6 +486,18 @@
         .test-input {
           flex: 1;
           margin-bottom: 0;
+          .mat-mdc-form-field-flex {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 18px;
+            border: none;
+            box-shadow: 4px 4px 12px rgba(209, 213, 219, 0.5), -4px -4px 12px rgba(255, 255, 255, 0.92);
+            padding: 0 16px;
+            transition: box-shadow 0.2s ease;
+
+            &:hover {
+              box-shadow: 8px 8px 20px rgba(209, 213, 219, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.95);
+            }
+          }
         }
 
         button {
@@ -448,8 +506,9 @@
       }
 
       .test-result {
-        background: #f8f9fa;
-        border-radius: 8px;
+        background: rgba(248, 250, 252, 0.85);
+        border-radius: 18px;
+        border: 1px solid rgba(209, 213, 219, 0.4);
         padding: 24px;
         animation: slideUp 0.3s ease-out;
 
@@ -470,20 +529,21 @@
             margin: 0;
             font-size: 18px;
             font-weight: 600;
-            color: #2c3e50;
+            color: #1f2937;
           }
         }
 
         .result-content {
           .result-question {
             margin-bottom: 16px;
-            padding: 12px;
-            background: white;
-            border-radius: 6px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 14px;
+            border: 1px solid rgba(209, 213, 219, 0.4);
             font-size: 14px;
 
             strong {
-              color: #2c3e50;
+              color: #1f2937;
               display: block;
               margin-bottom: 8px;
             }
@@ -491,13 +551,14 @@
 
           .result-answer {
             margin-bottom: 16px;
-            padding: 12px;
-            background: white;
-            border-radius: 6px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 14px;
+            border: 1px solid rgba(209, 213, 219, 0.4);
             font-size: 14px;
 
             strong {
-              color: #2c3e50;
+              color: #1f2937;
               display: block;
               margin-bottom: 8px;
             }
@@ -505,7 +566,7 @@
             p {
               margin: 0;
               line-height: 1.6;
-              color: #495057;
+              color: #374151;
             }
           }
 
@@ -524,29 +585,29 @@
               font-weight: 600;
 
               &.confidence-success {
-                background: #d4edda;
-                color: #155724;
+                background: rgba(209, 250, 229, 0.8);
+                color: #047857;
 
                 mat-icon {
-                  color: #28a745;
+                  color: #047857;
                 }
               }
 
               &.confidence-warning {
-                background: #fff3cd;
-                color: #856404;
+                background: rgba(254, 243, 199, 0.9);
+                color: #b45309;
 
                 mat-icon {
-                  color: #ffc107;
+                  color: #b45309;
                 }
               }
 
               &.confidence-danger {
-                background: #f8d7da;
-                color: #721c24;
+                background: rgba(254, 226, 226, 0.9);
+                color: #b91c1c;
 
                 mat-icon {
-                  color: #dc3545;
+                  color: #b91c1c;
                 }
               }
 

@@ -13,7 +13,7 @@
           Đăng ký tư vấn
         </button>
         <button mat-stroked-button color="primary" (click)="navigateToPrograms()">
-          <mat-icon>school</mat-icon>
+
           Khám phá ngành học
         </button>
         <button mat-icon-button class="hero__chat" (click)="openChatbot()" aria-label="Trò chuyện với chatbot tuyển sinh">
@@ -37,7 +37,7 @@
         <div class="event-card" [class.is-active]="event.status === 'active'">
           <p class="eyebrow">Mốc tuyển sinh sắp tới</p>
           <h3>{{ event.title }}</h3>
-          <p class="event-date">{{ event.month }}</p>
+          <p class="event-date">{{ event.displayDate || event.month }}</p>
           <p class="event-description">{{ event.description || 'Đang cập nhật mô tả chi tiết.' }}</p>
           <div class="event-status">
             <mat-icon>
@@ -107,7 +107,7 @@
                     <ul>
                       @for (requirement of requirements; track requirement) {
                         <li>
-                          <mat-icon>check_circle</mat-icon>
+                          <mat-icon style="width: 50px;">check_circle</mat-icon>
                           <span>{{ requirement }}</span>
                         </li>
                       }
@@ -140,7 +140,6 @@
             <p class="eyebrow">Timeline tuyển sinh</p>
             <h2>Mốc quan trọng năm {{ currentYear }}</h2>
           </div>
-          <span *ngIf="timeline().length > 0">{{ timeline().length }} sự kiện đã được đồng bộ</span>
         </div>
 
         @if (timeline().length > 0) {
@@ -152,10 +151,8 @@
                 </div>
                 <mat-card class="timeline-card">
                   <div class="timeline-card__head">
-                    <span class="month-chip">{{ event.month }}</span>
-                    <span class="status-pill" [class.is-completed]="event.status === 'completed'" [class.is-active]="event.status === 'active'">
-                      {{ event.status === 'completed' ? 'Đã xong' : event.status === 'active' ? 'Đang diễn ra' : 'Sắp diễn ra' }}
-                    </span>
+                    <span class="month-chip">{{ event.displayDate || event.month }}</span>
+                    <span class="status-pill" [class.is-completed]="event.status === 'completed'" [class.is-active]="event.status === 'active'"></span>
                   </div>
                   <h3>{{ event.title }}</h3>
                   <p>{{ event.description || 'Đang cập nhật mô tả chi tiết.' }}</p>
@@ -218,10 +215,36 @@
             <p>Điểm chuẩn được cập nhật sau mỗi đợt xét tuyển. Vui lòng đối chiếu với thông báo chính thức từ phòng Tuyển sinh.</p>
           </div>
         } @else {
-          <div class="state state--empty">
-            <mat-icon>table_chart</mat-icon>
-            <p>Đang cập nhật dữ liệu điểm chuẩn.</p>
+          <div class="scores-table scores-table--fallback" role="table" *ngIf="fallbackScoreRows.length > 0; else emptyScores">
+            <div class="scores-table__row scores-table__row--head" role="row">
+              <div class="header-cell">STT</div>
+              <div class="header-cell">Tên ngành đào tạo</div>
+              <div class="header-cell">Mã</div>
+              <div class="header-cell">Điểm thi TN THPT</div>
+              <div class="header-cell">Điểm TB học bạ</div>
+              <div class="header-cell">ĐGNL ĐHQG HCM</div>
+              <div class="header-cell">ĐGNL ĐHQG HN</div>
+              <div class="header-cell">Ghi chú</div>
+            </div>
+            @for (row of fallbackScoreRows; track row.stt) {
+              <div class="scores-table__row" role="row">
+                <div class="cell">{{ row.stt }}</div>
+                <div class="cell"><strong>{{ row.majorName }}</strong></div>
+                <div class="cell">{{ row.code }}</div>
+                <div class="cell">{{ row.scoreThiTN }}</div>
+                <div class="cell">{{ row.scoreHocBa }}</div>
+                <div class="cell">{{ row.scoreDGNLHCM }}</div>
+                <div class="cell">{{ row.scoreDGNLHN }}</div>
+                <div class="cell">{{ row.note || '—' }}</div>
+              </div>
+            }
           </div>
+          <ng-template #emptyScores>
+            <div class="state state--empty">
+              <mat-icon>table_chart</mat-icon>
+              <p>Đang cập nhật dữ liệu điểm chuẩn.</p>
+            </div>
+          </ng-template>
         }
       </section>
 

@@ -12,6 +12,58 @@ const { Op } = require('sequelize');
 const logger = require('../config/logger');
 
 /**
+ * Auto-adjust date fields for expired scholarships to keep demo data usable.
+ * Only adjusts statuses 'open' and 'upcoming' to future windows.
+ */
+const adjustScholarshipDates = async (scholarship) => {
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let changed = false;
+
+  if (['open', 'upcoming'].includes(scholarship.status)) {
+    const startDate = scholarship.start_date ? new Date(scholarship.start_date) : null;
+    const endDate = scholarship.end_date ? new Date(scholarship.end_date) : null;
+
+    // Ensure start_date is not in the past for upcoming
+    if (scholarship.status === 'upcoming') {
+      if (!startDate || startDate < todayStart) {
+        const newStart = new Date(todayStart);
+        newStart.setDate(newStart.getDate() + 7); // open in 7 days
+        scholarship.start_date = newStart;
+        changed = true;
+      }
+    }
+
+    // Ensure end_date is in the future for open/upcoming
+    if (!endDate || endDate < todayStart) {
+      const newEnd = new Date(todayStart);
+      newEnd.setDate(newEnd.getDate() + 90); // 90 days window
+      scholarship.end_date = newEnd;
+      changed = true;
+    }
+
+    // Ensure announcement_date is after end_date
+    const annDate = scholarship.announcement_date ? new Date(scholarship.announcement_date) : null;
+    const recomputedAnn = new Date(scholarship.end_date || todayStart);
+    recomputedAnn.setDate(recomputedAnn.getDate() + 30);
+    if (!annDate || annDate < scholarship.end_date) {
+      scholarship.announcement_date = recomputedAnn;
+      changed = true;
+    }
+
+    if (changed) {
+      try {
+        await scholarship.save();
+      } catch (e) {
+        logger.warn('Adjust scholarship dates failed:', e?.message);
+      }
+    }
+  }
+
+  return scholarship;
+};
+
+/**
  * @route   GET /api/students/scholarships
  * @desc    Get all available scholarships
  * @query   type, status, min_amount, max_amount
@@ -42,7 +94,7 @@ exports.getAvailableScholarships = async (req, res) => {
       }
     }
 
-    const scholarships = await Scholarship.findAll({
+    const scholarshipsRaw = await Scholarship.findAll({
       where,
       order: [
         ['end_date', 'ASC'],
@@ -50,18 +102,28 @@ exports.getAvailableScholarships = async (req, res) => {
       ]
     });
 
-    // Calculate days remaining
+    // Adjust expired demo data for open/upcoming
+    const scholarships = [];
+    for (const s of scholarshipsRaw) {
+      scholarships.push(await adjustScholarshipDates(s));
+    }
+
+    // Calculate days remaining + can_apply
     const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const enrichedScholarships = scholarships.map(s => {
       const scholarship = s.toJSON();
       const endDate = new Date(scholarship.end_date);
-      const daysRemaining = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+      const daysRemaining = Math.ceil((endDate - todayStart) / (1000 * 60 * 60 * 24));
+      const isFull = scholarship.max_recipients && scholarship.current_recipients >= scholarship.max_recipients;
+      const canApply = scholarship.status === 'open' && daysRemaining >= 0 && !isFull;
       
       return {
         ...scholarship,
         days_remaining: daysRemaining,
         is_urgent: daysRemaining <= 7 && daysRemaining > 0,
-        is_full: scholarship.max_recipients && scholarship.current_recipients >= scholarship.max_recipients
+        is_full: isFull,
+        can_apply: canApply
       };
     });
 
@@ -96,7 +158,7 @@ exports.getScholarshipById = async (req, res) => {
   try {
     const { id } = req.params;
     
-    const scholarship = await Scholarship.findByPk(id);
+    let scholarship = await Scholarship.findByPk(id);
     
     if (!scholarship) {
       return res.status(404).json({
@@ -105,10 +167,16 @@ exports.getScholarshipById = async (req, res) => {
       });
     }
 
+    // Adjust expired demo data for open/upcoming
+    scholarship = await adjustScholarshipDates(scholarship);
+
     const scholarshipData = scholarship.toJSON();
     const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const endDate = new Date(scholarship.end_date);
-    const daysRemaining = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+    const daysRemaining = Math.ceil((endDate - todayStart) / (1000 * 60 * 60 * 24));
+    const isFull = scholarship.max_recipients && scholarship.current_recipients >= scholarship.max_recipients;
+    const canApply = scholarship.status === 'open' && daysRemaining >= 0 && !isFull;
     
     res.json({
       success: true,
@@ -117,10 +185,8 @@ exports.getScholarshipById = async (req, res) => {
         ...scholarshipData,
         days_remaining: daysRemaining,
         is_urgent: daysRemaining <= 7 && daysRemaining > 0,
-        is_full: scholarship.max_recipients && scholarship.current_recipients >= scholarship.max_recipients,
-        can_apply: scholarship.status === 'open' && 
-                   daysRemaining > 0 &&
-                   (!scholarship.max_recipients || scholarship.current_recipients < scholarship.max_recipients)
+        is_full: isFull,
+        can_apply: canApply
       }
     });
 
@@ -166,15 +232,14 @@ exports.applyForScholarship = async (req, res) => {
       });
     }
 
+    // Check status + deadline
+    const today = new Date();
     if (scholarship.status !== 'open') {
       return res.status(400).json({
         success: false,
         error: { code: 'SCHOLARSHIP_CLOSED', message: 'Scholarship is not open for applications' }
       });
     }
-
-    // Check deadline
-    const today = new Date();
     if (new Date(scholarship.end_date) < today) {
       return res.status(400).json({
         success: false,
@@ -191,12 +256,36 @@ exports.applyForScholarship = async (req, res) => {
     });
 
     if (existingApplication) {
-      return res.status(400).json({
-        success: false,
-        error: { 
-          code: 'ALREADY_APPLIED', 
-          message: 'You have already applied for this scholarship',
-          application_status: existingApplication.status
+      // Cho phép nộp lại nếu đã bị từ chối/đã rút/yêu cầu bổ sung
+      const canResubmit = ['rejected', 'withdrawn', 'needs_more_info'].includes(existingApplication.status);
+      if (!canResubmit) {
+        return res.status(400).json({
+          success: false,
+          error: { 
+            code: 'ALREADY_APPLIED', 
+            message: 'You have already applied for this scholarship',
+            application_status: existingApplication.status
+          }
+        });
+      }
+
+      // Cập nhật đơn hiện có và chuyển về pending
+      existingApplication.motivation_letter = motivation_letter;
+      existingApplication.family_income = family_income || null;
+      existingApplication.achievements = achievements ? JSON.stringify(achievements) : null;
+      existingApplication.documents = documents ? (Array.isArray(documents) ? JSON.stringify(documents) : documents) : null;
+      existingApplication.status = 'pending';
+      existingApplication.review_notes = null;
+      existingApplication.review_date = null;
+      existingApplication.awarded_amount = null;
+      await existingApplication.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Đã cập nhật và gửi lại đơn học bổng',
+        data: {
+          application_id: existingApplication.id,
+          status: existingApplication.status
         }
       });
     }
@@ -207,6 +296,68 @@ exports.applyForScholarship = async (req, res) => {
         success: false,
         error: { code: 'SCHOLARSHIP_FULL', message: 'Scholarship has reached maximum recipients' }
       });
+    }
+
+    // Eligibility checks
+    // GPA
+    if (scholarship.min_gpa && student.gpa !== null && student.gpa !== undefined) {
+      if (Number(student.gpa) < Number(scholarship.min_gpa)) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'GPA_NOT_ENOUGH', message: `Yêu cầu GPA tối thiểu ${scholarship.min_gpa}` }
+        });
+      }
+    }
+
+    // Academic year / khóa: nếu scholarship.academic_year tồn tại, yêu cầu khóa nhập học không lớn hơn năm đó
+    if (scholarship.academic_year && student.enrollment_year && Number(student.enrollment_year) > Number(scholarship.academic_year)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'YEAR_NOT_ELIGIBLE', message: 'Khóa/năm học không phù hợp học bổng' }
+      });
+    }
+
+    // Discipline: chặn nếu đang bị đình chỉ
+    if (student.status === 'suspended') {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'DISCIPLINE_BLOCK', message: 'Sinh viên đang bị đình chỉ, không thể nộp học bổng' }
+      });
+    }
+
+    // Major: nếu học bổng có quy định trong eligibility (JSON) => kiểm tra
+    if (scholarship.eligibility) {
+      try {
+        const eligibility = JSON.parse(scholarship.eligibility);
+        if (eligibility?.allowed_majors?.length) {
+          const allowed = eligibility.allowed_majors.map((m) => String(m));
+          if (!allowed.includes(String(student.major_id))) {
+            return res.status(400).json({
+              success: false,
+              error: { code: 'MAJOR_NOT_ELIGIBLE', message: 'Ngành học không nằm trong phạm vi học bổng' }
+            });
+          }
+        }
+      } catch (e) {
+        // ignore parse errors, keep backward compatibility
+      }
+    }
+
+    // Required documents
+    if (scholarship.required_documents) {
+      try {
+        const required = JSON.parse(scholarship.required_documents) || [];
+        const provided = Array.isArray(documents) ? documents : (documents ? JSON.parse(documents) : []);
+        const missing = required.filter((r) => !provided?.some((p) => p && p.name === r));
+        if (missing.length) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'MISSING_DOCUMENTS', message: 'Thiếu hồ sơ bắt buộc', details: missing }
+          });
+        }
+      } catch (e) {
+        // nếu parse lỗi, bỏ qua để không chặn legacy
+      }
     }
 
     // Create application
@@ -286,10 +437,14 @@ exports.getMyApplications = async (req, res) => {
       reviewing: [],
       approved: [],
       rejected: [],
-      withdrawn: []
+      withdrawn: [],
+      needs_more_info: []
     };
 
     applications.forEach(app => {
+      if (!grouped[app.status]) {
+        grouped[app.status] = [];
+      }
       grouped[app.status].push(app);
     });
 

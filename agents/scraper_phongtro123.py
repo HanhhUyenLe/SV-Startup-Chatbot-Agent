@@ -102,11 +102,11 @@ class Phongtro123Scraper:
                 # New working pattern: Use search with query parameter
                 url = f"{self.BASE_URL}/tim-kiem"
                 # Add district to search query
-                search_query = f"phòng trọ {district}"
+                search_query = f" {district}"
             else:
                 # Fallback: Search all HCM rentals
                 url = f"{self.BASE_URL}/tim-kiem"
-                search_query = "phòng trọ Hồ Chí Minh"
+                search_query = " Hồ Chí Minh"
             
             # Add page parameter and search query
             params = {'q': search_query}

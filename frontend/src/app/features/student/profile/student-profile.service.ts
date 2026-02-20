@@ -54,10 +54,16 @@ export class StudentProfileService {
    * Change password
    */
   changePassword(data: {
-    old_password: string;
+    current_password?: string;
+    old_password?: string;
     new_password: string;
   }): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/password`, data);
+    const payload = {
+      current_password: data.current_password ?? data.old_password, // backend student-api expects current_password
+      old_password: data.old_password ?? data.current_password,     // backend profile.controller expects old_password
+      new_password: data.new_password
+    };
+    return this.http.put<any>(`${this.apiUrl}/password`, payload);
   }
 
   /**

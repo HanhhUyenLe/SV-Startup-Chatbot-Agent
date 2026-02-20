@@ -1,0 +1,70 @@
+{
+  "timestamp": "2025-10-26T09:08:04.999514",
+  "total_tests": 5,
+  "passed": 5,
+  "partial": 0,
+  "failed": 0,
+  "success_rate": "100.0%",
+  "results": [
+    {
+      "query": "Tìm phòng trọ Quận 7 giá từ 2 triệu đến 5 triệu",
+      "status": "PASS",
+      "answer_length": 3423,
+      "validation": {
+        "has_content": true,
+        "has_rental_info": true,
+        "has_price": true,
+        "has_location": true,
+        "has_formatting": true
+      }
+    },
+    {
+      "query": "Phòng trọ Quận 12 khoảng 3 triệu",
+      "status": "PASS",
+      "answer_length": 3446,
+      "validation": {
+        "has_content": true,
+        "has_rental_info": true,
+        "has_price": true,
+        "has_location": true,
+        "has_formatting": true
+      }
+    },
+    {
+      "query": "Tìm phòng trọ gần trường Nguyễn Tất Thành giá từ 2 triệu 5 đến 5 triệu",
+      "status": "PASS",
+      "answer_length": 4034,
+      "validation": {
+        "has_content": true,
+        "has_rental_info": true,
+        "has_price": true,
+        "has_location": true,
+        "has_formatting": true
+      }
+    },
+    {
+      "query": "Phòng trọ Quận Gò Vấp dưới 4 triệu",
+      "status": "PASS",
+      "answer_length": 3176,
+      "validation": {
+        "has_content": true,
+        "has_rental_info": true,
+        "has_price": true,
+        "has_location": true,
+        "has_formatting": true
+      }
+    },
+    {
+      "query": "Cho thuê phòng trọ Huyện Bình Chánh",
+      "status": "PASS",
+      "answer_length": 3369,
+      "validation": {
+        "has_content": true,
+        "has_rental_info": true,
+        "has_price": true,
+        "has_location": true,
+        "has_formatting": true
+      }
+    }
+  ]
+}

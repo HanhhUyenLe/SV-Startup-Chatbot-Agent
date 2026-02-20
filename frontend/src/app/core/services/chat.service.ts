@@ -32,7 +32,7 @@ export interface ChatResponse {
 })
 export class ChatService {
   private http = inject(HttpClient);
-  private apiUrl = environment.apiUrl;
+  private apiUrl = environment.chatbotUrl;
   private sessionId: string = '';
 
   /**

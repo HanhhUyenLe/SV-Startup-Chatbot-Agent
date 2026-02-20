@@ -1,224 +1,175 @@
-require('dotenv').config({ path: require('path').join(__dirname, '.env') });
-const { sequelize } = require('./src/config/database');
-const { 
-  User, 
-  Student, 
-  Faculty, 
-  Major, 
-  Instructor, 
-  Course, 
-  Schedule, 
-  Attendance,
-  Program 
-} = require('./src/models');
+const { User, Instructor, Student, Course, Schedule, Enrollment, StudentGrade, AttendanceRecord } = require('./src/models');
 const bcrypt = require('bcrypt');
 
-async function seed() {
-  console.log('🌱 Starting database seeding...\n');
-  
+async function seedData() {
   try {
-    // Test database connection
-    await sequelize.authenticate();
-    console.log('✅ Database connected\n');
-
-    // 1. Create test users
-    console.log('1️⃣ Creating users...');
+    console.log('📊 Creating sample data...\n');
     
-    const studentUser = await User.create({
-      email: 'student1@ntt.edu.vn',
-      password: await bcrypt.hash('Password123!', 10),
-      full_name: 'Nguyễn Văn A',
-      role: 'student',
-      status: 'active'
-    });
-    console.log('   ✅ Student user created: student1@ntt.edu.vn / Password123!');
+    // Disable hooks to prevent database locks during bulk creation
+    StudentGrade.removeHook('afterSave', 'updateStudentGPA');
+    StudentGrade.removeHook('afterDestroy', 'updateStudentGPA');
+    console.log('🔧 Disabled auto-update GPA hooks\n');
 
-    const adminUser = await User.create({
-      email: 'admin@ntt.edu.vn',
-      password: await bcrypt.hash('Admin123!', 10),
-      full_name: 'Admin User',
-      role: 'admin',
-      status: 'active'
-    });
-    console.log('   ✅ Admin user created: admin@ntt.edu.vn / Admin123!');
+    // 1. Get instructor user
+    const instructorUser = await User.findOne({ where: { email: 'instructor@ntt.edu.vn' } });
+    if (!instructorUser) {
+      console.error('❌ Instructor user not found!');
+      return;
+    }
 
-    const instructorUser = await User.create({
-      email: 'instructor1@ntt.edu.vn',
-      password: await bcrypt.hash('Instructor123!', 10),
-      full_name: 'Dr. Trần Văn B',
-      role: 'instructor',
-      status: 'active'
+    // 2. Create or get Instructor record
+    let instructor = await Instructor.findOne({ 
+      where: { 
+        user_id: instructorUser.id
+      } 
     });
-    console.log('   ✅ Instructor user created: instructor1@ntt.edu.vn / Instructor123!\n');
+    if (!instructor) {
+      instructor = await Instructor.create({
+        user_id: instructorUser.id,
+        instructor_code: 'GV001',
+        department: 'Khoa CNTT',
+        specialization: ['Lập trình', 'Cơ sở dữ liệu'],
+        degree: 'master',
+        employment_type: 'full-time'
+      });
+      console.log('✅ Created instructor:', instructor.instructor_code);
+    } else {
+      console.log('✅ Using existing instructor:', instructor.instructor_code);
+    }
 
-    // 2. Create faculty
-    console.log('2️⃣ Creating faculties...');
-    const faculty = await Faculty.create({
-      faculty_name: 'Khoa Công Nghệ Thông Tin',
-      faculty_code: 'IT',
-      description: 'Faculty of Information Technology',
-      status: 'active'
-    });
-    console.log('   ✅ Faculty created: Khoa Công Nghệ Thông Tin (IT)\n');
+    // 3. Create courses
+    const coursesData = [
+      { code: 'CNTT101', name: 'Lập trình cơ bản', credits: 3 },
+      { code: 'CNTT201', name: 'Cơ sở dữ liệu', credits: 3 },
+      { code: 'CNTT301', name: 'Lập trình Web', credits: 4 }
+    ];
 
-    // 3. Create program
-    console.log('3️⃣ Creating programs...');
-    const program = await Program.create({
-      program_name: 'Chương trình Đại học Công Nghệ Thông Tin',
-      program_code: 'IT-UG',
-      faculty_id: faculty.id,
-      duration_years: 4,
-      total_credits: 140,
-      description: 'Undergraduate program in IT',
-      status: 'active'
-    });
-    console.log('   ✅ Program created: IT Undergraduate Program\n');
+    const courses = [];
+    for (const courseData of coursesData) {
+      const [course] = await Course.findOrCreate({
+        where: { code: courseData.code },
+        defaults: {
+          ...courseData,
+          semester: 1,
+          is_required: true,
+          status: 'active'
+        }
+      });
+      courses.push(course);
+      console.log('✅ Course:', course.code, '-', course.name);
 
-    // 4. Create major
-    console.log('4️⃣ Creating majors...');
-    const major = await Major.create({
-      major_name: 'Khoa học Máy tính',
-      major_code: 'CS',
-      faculty_id: faculty.id,
-      description: 'Computer Science major',
-      status: 'active'
-    });
-    console.log('   ✅ Major created: Khoa học Máy tính (CS)\n');
+      // Create one schedule for each course (recurring weekly)
+      await Schedule.findOrCreate({
+        where: { course_id: course.id, day_of_week: 'monday' },
+        defaults: {
+          course_id: course.id,
+          instructor_id: instructor.id,
+          day_of_week: 'monday',
+          start_time: '08:00:00',
+          end_time: '10:00:00',
+          room: 'A101',
+          semester: 1,
+          max_students: 50,
+          enrolled_count: 0,
+          status: 'active'
+        }
+      });
+    }
 
-    // 5. Create student
-    console.log('5️⃣ Creating students...');
-    const student = await Student.create({
-      user_id: studentUser.id,
-      student_code: '21110001',
-      major_id: major.id,
-      enrollment_year: 2021,
-      status: 'active',
-      phone: '0901234567',
-      date_of_birth: '2003-05-15',
-      gender: 'male',
-      address: 'Ho Chi Minh City'
-    });
-    console.log('   ✅ Student created: 21110001 - Nguyễn Văn A\n');
+    // 4. Create students
+    console.log('\n👨‍🎓 Creating students...');
+    for (let i = 1; i <= 5; i++) {
+      const email = `student${i}@ntt.edu.vn`;
+      const hash = await bcrypt.hash('student123', 10);
+      
+      const [user] = await User.findOrCreate({
+        where: { email },
+        defaults: {
+          email,
+          password: hash,
+          role: 'student',
+          full_name: `Sinh viên ${i}`
+        }
+      });
 
-    // 6. Create instructor
-    console.log('6️⃣ Creating instructors...');
-    const instructor = await Instructor.create({
-      user_id: instructorUser.id,
-      employee_id: 'GV001',
-      department: 'Khoa Công Nghệ Thông Tin',
-      position: 'Giảng viên',
-      specialization: 'Lập trình, Cơ sở dữ liệu',
-      status: 'active'
-    });
-    console.log('   ✅ Instructor created: GV001 - Dr. Trần Văn B\n');
+      let student = await Student.findOne({ where: { user_id: user.id } });
+      if (!student) {
+        student = await Student.create({
+          user_id: user.id,
+          student_code: `SV00${i}`,
+          major_id: null,
+          admission_year: 2021,
+          class_code: 'D21CQCN01',
+          status: 'active'
+        });
+        console.log(`✅ Created student: ${student.student_code}`);
+      } else {
+        console.log(`✅ Using existing student: ${student.student_code}`);
+      }
 
-    // 7. Create courses
-    console.log('7️⃣ Creating courses...');
-    const course1 = await Course.create({
-      course_code: 'CS101',
-      course_name: 'Nhập môn Lập trình',
-      credits: 3,
-      program_id: program.id,
-      description: 'Introduction to Programming',
-      prerequisites: null,
-      status: 'active'
-    });
-    console.log('   ✅ Course created: CS101 - Nhập môn Lập trình');
+      // Enroll in all courses
+      for (const course of courses) {
+        await Enrollment.findOrCreate({
+          where: { student_id: student.id, course_id: course.id },
+          defaults: {
+            student_id: student.id,
+            course_id: course.id,
+            semester: 'HK1',
+            academic_year: 2025,
+            enrollment_date: new Date('2025-01-01'),
+            status: 'enrolled'
+          }
+        });
+      }
+    }
 
-    const course2 = await Course.create({
-      course_code: 'CS201',
-      course_name: 'Cơ sở dữ liệu',
-      credits: 4,
-      program_id: program.id,
-      description: 'Database Management Systems',
-      prerequisites: 'CS101',
-      status: 'active'
-    });
-    console.log('   ✅ Course created: CS201 - Cơ sở dữ liệu\n');
+    // 5. Create sample attendance records (for 10 dates)
+    console.log('\n📝 Creating sample attendance records...');
+    const firstCourse = courses[0];
+    const students = await Student.findAll({ limit: 5 });
+    const statuses = ['present', 'present', 'present', 'late', 'absent']; // Mix of statuses
 
-    // 8. Create schedules
-    console.log('8️⃣ Creating schedules...');
-    const schedule1 = await Schedule.create({
-      course_id: course1.id,
-      instructor_id: instructor.id,
-      semester: '2024-1',
-      day_of_week: 'Monday',
-      start_time: '08:00',
-      end_time: '10:00',
-      room: 'A101',
-      max_students: 40,
-      enrolled_count: 1,
-      status: 'active'
-    });
-    console.log('   ✅ Schedule created: CS101 - Monday 08:00-10:00 (Room A101)');
-
-    const schedule2 = await Schedule.create({
-      course_id: course2.id,
-      instructor_id: instructor.id,
-      semester: '2024-1',
-      day_of_week: 'Wednesday',
-      start_time: '13:00',
-      end_time: '15:30',
-      room: 'B205',
-      max_students: 35,
-      enrolled_count: 1,
-      status: 'active'
-    });
-    console.log('   ✅ Schedule created: CS201 - Wednesday 13:00-15:30 (Room B205)\n');
-
-    // 9. Create attendance records
-    console.log('9️⃣ Creating attendance records...');
-    const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    // Bulk create attendance records to avoid individual transactions
+    const attendanceRecords = [];
+    for (let day = 1; day <= 10; day++) {
+      const attendanceDate = new Date(2025, 0, day * 2); // Every 2 days in January 2025
+      
+      for (let i = 0; i < students.length; i++) {
+        const student = students[i];
+        const status = statuses[i % statuses.length];
+        
+        attendanceRecords.push({
+          student_id: student.id,
+          course_id: firstCourse.id,
+          attendance_date: attendanceDate,
+          status,
+          notes: status === 'absent' ? 'Vắng không phép' : null,
+          semester: 1,
+          year: 2025
+        });
+      }
+    }
     
-    await Attendance.create({
-      schedule_id: schedule1.id,
-      student_id: student.id,
-      date: yesterday,
-      status: 'present',
-      notes: null,
-      recorded_by: adminUser.id
+    await AttendanceRecord.bulkCreate(attendanceRecords, { 
+      ignoreDuplicates: true,
+      validate: false 
     });
-    console.log('   ✅ Attendance record created: Student present (yesterday)');
+    console.log(`✅ Created ${attendanceRecords.length} attendance records`);
 
-    await Attendance.create({
-      schedule_id: schedule1.id,
-      student_id: student.id,
-      date: today,
-      status: 'present',
-      notes: null,
-      recorded_by: instructorUser.id
-    });
-    console.log('   ✅ Attendance record created: Student present (today)\n');
-
-    console.log('═══════════════════════════════════════════════════════════');
-    console.log('🎉 SEED DATA CREATED SUCCESSFULLY!');
-    console.log('═══════════════════════════════════════════════════════════\n');
-
-    console.log('📝 Login Credentials:');
-    console.log('   👨‍🎓 Student:     student1@ntt.edu.vn / Password123!');
-    console.log('   👨‍💼 Admin:       admin@ntt.edu.vn / Admin123!');
-    console.log('   👨‍🏫 Instructor:  instructor1@ntt.edu.vn / Instructor123!\n');
-
-    console.log('📊 Created Entities:');
-    console.log('   - Users: 3 (1 student, 1 admin, 1 instructor)');
-    console.log('   - Faculties: 1 (IT)');
-    console.log('   - Programs: 1 (IT Undergraduate)');
-    console.log('   - Majors: 1 (Computer Science)');
-    console.log('   - Students: 1 (21110001)');
-    console.log('   - Instructors: 1 (GV001)');
-    console.log('   - Courses: 2 (CS101, CS201)');
-    console.log('   - Schedules: 2 (Monday & Wednesday)');
-    console.log('   - Attendance: 2 records\n');
-
-    console.log('🚀 You can now test the API with these accounts!\n');
+    console.log('\n✅ Sample data created successfully!\n');
+    console.log('📚 Summary:');
+    console.log('  - 3 courses with schedules');
+    console.log('  - 5 students enrolled in all courses');
+    console.log('  - 10 attendance dates recorded for CNTT101');
+    console.log('  - Mix of present/late/absent statuses\n');
+    console.log('📖 Ready for attendance testing!');
     
     process.exit(0);
-  } catch (error) {
-    console.error('❌ Seed failed:', error);
-    console.error('Error details:', error.message);
+  } catch (err) {
+    console.error('❌ Error:', err.message);
+    console.error(err);
     process.exit(1);
   }
 }
 
-seed();
+seedData();

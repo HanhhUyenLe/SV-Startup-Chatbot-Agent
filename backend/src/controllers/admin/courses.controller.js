@@ -374,11 +374,105 @@ const batchDeleteCourses = async (req, res, next) => {
   }
 };
 
+/**
+ * Toggle course status (active/inactive)
+ * PATCH /api/admin/courses/:id/toggle-status
+ */
+const toggleCourseStatus = async (req, res, next) => {
+  try {
+    const courseId = req.params.id;
+
+    const course = await Course.findByPk(courseId);
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'COURSE_NOT_FOUND',
+          message: 'Course not found'
+        }
+      });
+    }
+
+    // Toggle status
+    const newStatus = course.status === 'active' ? 'inactive' : 'active';
+    await course.update({ status: newStatus });
+
+    logger.info(`Course ${course.code} status changed to ${newStatus} by admin ${req.user.id}`);
+
+    res.json({
+      success: true,
+      data: {
+        id: course.id,
+        code: course.code,
+        name: course.name,
+        status: course.status
+      },
+      message: `Course ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`
+    });
+  } catch (error) {
+    logger.error('Toggle course status error:', error);
+    next(error);
+  }
+};
+
+/**
+ * Update course status (set specific status)
+ * PATCH /api/admin/courses/:id/status
+ */
+const updateCourseStatus = async (req, res, next) => {
+  try {
+    const courseId = req.params.id;
+    const { status } = req.body;
+
+    // Validate status
+    if (!status || !['active', 'inactive'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_STATUS',
+          message: 'Status must be either "active" or "inactive"'
+        }
+      });
+    }
+
+    const course = await Course.findByPk(courseId);
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'COURSE_NOT_FOUND',
+          message: 'Course not found'
+        }
+      });
+    }
+
+    await course.update({ status });
+
+    logger.info(`Course ${course.code} status set to ${status} by admin ${req.user.id}`);
+
+    res.json({
+      success: true,
+      data: {
+        id: course.id,
+        code: course.code,
+        name: course.name,
+        status: course.status
+      },
+      message: `Course status updated to ${status} successfully`
+    });
+  } catch (error) {
+    logger.error('Update course status error:', error);
+    next(error);
+  }
+};
+
 module.exports = {
   getAllCourses,
   getCourseById,
   createCourse,
   updateCourse,
   deleteCourse,
-  batchDeleteCourses
+  batchDeleteCourses,
+  toggleCourseStatus,
+  updateCourseStatus
 };

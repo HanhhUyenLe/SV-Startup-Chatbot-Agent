@@ -15,6 +15,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatCardModule } from '@angular/material/card';
 
 import { InstructorService } from '../../../core/services/instructor.service';
 import { MajorService } from '../../../core/services/major.service';
@@ -42,7 +43,8 @@ import { EditInstructorDialogComponent } from './edit-instructor-dialog/edit-ins
     MatDialogModule,
     MatChipsModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatCardModule
   ],
   templateUrl: './instructor-management.component.html',
   styleUrls: ['./instructor-management.component.scss']
@@ -103,7 +105,8 @@ export class InstructorManagementComponent implements OnInit {
   statusOptions = [
     { value: 'active', label: 'Hoạt động' },
     { value: 'inactive', label: 'Không hoạt động' },
-    { value: 'on_leave', label: 'Nghỉ phép' }
+    { value: 'on-leave', label: 'Nghỉ phép' },
+    { value: 'retired', label: 'Đã nghỉ hưu' }
   ];
 
   ngOnInit(): void {
@@ -171,6 +174,25 @@ export class InstructorManagementComponent implements OnInit {
         console.error('Failed to load majors:', error);
       }
     });
+  }
+
+  /**
+   * Helpers for dashboard metrics
+   */
+  get totalInstructors(): number {
+    return this.instructors().length;
+  }
+
+  get activeInstructors(): number {
+    return this.instructors().filter(item => item.status === 'active').length;
+  }
+
+  get onLeaveInstructors(): number {
+    return this.instructors().filter(item => item.status === 'on-leave').length;
+  }
+
+  get partTimeInstructors(): number {
+    return this.instructors().filter(item => item.employment_type === 'part-time').length;
   }
 
   /**
@@ -341,8 +363,10 @@ export class InstructorManagementComponent implements OnInit {
         return 'status-active';
       case 'inactive':
         return 'status-inactive';
-      case 'on_leave':
+      case 'on-leave':
         return 'status-leave';
+      case 'retired':
+        return 'status-retired';
       default:
         return '';
     }

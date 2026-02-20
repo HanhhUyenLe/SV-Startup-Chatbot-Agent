@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,8 @@ import { LoadingService } from '@core/services/loading.service';
 import { NewsService } from '@core/services/news.service';
 import { StudentHomeService as OldStudentHomeService } from '@core/services/student-home.service'; // Old service (profile, schedules, etc)
 import { StudentHomeService } from './student-home.service'; // OLD Dashboard APIs service (student-home endpoints)
-import { StudentDashboardService, WeeklyScheduleResponse, AttendanceResponse, ExamsResponse, TuitionResponse, GradesResponse } from '@core/services/student-dashboard.service'; // 🔥 NEW Real Data Dashboard APIs
+import { StudentDashboardService, WeeklyScheduleResponse, AttendanceResponse, ExamsResponse, TuitionResponse, GradesResponse, DaySchedule } from '@core/services/student-dashboard.service'; // 🔥 NEW Real Data Dashboard APIs
+import { GradesService } from '@core/services/grades.service';
 import { 
   StudentProfile, 
   CourseSchedule, 
@@ -29,6 +30,18 @@ import {
 } from '@shared/models/student-home.model';
 import { User } from '@shared/models/user.model';
 import { News } from '@shared/models/news.model';
+
+type StatTrend = 'up' | 'down';
+
+interface DashboardStatCard {
+  icon: string;
+  label: string;
+  value: string;
+  color: string;
+  description: string;
+  trend?: StatTrend;
+  badge?: string;
+}
 
 /**
  * Student Home Component
@@ -65,6 +78,8 @@ export class StudentHomeComponent implements OnInit {
   private oldStudentHomeService = inject(OldStudentHomeService); // Old APIs
   private studentHomeService = inject(StudentHomeService); // OLD student-home APIs
   private dashboardService = inject(StudentDashboardService); // 🔥 NEW Real Data Dashboard APIs
+  private gradesService = inject(GradesService);
+  private router = inject(Router);
   private loadingService = inject(LoadingService);
 
   // Signals for reactive state
@@ -90,13 +105,44 @@ export class StudentHomeComponent implements OnInit {
   scheduleDisplay = computed(() => {
     const data = this.dashboardSchedule();
     if (!data) return null;
-    
-    // Convert schedule_by_day object to flat array for template
+
+    // Map day keys to metadata (match JS getDay: Sun=0)
+    const dayMeta: Record<string, { index: number; label: string }> = {
+      sunday: { index: 0, label: 'Chủ nhật' },
+      monday: { index: 1, label: 'Thứ 2' },
+      tuesday: { index: 2, label: 'Thứ 3' },
+      wednesday: { index: 3, label: 'Thứ 4' },
+      thursday: { index: 4, label: 'Thứ 5' },
+      friday: { index: 5, label: 'Thứ 6' },
+      saturday: { index: 6, label: 'Thứ 7' }
+    };
+
+    // Flatten and enrich with day info
     const schedules = Object.entries(data.schedule_by_day)
-      .flatMap(([day, classes]) => classes);
-    
+      .flatMap(([dayKey, classes]) => {
+        const meta = dayMeta[dayKey] ?? { index: -1, label: dayKey };
+        return classes.map((c: DaySchedule, idx: number) => ({
+          ...c,
+          day_key: dayKey,
+          day_label: meta.label,
+          day_of_week: meta.index,
+          // Provide a stable id for tracking
+          id: c.id ?? `${dayKey}-${idx}-${c.course_code}-${c.start_time}`,
+          instructor_name: (c as any).instructor_name || c['instructor'] || 'Giảng viên TBD'
+        }));
+      })
+      // Sort by day then time for consistent display
+      .sort((a, b) => {
+        if (a.day_of_week !== b.day_of_week) return a.day_of_week - b.day_of_week;
+        return (a.start_time || '').localeCompare(b.start_time || '');
+      });
+
+    const todayIdx = new Date().getDay(); // 0=Sun
+    const todaySchedules = schedules.filter((s) => s.day_of_week === todayIdx);
+
     return {
-      schedules: schedules,
+      schedules,
+      todaySchedules,
       schedule_by_day: data.schedule_by_day, // Keep original for detailed view
       total_courses: data.total_courses,
       semester: data.semester,
@@ -272,7 +318,7 @@ export class StudentHomeComponent implements OnInit {
   }
 
   // Stats cards configuration (expanded to 5 cards)
-  statsCards = [
+  statsCards: DashboardStatCard[] = [
     {
       icon: 'school',
       label: 'Môn học',
@@ -299,7 +345,7 @@ export class StudentHomeComponent implements OnInit {
     {
       icon: 'grade',
       label: 'GPA',
-      value: '8.5',
+      value: '3.13',
       color: '#2196f3',
       description: 'Điểm trung bình',
       trend: 'up'
@@ -307,7 +353,7 @@ export class StudentHomeComponent implements OnInit {
     {
       icon: 'military_tech',
       label: 'Tín chỉ',
-      value: '120/150',
+      value: '27/120',
       color: '#9c27b0',
       description: 'Đã hoàn thành'
     }
@@ -773,33 +819,62 @@ export class StudentHomeComponent implements OnInit {
 
   /**
    * Load student grades and GPA from REAL DATABASE
-   * GET /api/student/dashboard/grades
+   * Đồng bộ với trang điểm/Kết quả học tập (GradesService)
    */
   loadGradesRealData(): void {
-    this.dashboardService.getStudentGrades().subscribe({
-      next: (data) => {
-        console.log('✅ [REAL DATA] Grades loaded:', data);
-        this.dashboardGrades.set(data);
-        
-        // Update academic stats signal with GPA (using correct property name)
+    this.gradesService.getGrades().subscribe({
+      next: (gradesResp) => {
+        console.log('✅ [REAL DATA] Grades loaded (from grades-v2):', gradesResp);
+        // Lưu để tái sử dụng
+        this.dashboardGrades.set(gradesResp as unknown as GradesResponse);
+
+        const stats = gradesResp.statistics;
+        const cumulativeGPA = stats?.gpa?.cumulativeGPA ?? 0;
+        const totalCredits = stats?.credits?.totalCreditsEarned ?? 0;
+        const totalCourses = stats?.performance?.totalCourses ?? 0;
+        const failedCourses = stats?.performance?.failedCourses ?? 0;
+        const requiredCredits = 150; // chuẩn CTĐT, cố định để % tiến độ ổn định
+        const latestSemesterGPA = gradesResp.semesters?.[0]?.semesterGPA ?? cumulativeGPA;
+        const enrollmentYear = new Date().getFullYear(); // Force year 1 for new student view
+
+        // Map semesters -> semester_history cho dashboard
+        const semester_history = (gradesResp.semesters || []).map((s) => ({
+          semester: s.semesterDisplay || `HK${s.semester}-${s.year}`,
+          total_credits: s.semesterCredits ?? 0,
+          avg_score: s.semesterGPA ?? 0,
+          gpa: s.semesterGPA ?? 0,
+          credits_earned: s.semesterCredits ?? 0,
+          credits_enrolled: s.semesterCredits ?? 0,
+          courses_count: (s.courses || []).length,
+          courses: (s.courses || []).map((c) => ({
+            code: c.courseCode,
+            name: c.courseName,
+            credits: c.credits ?? 0,
+            score: c.overallScore ?? null,
+            grade: c.grade,
+            status: c.passed ? 'passed' : 'failed'
+          }))
+        }));
+
+        // Đồng bộ academicStats với dữ liệu trang điểm
         this.academicStats.set({
-          gpa: data.gpa,
-          gpa_semester: data.gpa,
-          completed_credits: data.total_credits,
+          gpa: cumulativeGPA,
+          gpa_semester: latestSemesterGPA,
+          completed_credits: totalCredits,
           enrolled_credits: 0,
-          total_credits: data.total_credits,
-          required_credits: 120,
-          credits_progress: (data.total_credits / 120) * 100,
-          classification: data.gpa >= 3.6 ? 'Xuất sắc' : data.gpa >= 3.2 ? 'Giỏi' : data.gpa >= 2.5 ? 'Khá' : 'Trung bình',
-          current_semester: 1,
-          total_semesters: 8,
-          enrollment_year: new Date().getFullYear(),
+          total_credits: totalCredits,
+          required_credits: requiredCredits,
+          credits_progress: requiredCredits ? Math.round((totalCredits / requiredCredits) * 100) : 0,
+          classification: cumulativeGPA >= 3.6 ? 'Xuất sắc' : cumulativeGPA >= 3.2 ? 'Giỏi' : cumulativeGPA >= 2.5 ? 'Khá' : 'Trung bình',
+          current_semester: semester_history.length ? semester_history.length : 1,
+          total_semesters: semester_history.length,
+          enrollment_year: enrollmentYear,
           status: 'active',
           course_stats: {
-            total: data.total_courses,
-            completed: data.total_courses,
+            total: totalCourses,
+            completed: totalCourses,
             enrolled: 0,
-            failed: 0,
+            failed: failedCourses,
             retakes: 0
           },
           major: {
@@ -807,8 +882,14 @@ export class StudentHomeComponent implements OnInit {
             code: '',
             faculty: ''
           },
-          semester_history: []
+          semester_history
         });
+
+        // Đồng bộ thẻ thống kê (GPA & tín chỉ)
+        this.updateStatsCardsFromAcademicStats(this.academicStats()!);
+        // Cập nhật số môn ở thẻ đầu tiên (đã hoàn thành)
+        this.statsCards[0].value = `${totalCourses}`;
+        this.statsCards[0].description = 'Môn đã hoàn thành';
       },
       error: (error: any) => {
         console.error('❌ [REAL DATA] Failed to load grades:', error);
@@ -895,8 +976,9 @@ export class StudentHomeComponent implements OnInit {
    * Cập nhật GPA và tín chỉ từ academic stats
    */
   updateStatsCardsFromAcademicStats(stats: AcademicStats): void {
-    // Update GPA card (index 3)
-    this.statsCards[3].value = stats.gpa.toFixed(1);
+    // Update GPA card (index 3) with 2 decimals to match grades page
+    const gpaVal = typeof stats.gpa === 'number' ? stats.gpa : 0;
+    this.statsCards[3].value = gpaVal.toFixed(2);
     
     // Update Credits card (index 4)
     const completedCredits = stats.completed_credits || 0;
@@ -970,7 +1052,11 @@ export class StudentHomeComponent implements OnInit {
   /**
    * Format date to Vietnamese format
    */
-  formatDate(date: Date | string): string {
+  formatDate(date?: Date | string): string {
+    if (!date) {
+      return 'Đang cập nhật';
+    }
+
     return new Date(date).toLocaleDateString('vi-VN', {
       day: '2-digit',
       month: '2-digit',
@@ -983,6 +1069,37 @@ export class StudentHomeComponent implements OnInit {
    */
   reloadNews(): void {
     this.loadLatestNews();
+  }
+
+  /**
+   * Navigate to schedule view
+   */
+  openSchedule(): void {
+    this.router.navigateByUrl('/student/schedule');
+  }
+
+  /**
+   * Navigate to support/chat page
+   */
+  openSupport(): void {
+    this.router.navigateByUrl('/student/chat');
+  }
+
+  /**
+   * Navigate to a route from quick actions
+   */
+  navigate(route?: string): void {
+    if (!route) {
+      return;
+    }
+    this.router.navigateByUrl(route);
+  }
+
+  /**
+   * Navigate to the detailed progress / grades page
+   */
+  openProgress(): void {
+    this.router.navigateByUrl('/student/grades');
   }
 
   /**

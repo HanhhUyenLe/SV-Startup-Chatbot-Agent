@@ -64,6 +64,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         } else if (error.status === 404) {
           // Not Found
           errorMessage = 'Không tìm thấy dữ liệu yêu cầu.';
+        } else if (error.status === 409) {
+          // Conflict - Business logic error (e.g., cannot delete with dependencies)
+          errorMessage = error.error?.error?.message || error.error?.message || 'Xung đột dữ liệu.';
         } else if (error.status === 500) {
           // Server Error
           errorMessage = 'Lỗi máy chủ. Vui lòng thử lại sau.';
@@ -76,11 +79,15 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
       
-      console.error('HTTP Error:', {
-        status: error.status,
-        message: errorMessage,
-        error: error.error
-      });
+      // Only log unexpected errors (not business logic errors like 409)
+      const isBusinessError = [400, 401, 403, 404, 409].includes(error.status);
+      if (!isBusinessError) {
+        console.error('HTTP Error:', {
+          status: error.status,
+          message: errorMessage,
+          error: error.error
+        });
+      }
       
       return throwError(() => new Error(errorMessage));
     })

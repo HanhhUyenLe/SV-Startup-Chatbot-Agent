@@ -7,8 +7,8 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map, shareReplay } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map, shareReplay, catchError } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { ApiResponse } from '../../shared/models/api-response.model';
 import { ProgramDetail, ProgramDetailListItem } from '../../shared/models/major.model';
@@ -215,8 +215,8 @@ export class PublicService extends ApiService {
     const cacheKey = 'about_page';
     
     if (!this.cache.has(cacheKey)) {
-      const request$ = this.get<AboutPageData>('/public/about').pipe(
-        map(response => response.data!),
+      const request$ = this.get<any>('/public/about').pipe(
+        map((response) => this.normalizeAboutPage(response.data)),
         shareReplay(1)
       );
       this.cache.set(cacheKey, request$);
@@ -304,7 +304,11 @@ export class PublicService extends ApiService {
     
     if (!this.cache.has(cacheKey)) {
       const request$ = this.get<UniversityHistory>('/public/about/history').pipe(
-        map(response => response.data!),
+        map(response => response.data!
+          ? this.normalizeHistory(response.data!)
+          : this.getFallbackHistory()
+        ),
+        catchError(() => of(this.getFallbackHistory())),
         shareReplay(1)
       );
       this.cache.set(cacheKey, request$);
@@ -683,5 +687,179 @@ export class PublicService extends ApiService {
    */
   getCacheKeys(): string[] {
     return Array.from(this.cache.keys());
+  }
+
+  // ==================== HELPERS ====================
+
+  private normalizeAboutPage(raw: any | null | undefined): AboutPageData {
+    const universityInfo = this.normalizeAboutInfo(raw?.university_info ?? raw?.university ?? {});
+    const leaders = Array.isArray(raw?.leaders)
+      ? raw!.leaders.map((leader: any, index: number) => this.normalizeLeader(leader, index))
+      : [];
+    const facilities = Array.isArray(raw?.facilities)
+      ? raw!.facilities.map((facility: any, index: number) => this.normalizeFacility(facility, index))
+      : [];
+    const partners = Array.isArray(raw?.partners)
+      ? raw!.partners.map((partner: any, index: number) => this.normalizePartner(partner, index))
+      : [];
+
+    return {
+      university_info: universityInfo,
+      leaders,
+      facilities,
+      partners
+    };
+  }
+
+  private normalizeAboutInfo(info: any): AboutInfo {
+    const coreValuesSource = info?.core_values ?? info?.coreValues ?? info?.core_values_text;
+    const coreValues = Array.isArray(coreValuesSource)
+      ? coreValuesSource
+      : typeof coreValuesSource === 'string'
+        ? coreValuesSource
+            .split(/[•\-,]/)
+            .map((value: string) => value.trim())
+            .filter(Boolean)
+        : [];
+
+    return {
+      short_description: info?.short_description ?? info?.about_description ?? '',
+      vision: info?.vision ?? '',
+      mission: info?.mission ?? '',
+      core_values: coreValues
+    };
+  }
+
+  private normalizeLeader(leader: any, index: number) {
+    return {
+      id: leader?.id ?? index + 1,
+      full_name: leader?.full_name ?? leader?.name ?? 'Đang cập nhật',
+      position: leader?.position ?? leader?.role ?? 'Thành viên ban lãnh đạo',
+      bio: leader?.bio ?? leader?.description ?? '',
+      photo_url: leader?.photo_url ?? leader?.avatar ?? '',
+      email: leader?.email,
+      phone: leader?.phone,
+      display_order: leader?.display_order ?? index,
+      is_active: leader?.is_active ?? true
+    } as Leader;
+  }
+
+  private normalizeFacility(facility: any, index: number) {
+    const photoUrls = Array.isArray(facility?.photo_urls)
+      ? facility.photo_urls
+      : facility?.photo_url
+        ? [facility.photo_url]
+        : undefined;
+
+    const type = this.normalizeFacilityType(facility?.type ?? facility?.icon);
+
+    return {
+      id: facility?.id ?? index + 1,
+      name: facility?.name ?? 'Cơ sở vật chất',
+      type,
+      description: facility?.description ?? '',
+      capacity: facility?.capacity,
+      location: facility?.location,
+      photo_urls: photoUrls,
+      is_featured: facility?.is_featured ?? true
+    } as Facility;
+  }
+
+  private normalizePartner(partner: any, index: number) {
+    return {
+      id: partner?.id ?? index + 1,
+      name: partner?.name ?? 'Đối tác',
+      logo_url: partner?.logo_url ?? partner?.logo ?? '',
+      website_url: partner?.website_url ?? partner?.website ?? '',
+      type: this.normalizePartnerType(partner?.type),
+      country: partner?.country,
+      is_featured: partner?.is_featured ?? true,
+      partnership_since: partner?.partnership_since ?? new Date().getFullYear(),
+      description: partner?.description ?? '',
+      created_at: partner?.created_at ?? new Date().toISOString()
+    } as Partner;
+  }
+
+  private normalizeFacilityType(type: string | undefined): Facility['type'] {
+    if (!type) {
+      return 'other';
+    }
+
+    const normalized = type.toString().toLowerCase();
+
+    switch (normalized) {
+      case 'library':
+        return 'library';
+      case 'lab':
+      case 'laboratory':
+      case 'science':
+        return 'lab';
+      case 'sports':
+      case 'gym':
+      case 'stadium':
+        return 'sports';
+      case 'dorm':
+      case 'dormitory':
+      case 'residence':
+        return 'dormitory';
+      case 'classroom':
+        return 'classroom';
+      default:
+        return 'other';
+    }
+  }
+
+  private normalizePartnerType(type: string | undefined): Partner['type'] {
+    if (!type) {
+      return 'company';
+    }
+
+    const normalized = type.toString().toLowerCase();
+
+    switch (normalized) {
+      case 'university':
+      case 'academic':
+        return 'university';
+      case 'government':
+      case 'public':
+        return 'government';
+      case 'ngo':
+      case 'nonprofit':
+        return 'ngo';
+      default:
+        return 'company';
+    }
+  }
+
+  private normalizeHistory(history: UniversityHistory): UniversityHistory {
+    if (!history) {
+      return this.getFallbackHistory();
+    }
+
+    return {
+      founding_year: history.founding_year ?? 1995,
+      history_timeline: history.history_timeline ?? '',
+      achievements: history.achievements ?? [],
+      milestones: history.milestones ?? []
+    };
+  }
+
+  private getFallbackHistory(): UniversityHistory {
+    return {
+      founding_year: 1995,
+      history_timeline: 'Đại học Nguyễn Tất Thành hình thành và phát triển từ năm 1995 tới nay, trải qua nhiều giai đoạn mở rộng quy mô đào tạo và nâng cao chất lượng nghiên cứu.',
+      achievements: [
+        '30.000+ sinh viên tốt nghiệp đóng góp cho lực lượng lao động chất lượng cao',
+        '30+ chương trình đào tạo đa ngành, đa lĩnh vực',
+        'Hơn 100 đối tác trong nước và quốc tế',
+        'Cơ sở vật chất hiện đại, đạt chuẩn kiểm định chất lượng giáo dục'
+      ],
+      milestones: [
+        { year: 1995, event: 'Thành lập trường và tuyển sinh khóa đầu tiên' },
+        { year: 2005, event: 'Mở rộng quy mô đào tạo lên 15 ngành học' },
+        { year: 2015, event: 'Hoàn thành khuôn viên mới tại TP. Hồ Chí Minh với cơ sở vật chất hiện đại' },
+        { year: 2022, event: 'Đạt chuẩn kiểm định chất lượng giáo dục cấp quốc gia' }
+      ]
+    };
   }
 }

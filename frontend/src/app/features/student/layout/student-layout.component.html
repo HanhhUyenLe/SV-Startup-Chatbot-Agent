@@ -3,9 +3,7 @@
   [brand]="brand"
   [navigation]="menuItems"
   [user]="userInfo()"
-  [notifications]="notificationCount()"
   (logout)="logout()"
-  (notificationClick)="goToNotifications()"
 >
   <section class="student-shell__content">
     <div *ngIf="isLoadingUser()" class="loading-container">

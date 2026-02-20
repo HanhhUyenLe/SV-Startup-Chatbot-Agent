@@ -18,6 +18,8 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatCardModule } from '@angular/material/card';
+import { MatTabsModule } from '@angular/material/tabs';
 
 // Services
 import { HttpClient } from '@angular/common/http';
@@ -77,7 +79,9 @@ interface ApiResponse<T> {
     MatDialogModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatDividerModule
+    MatDividerModule,
+    MatCardModule,
+    MatTabsModule
   ],
   templateUrl: './news-management.component.html',
   styleUrls: ['./news-management.component.scss']
@@ -123,6 +127,58 @@ export class NewsManagementComponent implements OnInit {
   ];
 
   private apiUrl = environment.apiUrl;
+
+  // Detail view
+  detailNews: News | null = null;
+  isDetailOpen = false;
+  detailLoading = false;
+
+  get totalNews(): number {
+    return this.totalItems || this.dataSource.length;
+  }
+
+  openDetail(news: News): void {
+    this.detailNews = news;
+    this.isDetailOpen = true;
+  }
+
+
+  get visibleNews(): number {
+    return this.dataSource.length;
+  }
+
+  get publishedNews(): number {
+    return this.dataSource.filter(item => item.status === 'published').length;
+  }
+
+  get draftNews(): number {
+    return this.dataSource.filter(item => item.status === 'draft').length;
+  }
+
+  get archivedNews(): number {
+    return this.dataSource.filter(item => item.status === 'archived').length;
+  }
+
+  get publishedPercentage(): number {
+    const total = this.visibleNews;
+    return total ? (this.publishedNews / total) * 100 : 0;
+  }
+
+  get totalViews(): number {
+    return this.dataSource.reduce((sum, news) => sum + (news.view_count || 0), 0);
+  }
+
+  get averageViews(): number {
+    const total = this.visibleNews;
+    return total ? this.totalViews / total : 0;
+  }
+
+  get latestPublished(): Date | null {
+    const publishedDates = this.dataSource
+      .filter(item => item.status === 'published' && item.published_at)
+      .map(item => new Date(item.published_at as any));
+    return publishedDates.length ? new Date(Math.max(...publishedDates.map(date => date.getTime()))) : null;
+  }
 
   ngOnInit(): void {
     this.loadNews();
@@ -238,7 +294,31 @@ export class NewsManagementComponent implements OnInit {
    * View news detail
    */
   viewNews(news: News): void {
-    this.router.navigate(['/admin/news', news.id]);
+    this.detailLoading = true;
+    setTimeout(() => (this.isDetailOpen = true));
+
+    const token = localStorage.getItem(environment.jwtTokenKey);
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+
+    this.http.get<ApiResponse<News>>(`${this.apiUrl}/news/${news.id}`, { headers }).subscribe({
+      next: (response) => {
+        setTimeout(() => {
+          if (response.success && response.data) {
+            this.detailNews = response.data;
+          } else {
+            this.detailNews = news;
+          }
+          this.detailLoading = false;
+        });
+      },
+      error: () => {
+        setTimeout(() => {
+          this.detailNews = news;
+          this.detailLoading = false;
+          this.toastr.error('Không tải được nội dung chi tiết', 'Lỗi');
+        });
+      }
+    });
   }
 
   /**
@@ -311,5 +391,10 @@ export class NewsManagementComponent implements OnInit {
   formatDate(date: Date | string | undefined): string {
     if (!date) return '-';
     return new Date(date).toLocaleDateString('vi-VN');
+  }
+
+  closeDetail(): void {
+    this.detailNews = null;
+    this.isDetailOpen = false;
   }
 }

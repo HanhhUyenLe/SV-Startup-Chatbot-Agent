@@ -1,227 +1,217 @@
-<div class="chat-container">
-  <!-- Sidebar for chat history -->
-  <mat-sidenav-container class="chat-sidenav-container">
-    <mat-sidenav #sidenav [opened]="sidebarOpen()" mode="side" position="start" class="chat-sidebar">
-      <div class="sidebar-header">
-        <h2>
+<div class="chat-page">
+  <div class="assistant-shell">
+    <div class="assistant-actions">
+      <div class="actions-left">
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Lịch sử trò chuyện"
+          [matMenuTriggerFor]="historyMenu"
+          [matBadge]="sessions().length"
+          matBadgeColor="accent"
+          matBadgeHidden="sessions().length === 0"
+        >
           <mat-icon>history</mat-icon>
-          Lịch sử trò chuyện
-        </h2>
+        </button>
+
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Tạo phiên mới"
+          type="button"
+          (click)="startNewSession()"
+        >
+          <mat-icon>add_comment</mat-icon>
+        </button>
       </div>
 
-      <mat-divider></mat-divider>
+      <div class="actions-right">
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Xuất hội thoại"
+          type="button"
+          (click)="exportConversation()"
+          [disabled]="messages().length === 0"
+        >
+          <mat-icon>download</mat-icon>
+        </button>
 
-      <mat-list class="sessions-list">
-        @if (sessions().length === 0) {
-          <mat-list-item>
-            <div class="no-sessions">
-              <mat-icon>chat_bubble_outline</mat-icon>
-              <p>Chưa có cuộc trò chuyện nào</p>
-            </div>
-          </mat-list-item>
+        <button
+          mat-icon-button
+          class="action-btn warn"
+          matTooltip="Xóa hội thoại"
+          type="button"
+          (click)="clearConversation()"
+          [disabled]="messages().length === 0"
+        >
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <section class="assistant-hero">
+      <div class="assistant-illustration">
+        <mat-icon>smart_toy</mat-icon>
+      </div>
+      <h1>NTTU Assistant</h1>
+      <p>Chào {{ userDisplayName }}! Hôm nay bạn muốn khám phá điều gì nè? ✨</p>
+    </section>
+
+    <section class="conversation-panel">
+      <div class="messages-container" #messageContainer>
+        @if (isLoading()) {
+          <div class="loading-state">
+            <mat-spinner diameter="48"></mat-spinner>
+            <p>Đang tải hội thoại...</p>
+          </div>
         } @else {
-          @for (session of sessions(); track session.session_id) {
-            <mat-list-item 
-              class="session-item"
-              [class.active]="session.session_id === currentSessionId()"
-              (click)="loadSession(session.session_id)">
-              <div matListItemTitle class="session-title">
-                <mat-icon>chat</mat-icon>
-                <span>{{ session.title }}</span>
+          <div class="messages-list" [class.empty]="messages().length === 0">
+            @if (messages().length === 0) {
+              <div class="empty-state">
+                <h2>Bắt đầu trò chuyện</h2>
+                <p>Đặt câu hỏi về lịch học, học phí, thủ tục hay bất kỳ điều gì bạn đang quan tâm.</p>
               </div>
-              <div matListItemLine class="session-meta">
-                <small>{{ session.created_at | date:'short' }}</small>
-                <span 
-                  class="message-badge"
-                  [matBadge]="session.message_count" 
-                  matBadgeColor="primary" 
-                  matBadgeSize="small">
-                </span>
-              </div>
-              <button 
-                mat-icon-button 
-                matListItemMeta
-                (click)="deleteSession(session.session_id, $event)"
-                matTooltip="Xóa cuộc trò chuyện">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </mat-list-item>
-            <mat-divider></mat-divider>
-          }
-        }
-      </mat-list>
-    </mat-sidenav>
+            }
 
-    <!-- Main chat content -->
-    <mat-sidenav-content>
-      <div class="chat-content">
-        <!-- Header -->
-        <div class="chat-header">
-          <button 
-            mat-icon-button 
-            (click)="toggleSidebar()"
-            matTooltip="Lịch sử trò chuyện">
-            <mat-icon [matBadge]="sessions().length" matBadgeColor="accent" matBadgeSize="small">
-              history
-            </mat-icon>
-          </button>
-
-          <div class="header-title">
-            <mat-icon color="primary">smart_toy</mat-icon>
-            <h1>Trợ lý AI NTT</h1>
-          </div>
-
-          <div class="header-actions">
-            <button 
-              mat-icon-button 
-              (click)="exportConversation()"
-              [disabled]="messages().length === 0"
-              matTooltip="Xuất hội thoại">
-              <mat-icon>download</mat-icon>
-            </button>
-            
-            <button 
-              mat-icon-button 
-              (click)="clearConversation()"
-              [disabled]="messages().length === 0"
-              matTooltip="Xóa hội thoại">
-              <mat-icon>delete_sweep</mat-icon>
-            </button>
-          </div>
-        </div>
-
-        <mat-divider></mat-divider>
-
-        <!-- Messages Container -->
-        <div class="messages-container" #messageContainer>
-          @if (isLoading()) {
-            <div class="loading-state">
-              <mat-spinner diameter="50"></mat-spinner>
-              <p>Đang tải...</p>
-            </div>
-          } @else {
-            <div class="messages-list">
-              @for (msg of messages(); track msg.id) {
-                <div 
-                  class="message-wrapper"
-                  [class.user-message]="msg.is_user"
-                  [class.bot-message]="!msg.is_user">
-                  
-                  <!-- Avatar -->
-                  <div class="message-avatar">
-                    @if (msg.is_user) {
-                      <mat-icon color="primary">person</mat-icon>
-                    } @else {
-                      <mat-icon color="accent">smart_toy</mat-icon>
-                    }
-                  </div>
-
-                  <!-- Message Content -->
-                  <div class="message-content">
-                    <div class="message-header">
-                      <span class="message-sender">
-                        {{ msg.is_user ? 'Bạn' : 'Trợ lý AI' }}
-                      </span>
-                      <span class="message-time">
-                        {{ msg.timestamp | date:'short' }}
-                      </span>
-                    </div>
-
-                    <!-- User message: plain text -->
-                    @if (msg.is_user) {
-                      <div class="message-text user-text">
-                        {{ msg.message }}
-                      </div>
-                    }
-                    
-                    <!-- Bot message: Markdown rendered -->
-                    @else {
-                      <div class="message-text bot-text">
-                        <markdown [data]="msg.message"></markdown>
-                      </div>
-                    }
-
-                    <!-- Copy button -->
-                    <button 
-                      mat-icon-button 
-                      class="copy-button"
-                      (click)="copyMessage(msg.message)"
-                      matTooltip="Sao chép">
-                      <mat-icon>content_copy</mat-icon>
-                    </button>
-                  </div>
-                </div>
-              }
-
-              <!-- Typing indicator -->
-              @if (isTyping()) {
-                <div class="message-wrapper bot-message typing-indicator">
-                  <div class="message-avatar">
+            @for (msg of messages(); track msg.id) {
+              <div
+                class="message-wrapper"
+                [class.user-message]="msg.is_user"
+                [class.bot-message]="!msg.is_user"
+              >
+                <div class="message-avatar">
+                  @if (msg.is_user) {
+                    <mat-icon color="primary">person</mat-icon>
+                  } @else {
                     <mat-icon color="accent">smart_toy</mat-icon>
+                  }
+                </div>
+
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-sender">
+                      {{ msg.is_user ? 'Bạn' : 'Trợ lý AI' }}
+                    </span>
+                    <span class="message-time">
+                      {{ msg.timestamp | date: 'short' }}
+                    </span>
                   </div>
-                  <div class="message-content">
-                    <div class="typing-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
+
+                  @if (msg.is_user) {
+                    <div class="message-text user-text">
+                      {{ msg.message }}
                     </div>
+                  } @else {
+                    <div class="message-text bot-text">
+                      <markdown [data]="msg.message"></markdown>
+                    </div>
+                  }
+
+                  <button
+                    mat-icon-button
+                    class="copy-button"
+                    type="button"
+                    (click)="copyMessage(msg.message)"
+                    matTooltip="Sao chép"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (isTyping()) {
+              <div class="message-wrapper bot-message typing-indicator">
+                <div class="message-avatar">
+                  <mat-icon color="accent">smart_toy</mat-icon>
+                </div>
+                <div class="message-content">
+                  <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
                   </div>
                 </div>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Input Area -->
-        <div class="input-area">
-          <mat-divider></mat-divider>
-          
-          <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="chat-form">
-            <mat-form-field appearance="outline" class="message-input-field">
-              <mat-label>Nhập tin nhắn...</mat-label>
-              <textarea 
-                matInput
-                #messageInput
-                formControlName="message"
-                rows="3"
-                maxlength="1000"
-                placeholder="Hỏi tôi về trường NTT, tìm trọ, xem xe buýt..."
-                (keydown)="onKeyPress($event)"
-                [disabled]="isSending()"></textarea>
-              <mat-hint align="end">{{ chatForm.value.message?.length || 0 }}/1000</mat-hint>
-              
-              @if (chatForm.get('message')?.hasError('required')) {
-                <mat-error>Vui lòng nhập tin nhắn</mat-error>
-              }
-              @if (chatForm.get('message')?.hasError('maxlength')) {
-                <mat-error>Tin nhắn không được vượt quá 1000 ký tự</mat-error>
-              }
-            </mat-form-field>
-
-            <button 
-              mat-fab 
-              color="primary"
-              type="submit"
-              class="send-button"
-              [disabled]="chatForm.invalid || isSending()"
-              matTooltip="Gửi (Enter)">
-              @if (isSending()) {
-                <mat-spinner diameter="24"></mat-spinner>
-              } @else {
-                <mat-icon>send</mat-icon>
-              }
-            </button>
-          </form>
-
-          <div class="input-hints">
-            <small>
-              <mat-icon inline>lightbulb</mat-icon>
-              <strong>Gợi ý:</strong> 
-              Nhấn <kbd>Enter</kbd> để gửi, <kbd>Shift + Enter</kbd> để xuống dòng
-            </small>
+              </div>
+            }
           </div>
+        }
+      </div>
+    </section>
+
+    <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="input-form">
+      <div class="input-shell" [class.disabled]="isSending()">
+        <textarea
+          #messageInput
+          formControlName="message"
+          rows="3"
+          maxlength="1000"
+          placeholder="Nhập tin nhắn..."
+          (keydown)="onKeyPress($event)"
+          [disabled]="isSending()"
+        ></textarea>
+
+        <div class="input-shell__actions">
+          <span class="input-counter">{{ chatForm.value.message?.length || 0 }}/1000</span>
+          <button
+            mat-icon-button
+            color="primary"
+            type="submit"
+            class="send-button"
+            [disabled]="chatForm.invalid || isSending()"
+            matTooltip="Gửi (Enter)"
+          >
+            @if (isSending()) {
+              <mat-spinner diameter="22"></mat-spinner>
+            } @else {
+              <mat-icon>send</mat-icon>
+            }
+          </button>
         </div>
       </div>
-    </mat-sidenav-content>
-  </mat-sidenav-container>
+
+      @if (chatForm.get('message')?.hasError('required') && chatForm.get('message')?.touched) {
+        <div class="input-error">Vui lòng nhập tin nhắn</div>
+      }
+      @if (chatForm.get('message')?.hasError('maxlength')) {
+        <div class="input-error">Tin nhắn không được vượt quá 1000 ký tự</div>
+      }
+    </form>
+
+    <div class="input-hints">
+      <mat-icon inline>tips_and_updates</mat-icon>
+      <span>
+        Nhấn <kbd>Enter</kbd> để gửi &bull; <kbd>Shift</kbd> + <kbd>Enter</kbd> để xuống dòng
+      </span>
+    </div>
+  </div>
+
+  <mat-menu #historyMenu="matMenu" class="history-menu">
+    @if (sessions().length === 0) {
+      <button mat-menu-item disabled>Chưa có cuộc trò chuyện</button>
+    } @else {
+      @for (session of sessions(); track session.session_id) {
+        <button mat-menu-item (click)="loadSession(session.session_id)">
+          <div class="history-item">
+            <div class="history-item__text">
+              <span class="title">{{ session.title }}</span>
+              <span class="time">{{ session.created_at | date: 'short' }}</span>
+            </div>
+            <div class="history-item__meta">
+              <mat-icon>chat</mat-icon>
+              <span>{{ session.message_count }}</span>
+            </div>
+            <mat-icon
+              class="history-item__delete"
+              matTooltip="Xóa cuộc trò chuyện"
+              (click)="deleteSession(session.session_id, $event)"
+            >
+              delete_outline
+            </mat-icon>
+          </div>
+        </button>
+      }
+    }
+  </mat-menu>
 </div>

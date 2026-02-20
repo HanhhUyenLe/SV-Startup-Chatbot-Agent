@@ -95,11 +95,11 @@
                 <mat-icon>school</mat-icon>
               </div>
               <div class="path-card__content">
-                <div class="path-card__title">{{ program.major_name }}</div>
-                <p>{{ program.faculty_name }}</p>
+                <div class="path-card__title" style="color: #000000;">{{ program.major_name }}</div>
+                <p style="color: #000000;">{{ program.faculty_name }}</p>
                 <div class="path-card__meta">
-                  <span>{{ program.degree_type }}</span>
-                  <span>{{ program.duration }}</span>
+                  <span style="color: #000000;">{{ program.degree_type }}</span>
+                  <span style="color: #000000;">{{ program.duration }}</span>
                 </div>
               </div>
             </article>
@@ -119,23 +119,31 @@
     <p class="eyebrow">Trusted by industry</p>
     <h2>Kết nối với doanh nghiệp & tổ chức giáo dục</h2>
   </div>
-  <div class="partner-logos">
-    @if (partners().length > 0) {
-      @for (partner of partners(); track partner.name) {
+  @if (partners().length > 0) {
+    <div class="partner-logos">
+      @for (partner of partners(); track partner.id) {
         <div class="partner-logo" [attr.aria-label]="partner.name">
-          <img [src]="partner.logo_url" [alt]="partner.name" loading="lazy" />
+          <img
+            loading="lazy"
+            [src]="partner.logo_url || placeholderLogo"
+            [alt]="partner.name"
+            (error)="onPartnerLogoError(partner.id)">
         </div>
       }
-    } @else {
-      <span class="partner-placeholder">Đang cập nhật danh sách đối tác...</span>
-    }
-  </div>
+    </div>
+  } @else {
+    <div class="partner-logos">
+      <div class="partner-logo" aria-label="NTT Partner">
+        <img loading="lazy" [src]="placeholderLogo" alt="NTT Partner">
+      </div>
+    </div>
+  }
 </section>
 
 <section class="categories">
   <div class="section-heading">
     <p class="eyebrow">Ngành đào tạo</p>
-    <h2>Ngành học nổi bật trên hệ thống</h2>
+    <h2>Ngành học nổi bật trong trường</h2>
     <p>Dữ liệu lấy trực tiếp từ danh mục chương trình đào tạo của NTT.</p>
   </div>
   @if (featuredPrograms().length > 0) {
@@ -295,7 +303,7 @@
   <div class="section-heading">
     <p class="eyebrow">Community voices</p>
     @if (stats(); as landingStats) {
-      <h2>{{ landingStats.total_students | number:'1.0-0':'vi-VN' }} sinh viên đang chia sẻ trải nghiệm</h2>
+      <h2> Sinh viên chia sẻ trải nghiệm</h2>
     } @else {
       <h2>Lắng nghe cộng đồng sinh viên NTT</h2>
     }
@@ -309,7 +317,10 @@
         <div class="testimonial-author">
           <div class="avatar">
             @if (current.photo_url) {
-              <img [src]="current.photo_url" [alt]="current.student_name" />
+              <img 
+                [src]="current.photo_url" 
+                [alt]="current.student_name"
+                (error)="onImageError($event)" />
             } @else {
               <mat-icon>person</mat-icon>
             }
@@ -384,7 +395,7 @@
   }
 </section>
 
-<section class="cta">
+<section class="cta" style="margin-bottom: 40px;">
   <div class="cta__content">
     <div>
       <p class="eyebrow">Ready to begin?</p>
@@ -401,5 +412,3 @@
     </div>
   </div>
 </section>
-
-<app-chatbot-widget />

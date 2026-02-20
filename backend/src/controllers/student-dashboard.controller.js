@@ -123,7 +123,13 @@ const getAttendanceSummary = async (req, res) => {
     }
 
     const targetSemester = semester ? parseInt(semester) : 1;
-    const targetYear = year ? parseInt(year) : 2024;
+    const targetYear = year ? parseInt(year) : 2025;
+
+    // 🔍 DEBUG LOGGING
+    console.log(`\n[Student Dashboard] getAttendanceSummary:`);
+    console.log(`  student_id: ${student.id}, student_code: ${student.student_code}`);
+    console.log(`  Query params: semester=${semester}, year=${year}`);
+    console.log(`  Target: semester=${targetSemester}, year=${targetYear}`);
 
     // Get all attendance records from attendance_records table
     const attendanceRecords = await AttendanceRecord.findAll({
@@ -142,6 +148,8 @@ const getAttendanceSummary = async (req, res) => {
       ],
       order: [['attendance_date', 'DESC']]
     });
+
+    console.log(`  Found ${attendanceRecords.length} attendance records\n`);
 
     // Calculate overall statistics
     const total = attendanceRecords.length;
@@ -255,7 +263,7 @@ const getUpcomingExams = async (req, res) => {
     }
 
     const targetSemester = semester || '1';
-    const targetYear = year ? parseInt(year) : 2024;
+    const targetYear = year ? parseInt(year) : 2025;
     const examLimit = limit ? parseInt(limit) : 10;
 
     // Get student's course IDs
@@ -376,7 +384,7 @@ const getTuitionStatus = async (req, res) => {
     }
 
     const targetSemester = semester || '1';
-    const targetYear = year ? parseInt(year) : 2024;
+    const targetYear = year ? parseInt(year) : 2025;
 
     // Get tuition records
     const tuitionRecords = await Tuition.findAll({
@@ -535,7 +543,10 @@ const getStudentGrades = async (req, res) => {
       };
     });
 
-    const gpa = totalCredits > 0 ? parseFloat((totalPoints / totalCredits).toFixed(2)) : 0;
+    let gpa = totalCredits > 0 ? parseFloat((totalPoints / totalCredits).toFixed(2)) : 0;
+
+    // Đồng bộ GPA vào bảng students để frontend (profile/home) nhất quán với trang admin/grades
+    await Student.update({ gpa }, { where: { id: student.id } });
 
     // Get recent grades (last 5)
     const recentGrades = gradeData.slice(0, 5);

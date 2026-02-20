@@ -8,6 +8,7 @@ Quản lý và điều phối 2 AI Agent con: AgentTrọ và AgentBus
 import uuid
 import json
 import logging
+import asyncio
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 from enum import Enum
@@ -18,6 +19,18 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# Import AgentTro
+try:
+    from agents.agent_tro import AgentTro
+    AGENT_TRO_AVAILABLE = True
+except ImportError:
+    try:
+        from agent_tro import AgentTro
+        AGENT_TRO_AVAILABLE = True
+    except ImportError:
+        AGENT_TRO_AVAILABLE = False
+        logger.warning("AgentTro not available")
 
 
 class IntentType(Enum):
@@ -145,9 +158,11 @@ class IntentClassifier:
         
         # Extract price (max)
         price_patterns = [
-            r'dưới\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ)',
-            r'(?:giá\s*)?(?:max|tối đa|không quá)\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ)',
-            r'(\d+(?:\.\d+)?)\s*(triệu|tr|củ)\s*(?:trở xuống|trở lại|trở về)',
+            r'dưới\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ|k)',
+            r'(?:giá\s*)?(?:max|tối đa|không quá)\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ|k)',
+            r'(\d+(?:\.\d+)?)\s*(triệu|tr|củ|k)\s*(?:trở xuống|trở lại|trở về)',
+            r'giá\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ|k)',  # NEW: "giá 3 triệu"
+            r'khoảng\s*(\d+(?:\.\d+)?)\s*(triệu|tr|củ|k)',  # NEW: "khoảng 3 triệu"
         ]
         
         for pattern in price_patterns:
@@ -161,6 +176,8 @@ class IntentClassifier:
                     params['max_price'] = int(price_value * 1_000_000)
                 elif unit == 'củ':
                     params['max_price'] = int(price_value * 100_000)
+                elif unit == 'k':
+                    params['max_price'] = int(price_value * 1000)
                 break
         
         # Extract price range (from X to Y)
@@ -257,8 +274,19 @@ class MasterAgent:
         # Task storage (in-memory for now, will use DB later)
         self.tasks: Dict[str, Task] = {}
         
-        # Agents (will be initialized later)
-        self.agent_tro = None
+        # Rate limiting: track last request time per session
+        self.last_request_time: Dict[str, float] = {}
+        self.min_request_interval = 1.5  # Tối thiểu 1.5 giây giữa các request
+        
+        # Initialize AgentTro if available
+        if AGENT_TRO_AVAILABLE:
+            self.agent_tro = AgentTro()
+            logger.info("✅ AgentTro initialized")
+        else:
+            self.agent_tro = None
+            logger.warning("⚠️ AgentTro not available")
+        
+        # AgentBus (will be initialized later)
         self.agent_bus = None
         
         logger.info("MasterAgent initialized")
@@ -274,7 +302,22 @@ class MasterAgent:
         Returns:
             Dict chứa response
         """
+        import time
+        
         logger.info(f"Processing user input: {user_input[:100]}...")
+        
+        # Rate limiting check
+        if session_id:
+            current_time = time.time()
+            last_time = self.last_request_time.get(session_id, 0)
+            time_since_last = current_time - last_time
+            
+            if time_since_last < self.min_request_interval:
+                wait_time = self.min_request_interval - time_since_last
+                logger.warning(f"⏳ Rate limiting: session {session_id[:8]} needs to wait {wait_time:.1f}s")
+                time.sleep(wait_time)
+            
+            self.last_request_time[session_id] = time.time()
         
         # Classify intent
         intent = self.classifier.classify(user_input)
@@ -306,9 +349,11 @@ class MasterAgent:
         
         # Extract parameters
         params = self.classifier.extract_rental_params(user_input)
+        logger.info(f"Extracted rental params: {params}")
         
         # Validate params
         if not params.get('district') and not params.get('max_price'):
+            logger.warning("Validation failed: no district or max_price")
             return {
                 "success": False,
                 "intent": "rental_search",
@@ -320,19 +365,105 @@ class MasterAgent:
         task = Task(IntentType.RENTAL_SEARCH, params)
         self.tasks[task.id] = task
         
-        # TODO: Dispatch to AgentTrọ (will implement later)
-        # For now, return mock response
-        logger.info(f"Created rental search task: {task.id}")
+        # Call AgentTro if available
+        if self.agent_tro is None:
+            logger.error("AgentTro not initialized")
+            return {
+                "success": False,
+                "intent": "rental_search",
+                "message": "Chức năng tìm phòng trọ tạm thời không khả dụng.",
+                "error": "AgentTro not available"
+            }
         
-        return {
-            "success": True,
-            "intent": "rental_search",
-            "task_id": task.id,
-            "message": f"Đang tìm kiếm phòng trọ {params.get('district', 'TP.HCM')}...",
-            "params": params,
-            "status": "pending",
-            "note": "AgentTrọ chưa được tích hợp. Sẽ triển khai trong bước tiếp theo."
-        }
+        try:
+            # Run async scraping in event loop
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            
+            # Call search_rentals with extracted params (NO user_query parameter!)
+            result = loop.run_until_complete(
+                self.agent_tro.search_rentals(
+                    district=params.get('district'),
+                    min_price=params.get('min_price'),
+                    max_price=params.get('max_price'),
+                    min_area=params.get('min_area'),
+                    max_area=params.get('max_area'),
+                    limit=params.get('limit', 20)
+                )
+            )
+            
+            loop.close()
+            
+            # Extract rentals from result dict
+            logger.info(f"AgentTro result: {result}")
+            logger.info(f"Result type: {type(result)}, Success: {result.get('success') if isinstance(result, dict) else 'N/A'}")
+            
+            if isinstance(result, dict) and result.get('success'):
+                rentals = result.get('data', {}).get('rentals', [])
+                logger.info(f"Extracted rentals: {len(rentals)} items")
+            else:
+                rentals = []
+                logger.warning("Result is not successful or not a dict")
+            
+            logger.info(f"AgentTro returned {len(rentals)} rentals")
+            
+            # Update task status
+            task.status = TaskStatus.COMPLETED
+            task.result = rentals
+            task.completed_at = datetime.now()
+            
+            # Format response message
+            if rentals:
+                message = f"🏡 Tìm thấy {len(rentals)} phòng trọ phù hợp"
+                if params.get('district'):
+                    message += f" tại {params['district']}"
+                if params.get('max_price'):
+                    message += f" dưới {params['max_price']:,} VND"
+            else:
+                message = "Không tìm thấy phòng trọ phù hợp với yêu cầu."
+            
+            return {
+                "success": True,
+                "intent": "rental_search",
+                "task_id": task.id,
+                "message": message,
+                "params": params,
+                "rentals": [
+                    {
+                        "title": r.get('title') if isinstance(r, dict) else r.title,
+                        "price": r.get('price') if isinstance(r, dict) else r.price,
+                        "area": r.get('area') if isinstance(r, dict) else r.area,
+                        "district": r.get('district') if isinstance(r, dict) else r.district,
+                        "address": r.get('address') if isinstance(r, dict) else r.address,
+                        "phone": r.get('phone') if isinstance(r, dict) else r.phone,
+                        "description": r.get('description') if isinstance(r, dict) else r.description,
+                        "listing_url": r.get('listing_url') if isinstance(r, dict) else r.listing_url,
+                        "photo_url": r.get('photo_url') if isinstance(r, dict) else r.photo_url,
+                        "source": r.get('source') if isinstance(r, dict) else r.source
+                    }
+                    for r in rentals
+                ],
+                "count": len(rentals),
+                "status": "completed"
+            }
+            
+        except Exception as e:
+            logger.error(f"Error calling AgentTro: {e}")
+            import traceback
+            traceback.print_exc()
+            
+            task.status = TaskStatus.FAILED
+            task.error_message = str(e)
+            task.completed_at = datetime.now()
+            
+            return {
+                "success": False,
+                "intent": "rental_search",
+                "task_id": task.id,
+                "message": "Có lỗi xảy ra khi tìm kiếm phòng trọ.",
+                "error": str(e),
+                "status": "failed"
+            }
     
     def handle_bus_route(self, user_input: str, session_id: Optional[str] = None) -> Dict:
         """
@@ -444,8 +575,8 @@ def demo_master_agent():
     
     # Test cases
     test_inputs = [
-        "Tìm phòng trọ Quận 12 dưới 3 triệu",
-        "Phòng trọ Quận 7 từ 2 đến 4 triệu",
+        "Tìm  Quận 12 dưới 3 triệu",
+        " Quận 7 từ 2 đến 4 triệu",
         "Làm sao đi từ ĐH Nguyễn Tất Thành đến Ký túc xá Khu B",
         "Đi xe bus từ Bến Thành đến Suối Tiên",
         "Học phí ngành CNTT là bao nhiêu?",  # General chat

@@ -176,6 +176,27 @@ const StudentGrade = sequelize.define('StudentGrade', {
         // Trạng thái
         grade.status = total >= 4.0 ? 'passed' : 'failed';
       }
+    },
+    
+    // Tự động cập nhật GPA của student sau khi lưu điểm
+    afterSave: async (grade, options) => {
+      try {
+        // Import GradeService inside hook to avoid circular dependency
+        const GradeService = require('../services/GradeService');
+        await GradeService.updateStudentGPA(grade.student_id);
+      } catch (error) {
+        console.error('Error updating student GPA after save:', error);
+      }
+    },
+    
+    // Tự động cập nhật GPA của student sau khi xóa điểm
+    afterDestroy: async (grade, options) => {
+      try {
+        const GradeService = require('../services/GradeService');
+        await GradeService.updateStudentGPA(grade.student_id);
+      } catch (error) {
+        console.error('Error updating student GPA after destroy:', error);
+      }
     }
   }
 });

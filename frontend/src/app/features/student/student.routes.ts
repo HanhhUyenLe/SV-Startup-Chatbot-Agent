@@ -65,6 +65,12 @@ export const STUDENT_ROUTES: Routes = [
         title: 'Học phí - NTT Student'
       },
       {
+        path: 'tuition/pay',
+        loadComponent: () =>
+          import('./tuition/tuition-payment.component').then(m => m.TuitionPaymentComponent),
+        title: 'Thanh toán học phí - NTT Student'
+      },
+      {
         path: 'exams',
         children: [
           {
@@ -102,6 +108,18 @@ export const STUDENT_ROUTES: Routes = [
             title: 'Học bổng - NTT Student'
           },
           {
+            path: 'applications',
+            loadComponent: () =>
+              import('./scholarships/my-applications.component').then(m => m.MyScholarshipApplicationsComponent),
+            title: 'Đơn học bổng của tôi - NTT Student'
+          },
+          {
+            path: ':id/apply',
+            loadComponent: () =>
+              import('./scholarships/scholarship-apply.component').then(m => m.ScholarshipApplyComponent),
+            title: 'Nộp đơn học bổng - NTT Student'
+          },
+          {
             path: ':id',
             loadComponent: () =>
               import('./scholarships/scholarship-detail.component').then(m => m.ScholarshipDetailComponent),
@@ -111,9 +129,20 @@ export const STUDENT_ROUTES: Routes = [
       },
       {
         path: 'events',
-        loadComponent: () =>
-          import('./events/event-list.component').then(m => m.EventListComponent),
-        title: 'Sự kiện - NTT Student'
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./events/event-list.component').then(m => m.EventListComponent),
+            title: 'Sự kiện - NTT Student'
+          },
+          {
+            path: 'registrations',
+            loadComponent: () =>
+              import('./events/my-event-registrations.component').then(m => m.MyEventRegistrationsComponent),
+            title: 'Đăng ký sự kiện của tôi - NTT Student'
+          }
+        ]
       },
       {
         path: 'chat',

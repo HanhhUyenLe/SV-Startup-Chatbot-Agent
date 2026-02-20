@@ -94,7 +94,12 @@ app.use('/api/public', require('./routes/public.routes')); // Public APIs (no au
 // ⚠️ IMPORTANT: Register specific student routes BEFORE general /api/students route
 // This prevents route conflicts where /api/students/* would catch all requests
 app.use('/api/students/schedule', require('./routes/schedule.routes')); // Student Schedule/Timetable (NEW!)
-app.use('/api/students/grades', require('./routes/grades.routes')); // Student Grades/Transcript (NEW!)
+
+// 🔍 DEBUG: Log grades routes loading
+const gradesRouter = require('./routes/grades.routes');
+console.log('📊 [DEBUG] Grades routes loaded, registering at /api/students/grades');
+app.use('/api/students/grades', gradesRouter); // Student Grades/Transcript (NEW!)
+
 app.use('/api/students/attendance', require('./routes/attendance.routes')); // Student Attendance Tracking (NEW!)
 app.use('/api/students/tuition', require('./routes/tuition.routes')); // Student Tuition/Payment (NEW!)
 app.use('/api/students/exams', require('./routes/exam.routes')); // Student Exam Schedule (NEW!)
@@ -116,6 +121,18 @@ app.use('/api/majors', require('./routes/major.routes'));
 app.use('/api/chat', require('./routes/chat.routes'));
 app.use('/api/news', require('./routes/news.routes'));
 app.use('/api/upload', require('./routes/upload.routes'));
+
+// Instructor Routes (NEW!)
+app.use('/api/instructor', require('./routes/instructor.routes')); // All instructor routes (dashboard, classes, attendance, grades)
+app.use('/api/instructors/attendance', require('./routes/instructor-attendance.routes')); // Instructor Attendance Management
+app.use('/api/instructors/grades', require('./routes/instructor-grades.routes')); // Instructor Grades Management
+
+// ⚡ Attendance V2 Routes (Unified Logic - Instructor, Student, Admin)
+app.use('/api/v2/instructors', require('./routes/instructor-attendance-v2.routes')); // Instructor Attendance V2
+app.use('/api/v2/students/attendance', require('./routes/student-attendance-v2.routes')); // Student Attendance V2
+app.use('/api/v2/admin/attendance', require('./routes/admin-attendance-v2.routes')); // Admin Attendance V2
+
+// Admin Routes
 app.use('/api/admin', require('./routes/admin.routes'));
 app.use('/api/admin/students', require('./routes/admin/students.routes')); // Admin Students Management
 app.use('/api/admin/grades', require('./routes/admin-grades.routes')); // Admin Grades Management (NEW!)
@@ -125,6 +142,9 @@ app.use('/api/admin/instructors', require('./routes/admin/instructors.routes'));
 app.use('/api/admin/schedules', require('./routes/admin/schedules.routes')); // Admin Schedules Management
 app.use('/api/admin/attendance', require('./routes/admin/attendance.routes')); // Admin Attendance Tracking
 app.use('/api/admin/reports', require('./routes/admin/reports.routes')); // Admin Reports & Analytics
+app.use('/api/admin/export', require('./routes/admin/export.routes')); // Admin Export Reports (NEW!)
+app.use('/api/admin/scholarships', require('./routes/admin/scholarships.routes')); // Admin Scholarships Management
+app.use('/api/admin/events', require('./routes/admin/events.routes')); // Admin Events Management
 app.use('/api/ai', require('./routes/ai.routes')); // AI Chat APIs
 
 // Public/Authenticated routes for dropdown data
@@ -181,3 +201,4 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 module.exports = app;
+

@@ -15,6 +15,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
 import { ToastrService } from 'ngx-toastr';
 
 import { Course } from '@shared/models/course.model';
@@ -41,7 +44,10 @@ import { CourseFormDialogComponent } from './course-form-dialog/course-form-dial
     MatTooltipModule,
     MatDialogModule,
     MatProgressSpinnerModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatTabsModule,
+    MatMenuModule,
+    MatDividerModule
   ],
   templateUrl: './course-management.component.html',
   styleUrls: ['./course-management.component.scss']
@@ -76,6 +82,10 @@ export class CourseManagementComponent implements OnInit {
   pageSize = 10;
   currentPage = 0;
 
+  // Detail view
+  detailCourse: Course | null = null;
+  isDetailOpen = false;
+
   constructor(
     private courseService: CourseService,
     private programService: ProgramService,
@@ -86,6 +96,16 @@ export class CourseManagementComponent implements OnInit {
   ngOnInit(): void {
     this.loadPrograms();
     this.loadCourses();
+  }
+
+  viewCourseDetails(course: Course): void {
+    this.detailCourse = course;
+    this.isDetailOpen = true;
+  }
+
+  closeDetail(): void {
+    this.isDetailOpen = false;
+    this.detailCourse = null;
   }
 
   /**
@@ -140,6 +160,44 @@ export class CourseManagementComponent implements OnInit {
         this.toastr.error('Không thể tải danh sách môn học');
       }
     });
+  }
+
+  /**
+   * Dashboard metrics
+   */
+  get totalCourses(): number {
+    return this.totalItems || this.courses().length;
+  }
+
+  get visibleCourses(): number {
+    return this.courses().length;
+  }
+
+  get activeCourses(): number {
+    return this.courses().filter(course => course.status === 'active').length;
+  }
+
+  get requiredCourses(): number {
+    return this.courses().filter(course => course.is_required).length;
+  }
+
+  get electiveCourses(): number {
+    return this.courses().filter(course => !course.is_required).length;
+  }
+
+  get activeCoursesPercentage(): number {
+    const total = this.visibleCourses;
+    return total ? (this.activeCourses / total) * 100 : 0;
+  }
+
+  get requiredCoursesPercentage(): number {
+    const total = this.visibleCourses;
+    return total ? (this.requiredCourses / total) * 100 : 0;
+  }
+
+  get electiveCoursesPercentage(): number {
+    const total = this.visibleCourses;
+    return total ? (this.electiveCourses / total) * 100 : 0;
   }
 
   /**
@@ -212,17 +270,39 @@ export class CourseManagementComponent implements OnInit {
    */
   toggleStatus(course: Course): void {
     const newStatus = course.status === 'active' ? 'inactive' : 'active';
+    const prevStatus = course.status;
+    
+    // Optimistic update for immediate UI feedback
+    course.status = newStatus;
 
-    this.courseService.toggleStatus(course.id, newStatus).subscribe({
+    // Call API with toggle endpoint (no status parameter = toggle)
+    this.courseService.toggleStatus(course.id).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastr.success('Cập nhật trạng thái thành công');
-          this.loadCourses();
+        if (response.success && response.data) {
+          const statusText = newStatus === 'active' ? 'kích hoạt' : 'vô hiệu hóa';
+          this.toastr.success(`Đã ${statusText} môn học thành công`);
+          
+          // Update local state with server response
+          this.courses.update(list =>
+            list.map(c => (c.id === course.id ? { ...c, status: response.data!.status } : c))
+          );
+        } else {
+          // Revert on failure
+          course.status = prevStatus;
+          this.toastr.error('Không thể cập nhật trạng thái');
         }
       },
       error: (error) => {
         console.error('Failed to toggle status:', error);
-        this.toastr.error('Không thể cập nhật trạng thái');
+        this.toastr.error(
+          error.error?.message || 'Không thể cập nhật trạng thái'
+        );
+        // Revert UI
+        course.status = prevStatus;
+        // Force update to refresh the toggle
+        this.courses.update(list =>
+          list.map(c => (c.id === course.id ? { ...c, status: prevStatus } : c))
+        );
       }
     });
   }

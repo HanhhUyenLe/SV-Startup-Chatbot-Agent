@@ -1,10 +1,15 @@
 <div class="event-list-container">
   <div class="header">
     <h1>
-      <mat-icon>event</mat-icon>
       Sự kiện
     </h1>
-    <p class="subtitle">Tham gia các sự kiện bổ ích tại trường</p>
+    <div class="header-actions">
+      <p class="subtitle">Tham gia các sự kiện bổ ích tại trường</p>
+      <button mat-stroked-button color="primary" (click)="goMyRegistrations()">
+        <mat-icon>list</mat-icon>
+        Đăng ký của tôi
+      </button>
+    </div>
   </div>
 
   <!-- Filter -->

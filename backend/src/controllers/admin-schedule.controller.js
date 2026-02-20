@@ -458,7 +458,7 @@ exports.updateSchedule = async (req, res) => {
       room: room !== undefined ? room : schedule.room,
       instructor: instructor !== undefined ? instructor : schedule.instructor,
       semester: semester !== undefined ? semester : schedule.semester,
-      year: year !== undefined ? year : schedule.year,
+      year: year !== undefined ? year : schedule.academic_year,
       notes: notes !== undefined ? notes : schedule.notes
     });
 

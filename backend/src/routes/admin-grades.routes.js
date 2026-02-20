@@ -330,4 +330,54 @@ router.put(
   gradesController.batchUpdateGrades
 );
 
+/**
+ * @swagger
+ * /api/admin/grades/recalculate-gpa/{student_id}:
+ *   post:
+ *     summary: Recalculate GPA for a specific student (Admin only)
+ *     tags: [Admin - Grades]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: student_id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: GPA recalculated successfully
+ *       404:
+ *         description: Student not found
+ */
+router.post(
+  '/recalculate-gpa/:student_id',
+  authenticate,
+  isAdmin,
+  [
+    param('student_id').isInt({ min: 1 }).withMessage('Student ID phải là số nguyên dương'),
+    handleValidationErrors
+  ],
+  gradesController.recalculateStudentGPA
+);
+
+/**
+ * @swagger
+ * /api/admin/grades/recalculate-all-gpa:
+ *   post:
+ *     summary: Recalculate GPA for all students (Admin only)
+ *     tags: [Admin - Grades]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: GPA recalculated for all students
+ */
+router.post(
+  '/recalculate-all-gpa',
+  authenticate,
+  isAdmin,
+  gradesController.recalculateAllGPA
+);
+
 module.exports = router;

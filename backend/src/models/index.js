@@ -1,3 +1,4 @@
+const { sequelize } = require('../config/database');
 
 const User = require('./user.model');
 const Student = require('./student.model');
@@ -23,6 +24,7 @@ const ScholarshipApplication = require('./scholarship-application.model');
 const Event = require('./event.model');
 const EventRegistration = require('./event-registration.model');
 const PasswordResetOTP = require('./password-reset-otp.model'); // NEW: For password reset OTP
+const PageConfig = require('./page-config.model'); // NEW: For page configuration
 
 // Define additional associations that are not in individual model files
 // Note: User<->Student and Student<->Major associations are in student.model.js
@@ -131,6 +133,7 @@ Event.hasMany(EventRegistration, { foreignKey: 'event_id', as: 'registrations' }
 
 // Export all models
 module.exports = {
+  sequelize,
   User,
   Student,
   News,
@@ -154,6 +157,7 @@ module.exports = {
   ScholarshipApplication,
   Event,
   EventRegistration,
-  PasswordResetOTP // NEW: For password reset OTP
+  PasswordResetOTP, // NEW: For password reset OTP
+  PageConfig // NEW: For page configuration
 };
 

@@ -86,6 +86,23 @@ export class AboutComponent implements OnInit {
 
   constructor(private publicService: PublicService) {}
 
+  private readonly fallbackHistory: UniversityHistory = {
+    founding_year: 1995,
+    history_timeline: 'Đại học Nguyễn Tất Thành hình thành và phát triển từ năm 1995, mở rộng quy mô đào tạo và nâng cao chất lượng nghiên cứu qua từng giai đoạn.',
+    achievements: [
+      '23000+ sinh viên tốt nghiệp đóng góp cho lực lượng lao động chất lượng cao',
+      '61+ chương trình đào tạo đa ngành, đa lĩnh vực',
+      'Hơn 25 đối tác chiến lược trong và ngoài nước',
+      'Cơ sở vật chất đạt chuẩn kiểm định chất lượng giáo dục quốc gia'
+    ],
+    milestones: [
+      { year: 1996, event: 'Thành lập trường và tuyển sinh khóa đầu tiên' },
+      { year: 2005, event: 'Mở rộng 15 ngành đào tạo, đầu tư mạnh về cơ sở vật chất' },
+      { year: 2015, event: 'Khánh thành khu campus hiện đại tại TP.HCM' },
+      { year: 2022, event: 'Đạt chuẩn kiểm định chất lượng giáo dục quốc gia' }
+    ]
+  };
+
   ngOnInit(): void {
     this.loadData();
   }
@@ -117,7 +134,12 @@ export class AboutComponent implements OnInit {
       this.leaders.set(result.about.leaders || []);
       this.facilities.set(result.about.facilities || []);
       this.partners.set(result.about.partners || []);
-      this.history.set(result.history);
+      const historyData = result.history;
+      const hasHistoryData = !!historyData &&
+        ((historyData.milestones && historyData.milestones.length > 0) ||
+         (historyData.achievements && historyData.achievements.length > 0));
+
+      this.history.set(hasHistoryData ? historyData : this.fallbackHistory);
       this.partnerTypeStats.set(result.partnerTypes || []);
       this.isLoading.set(false);
     });

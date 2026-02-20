@@ -98,8 +98,10 @@ News.init(
       allowNull: true,
       field: 'image_url',
       validate: {
-        isUrl: {
-          msg: 'Image URL must be a valid URL'
+        isUrlOrPath(value) {
+          if (value && !value.startsWith('uploads/') && !value.startsWith('http://') && !value.startsWith('https://')) {
+            throw new Error('Image URL must be a valid URL or upload path');
+          }
         }
       }
     },

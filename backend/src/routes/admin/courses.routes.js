@@ -384,4 +384,83 @@ router.delete(
   coursesController.batchDeleteCourses
 );
 
+/**
+ * @swagger
+ * /api/admin/courses/{id}/toggle-status:
+ *   patch:
+ *     summary: Toggle course status (active/inactive)
+ *     tags: [Admin - Courses]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Course status toggled successfully
+ *       404:
+ *         description: Course not found
+ */
+router.patch(
+  '/:id/toggle-status',
+  authenticate,
+  isAdmin,
+  [
+    param('id').isInt({ min: 1 }).withMessage('Valid course ID required'),
+    handleValidationErrors
+  ],
+  coursesController.toggleCourseStatus
+);
+
+/**
+ * @swagger
+ * /api/admin/courses/{id}/status:
+ *   patch:
+ *     summary: Update course status
+ *     tags: [Admin - Courses]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [active, inactive]
+ *     responses:
+ *       200:
+ *         description: Course status updated successfully
+ *       400:
+ *         description: Invalid status
+ *       404:
+ *         description: Course not found
+ */
+router.patch(
+  '/:id/status',
+  authenticate,
+  isAdmin,
+  [
+    param('id').isInt({ min: 1 }).withMessage('Valid course ID required'),
+    body('status')
+      .isIn(['active', 'inactive'])
+      .withMessage('Status must be active or inactive'),
+    handleValidationErrors
+  ],
+  coursesController.updateCourseStatus
+);
+
 module.exports = router;

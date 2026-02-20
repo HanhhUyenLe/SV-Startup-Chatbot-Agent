@@ -22,7 +22,6 @@ import {
 })
 export class AdminLayout {
   currentUser = signal<User | null>(null);
-  notificationCount = signal(0);
 
   brand = {
     title: 'NTT Admin',
@@ -85,35 +84,29 @@ export class AdminLayout {
       description: 'Quản lý tin tức và thông báo'
     },
     {
-      icon: 'analytics',
-      label: 'Thống kê Chatbot',
-      route: '/admin/chatbot-analytics',
-      description: 'Phân tích hiệu suất AI chatbot'
+      icon: 'event',
+      label: 'Quản lý sự kiện',
+      route: '/admin/events',
+      description: 'Tạo và theo dõi sự kiện'
     },
     {
-      icon: 'book',
-      label: 'Knowledge Base',
-      route: '/admin/knowledge-base',
-      description: 'Quản lý Q&A cho chatbot'
+      icon: 'event_available',
+      label: 'Đăng ký sự kiện',
+      route: '/admin/events/registrations',
+      description: 'Xem và duyệt đăng ký sự kiện'
     },
     {
-      icon: 'upload_file',
-      label: 'Import/Export',
-      route: '/admin/import',
-      description: 'Nhập/xuất dữ liệu Excel'
+      icon: 'workspace_premium',
+      label: 'Quản lý học bổng',
+      route: '/admin/scholarships',
+      description: 'Tạo/sửa học bổng và suất cấp'
     },
     {
-      icon: 'analytics',
-      label: 'Thống kê',
-      route: '/admin/analytics',
-      description: 'Báo cáo và phân tích'
+      icon: 'inventory_2',
+      label: 'Đơn học bổng',
+      route: '/admin/scholarships/applications',
+      description: 'Duyệt đơn học bổng'
     },
-    {
-      icon: 'settings',
-      label: 'Cài đặt',
-      route: '/admin/settings',
-      description: 'Cấu hình hệ thống'
-    }
   ];
 
   /**

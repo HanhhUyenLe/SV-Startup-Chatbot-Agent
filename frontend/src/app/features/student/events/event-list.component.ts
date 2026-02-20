@@ -20,6 +20,7 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 
 interface Event {
   id: number;
@@ -86,7 +87,7 @@ export class EventListComponent implements OnInit, OnDestroy {
   ];
 
   private destroy$ = new Subject<void>();
-  private apiUrl = 'http://localhost:3000/api/students/events';
+  private apiUrl = `${environment.apiUrl}/students/events`;
 
   constructor(
     private http: HttpClient,
@@ -196,7 +197,18 @@ export class EventListComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          const message = error.error?.error?.message || 'Đăng ký thất bại';
+          const errObj = error.error?.error || {};
+          const code = errObj.code;
+          const codeMessages: Record<string, string> = {
+            ALREADY_REGISTERED: 'Bạn đã đăng ký sự kiện này.',
+            EVENT_FULL: 'Sự kiện đã đủ người.',
+            DEADLINE_PASSED: 'Đã hết hạn đăng ký.',
+            EVENT_NOT_AVAILABLE: 'Sự kiện không mở đăng ký.',
+            NO_REGISTRATION_NEEDED: 'Sự kiện không cần đăng ký.'
+          };
+          const message = code && codeMessages[code]
+            ? codeMessages[code]
+            : errObj.message || 'Đăng ký thất bại. Vui lòng thử lại.';
           this.snackBar.open(message, 'Đóng', { duration: 5000 });
         }
       });
@@ -205,5 +217,9 @@ export class EventListComponent implements OnInit, OnDestroy {
   viewDetails(eventId: number): void {
     // Navigate to event detail page (can implement later)
     console.log('View event:', eventId);
+  }
+
+  goMyRegistrations(): void {
+    this.router.navigate(['/student/events/registrations']);
   }
 }

@@ -27,6 +27,8 @@ export interface DaySchedule {
   end_time: string;
   room: string;
   building: string;
+  instructor_name?: string;
+  instructor?: string;
 }
 
 export interface WeeklyScheduleResponse {

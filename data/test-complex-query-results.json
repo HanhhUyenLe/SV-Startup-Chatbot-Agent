@@ -1,0 +1,28 @@
+{
+  "test_name": "Complex Rental Query Test",
+  "timestamp": "2025-10-26T08:02:31.449446",
+  "query": "Tìm phòng trọ gần trường đại học Nguyễn Tất Thành, giá từ 2 triệu 5 đến 5 triệu",
+  "extracted_params": {
+    "district": null,
+    "ward": null,
+    "street": null,
+    "min_price": 2500000,
+    "max_price": 5000000,
+    "min_area": null,
+    "max_area": null,
+    "require_phone": false,
+    "require_verified": false
+  },
+  "validation_results": {
+    "min_price": true,
+    "max_price": true,
+    "location_keyword": true,
+    "results_found": true,
+    "price_filter": true,
+    "location_relevance": true
+  },
+  "total_results": 13,
+  "success_rate": "100.0%",
+  "issues_found": [],
+  "recommendations": []
+}

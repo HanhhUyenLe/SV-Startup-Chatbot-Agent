@@ -78,13 +78,19 @@ export interface ProgramDetail {
  */
 export interface ProgramDetailListItem {
   id: number;
-  major_code: string;
+  program_code: string;
+  major_code?: string;
+  program_name: string;
   major_name: string;
   faculty_name: string;
+  faculty_id?: number;
+  degree_name: string;
   degree_type: string;
   duration: string;
   tuition_fee?: string;
-  views_count: number;
-  has_detail: boolean;
-  major?: Major;
+  accreditation?: string;
+  total_credits?: number;
+  views_count?: number;
+  next_intake?: string;
+  has_detail?: boolean;
 }

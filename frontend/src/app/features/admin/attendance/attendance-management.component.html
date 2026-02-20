@@ -1,0 +1,237 @@
+<div class="attendance-management-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>admin_panel_settings</mat-icon>
+      <h1>Quản lý điểm danh</h1>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="refreshData()" [disabled]="isLoading()">
+        <mat-icon>refresh</mat-icon>
+        Làm mới
+      </button>
+      <button mat-stroked-button color="primary" (click)="exportData()">
+        <mat-icon>download</mat-icon>
+        Xuất dữ liệu
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading()" class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group [(selectedIndex)]="activeTab" *ngIf="!isLoading()">
+    
+    <!-- Tab 1: Overview Statistics -->
+    <mat-tab label="Tổng quan">
+      <div class="tab-content">
+        <!-- Statistics Cards -->
+        <div class="summary-cards" *ngIf="statistics()">
+          <mat-card>
+            <mat-card-content>
+              <div class="stat-icon primary">
+                <mat-icon>people</mat-icon>
+              </div>
+              <h3>Tổng sinh viên</h3>
+              <div class="stat-value">{{ statistics()!.totalStudents }}</div>
+              <p class="stat-label">Đang học</p>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-content>
+              <div class="stat-icon accent">
+                <mat-icon>book</mat-icon>
+              </div>
+              <h3>Môn học</h3>
+              <div class="stat-value">{{ statistics()!.totalCourses }}</div>
+              <p class="stat-label">Đang theo dõi</p>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-content>
+              <div class="stat-icon success">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <h3>Tỷ lệ tham dự</h3>
+              <div class="stat-value">{{ statistics()!.overallAttendanceRate | number:'1.0-0' }}%</div>
+              <p class="stat-label">Trung bình</p>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-content>
+              <div class="stat-icon warn">
+                <mat-icon>warning</mat-icon>
+              </div>
+              <h3>Sinh viên có nguy cơ</h3>
+              <div class="stat-value">{{ statistics()!.atRiskCount }}</div>
+              <p class="stat-label">Cần theo dõi</p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <!-- Status Breakdown -->
+        <mat-card class="breakdown-card" *ngIf="statistics()">
+          <mat-card-header>
+            <mat-card-title>Phân tích trạng thái</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="breakdown-grid">
+              <div class="breakdown-item success">
+                <mat-icon>check_circle</mat-icon>
+                <div class="breakdown-info">
+                  <span class="breakdown-label">Có mặt</span>
+                  <span class="breakdown-value">{{ statistics()!.statusBreakdown.present }}</span>
+                </div>
+              </div>
+              <div class="breakdown-item danger">
+                <mat-icon>cancel</mat-icon>
+                <div class="breakdown-info">
+                  <span class="breakdown-label">Vắng</span>
+                  <span class="breakdown-value">{{ statistics()!.statusBreakdown.absent }}</span>
+                </div>
+              </div>
+              <div class="breakdown-item warning">
+                <mat-icon>schedule</mat-icon>
+                <div class="breakdown-info">
+                  <span class="breakdown-label">Đi muộn</span>
+                  <span class="breakdown-value">{{ statistics()!.statusBreakdown.late }}</span>
+                </div>
+              </div>
+              <div class="breakdown-item accent">
+                <mat-icon>event_note</mat-icon>
+                <div class="breakdown-info">
+                  <span class="breakdown-label">Có phép</span>
+                  <span class="breakdown-value">{{ statistics()!.statusBreakdown.excused }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 2: At-Risk Students -->
+    <mat-tab label="Sinh viên có nguy cơ">
+      <div class="tab-content">
+        <!-- Threshold Filter -->
+        <mat-card class="filter-card">
+          <mat-card-content>
+            <div class="threshold-filter">
+              <mat-form-field appearance="outline">
+                <mat-label>Ngưỡng cảnh báo</mat-label>
+                <mat-select [value]="atRiskThreshold()" (selectionChange)="onThresholdChange($event.value)">
+                  <mat-option [value]="90">90% - Rất nghiêm ngặt</mat-option>
+                  <mat-option [value]="80">80% - Tiêu chuẩn</mat-option>
+                  <mat-option [value]="70">70% - Nguy cơ cao</mat-option>
+                  <mat-option [value]="60">60% - Cấm thi</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <div class="filter-summary">
+                <mat-chip [color]="totalAtRisk() > 0 ? 'warn' : 'primary'">
+                  {{ totalAtRisk() }} sinh viên có nguy cơ
+                </mat-chip>
+                <mat-chip color="warn" *ngIf="criticalStudents().length > 0">
+                  {{ criticalStudents().length }} sinh viên nguy cơ cao
+                </mat-chip>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- At-Risk Students List -->
+        <mat-card class="students-card">
+          <mat-card-header>
+            <mat-card-title>Danh sách sinh viên có nguy cơ</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div *ngIf="atRiskStudents().length === 0" class="no-data">
+              <mat-icon>check_circle</mat-icon>
+              <p>Không có sinh viên nào có nguy cơ cấm thi</p>
+            </div>
+
+            <div *ngIf="atRiskStudents().length > 0" class="students-list">
+              <mat-expansion-panel *ngFor="let student of atRiskStudents()">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <div class="student-header">
+                      <span class="student-id">{{ student.studentId }}</span>
+                      <span class="student-name">{{ student.studentName }}</span>
+                      <span class="student-class">{{ student.className }}</span>
+                    </div>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    <div class="student-summary">
+                      <mat-chip [color]="getRateColor(student.overallAttendanceRate)">
+                        {{ student.overallAttendanceRate | number:'1.0-0' }}%
+                      </mat-chip>
+                      <mat-chip color="warn">
+                        {{ student.atRiskCoursesCount }} môn có nguy cơ
+                      </mat-chip>
+                    </div>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+
+                <div class="courses-detail">
+                  <h4>Chi tiết các môn học:</h4>
+                  <div class="course-list">
+                    <div *ngFor="let course of student.courses" class="course-item" [ngClass]="course.warningLevel">
+                      <div class="course-info">
+                        <strong>{{ course.courseCode }}</strong>
+                        <span>{{ course.courseName }}</span>
+                      </div>
+                      <div class="course-stats">
+                        <span class="rate">{{ course.attendanceRate | number:'1.0-0' }}%</span>
+                        <span class="absences">Vắng: {{ course.absentCount }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="student-actions">
+                    <button mat-raised-button color="primary" (click)="viewStudentDetails(student.studentId)">
+                      <mat-icon>visibility</mat-icon>
+                      Xem chi tiết
+                    </button>
+                  </div>
+                </div>
+              </mat-expansion-panel>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 3: Student Details (Placeholder) -->
+    <mat-tab label="Chi tiết sinh viên">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="placeholder-content">
+              <mat-icon>person_search</mat-icon>
+              <p *ngIf="!selectedStudentId()">Chọn sinh viên từ danh sách để xem chi tiết</p>
+              <p *ngIf="selectedStudentId()">Đang tải chi tiết sinh viên {{ selectedStudentId() }}...</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

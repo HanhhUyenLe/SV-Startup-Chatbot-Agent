@@ -10,6 +10,7 @@ export interface Faculty {
   id: number;
   name: string;
   code: string;
+  established_year?: number;
   description?: string;
   dean_name?: string;
   email?: string;
@@ -17,6 +18,7 @@ export interface Faculty {
   office_location?: string;
   website?: string;
   status: 'active' | 'inactive';
+  total_majors?: number;
   total_programs?: number;
   total_students?: number;
   created_at?: string;

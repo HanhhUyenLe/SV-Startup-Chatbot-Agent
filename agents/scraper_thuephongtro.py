@@ -14,7 +14,7 @@ import re
 import logging
 from typing import List, Optional, Dict
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ class RentalListing:
     photo_url: Optional[str] = None
     source: str = "thuephongtro"
     scraped_at: str = ""
+    posted_date: Optional[datetime] = None  # Ngày đăng bài
     latitude: Optional[float] = None
     longitude: Optional[float] = None
 
@@ -229,6 +230,63 @@ class ThuephongtroScraper:
         
         return district_text.strip()
     
+    def _parse_posted_date(self, date_text: str) -> Optional[datetime]:
+        """
+        Parse posted date from Vietnamese text
+        
+        Examples:
+        - "2 ngày trước" → 2 days ago
+        - "1 tuần trước" → 7 days ago
+        - "3 tháng trước" → 90 days ago
+        - "19/12/2025" → specific date
+        
+        Returns:
+            datetime object or None
+        """
+        if not date_text:
+            return None
+        
+        date_text = date_text.lower().strip()
+        now = datetime.now()
+        
+        try:
+            # Pattern 1: "X ngày trước"
+            match = re.search(r'(\d+)\s*ngày', date_text)
+            if match:
+                days = int(match.group(1))
+                return now - timedelta(days=days)
+            
+            # Pattern 2: "X tuần trước"
+            match = re.search(r'(\d+)\s*tuần', date_text)
+            if match:
+                weeks = int(match.group(1))
+                return now - timedelta(weeks=weeks)
+            
+            # Pattern 3: "X tháng trước"
+            match = re.search(r'(\d+)\s*tháng', date_text)
+            if match:
+                months = int(match.group(1))
+                return now - timedelta(days=months * 30)  # Approximate
+            
+            # Pattern 4: "DD/MM/YYYY"
+            match = re.search(r'(\d{1,2})/(\d{1,2})/(\d{4})', date_text)
+            if match:
+                day, month, year = match.groups()
+                return datetime(int(year), int(month), int(day))
+            
+            # Pattern 5: "hôm qua" / "yesterday"
+            if 'hôm qua' in date_text or 'yesterday' in date_text:
+                return now - timedelta(days=1)
+            
+            # Pattern 6: "hôm nay" / "today"
+            if 'hôm nay' in date_text or 'today' in date_text:
+                return now
+            
+        except Exception as e:
+            logger.debug(f"Failed to parse date '{date_text}': {e}")
+        
+        return None
+    
     async def _fetch_detail_address(self, listing_url: str) -> Optional[str]:
         """
         Fetch full address from detail page
@@ -399,6 +457,19 @@ class ThuephongtroScraper:
             if photo_url and not photo_url.startswith('http'):
                 photo_url = self.BASE_URL + photo_url if photo_url.startswith('/') else None
             
+            # Posted Date (from <span class="post-date"> or <time>)
+            posted_date = None
+            date_elem = article.find('span', class_='post-date')
+            if not date_elem:
+                date_elem = article.find('time')
+            if not date_elem:
+                # Try to find in article text with date pattern
+                date_elem = article.find(string=re.compile(r'\d+\s*(ngày|tuần|tháng)|hôm qua|hôm nay'))
+            
+            if date_elem:
+                date_text = date_elem.get_text(strip=True) if hasattr(date_elem, 'get_text') else str(date_elem)
+                posted_date = self._parse_posted_date(date_text)
+            
             # Create listing
             return RentalListing(
                 title=title,
@@ -409,7 +480,8 @@ class ThuephongtroScraper:
                 listing_url=listing_url,
                 photo_url=photo_url,
                 source="thuephongtro",
-                scraped_at=datetime.now().isoformat()
+                scraped_at=datetime.now().isoformat(),
+                posted_date=posted_date
             )
             
         except Exception as e:
@@ -538,9 +610,29 @@ class ThuephongtroScraper:
             except Exception as e:
                 logger.warning(f"⚠️ Address fetch error: {e}")
             
-            logger.info(f"✅ Thuephongtro: {len(all_rentals)} valid listings after parsing")
+            # FILTER BY DATE: Chỉ lấy bài viết <= 1 tháng (30 ngày)
+            now = datetime.now()
+            filtered_rentals = []
+            filtered_count = 0
             
-            return all_rentals
+            for rental in all_rentals:
+                if rental.posted_date:
+                    # Tính số ngày từ ngày đăng đến hiện tại
+                    days_old = (now - rental.posted_date).days
+                    
+                    if days_old <= 30:  # Chỉ lấy bài <= 1 tháng
+                        filtered_rentals.append(rental)
+                    else:
+                        filtered_count += 1
+                else:
+                    # Nếu không có ngày đăng, vẫn giữ lại (có thể là bài mới)
+                    filtered_rentals.append(rental)
+            
+            logger.info(f"🗓️ Date filter: Kept {len(filtered_rentals)}/{len(all_rentals)} listings (filtered out {filtered_count} old posts >= 1 month)")
+            
+            logger.info(f"✅ Thuephongtro: {len(filtered_rentals)} valid listings after filtering")
+            
+            return filtered_rentals
                 
         except asyncio.TimeoutError:
             logger.error("Thuephongtro scrape timeout")

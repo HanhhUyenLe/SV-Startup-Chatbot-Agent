@@ -1,0 +1,266 @@
+<div class="instructor-schedule-container">
+  <!-- Header -->
+  <div class="schedule-header">
+    <h1>
+  
+      Lịch giảng dạy
+    </h1>
+  </div>
+
+  <!-- Week Navigation -->
+  <mat-card class="week-navigation" *ngIf="weekInfo">
+    <button mat-icon-button 
+            (click)="goToPreviousWeek()" 
+            [disabled]="!canGoPrevious()"
+            matTooltip="Tuần trước">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <div class="week-info-display">
+      <mat-icon>date_range</mat-icon>
+      <span class="week-title">{{ getWeekTitle() }}</span>
+      <mat-chip *ngIf="weekInfo.is_current_week" class="current-week-badge">
+        ✓ Tuần hiện tại
+      </mat-chip>
+    </div>
+
+    <button mat-icon-button 
+            (click)="goToNextWeek()" 
+            [disabled]="!canGoNext()"
+            matTooltip="Tuần sau">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <button mat-stroked-button 
+            (click)="goToCurrentWeek()" 
+            *ngIf="!weekInfo.is_current_week"
+            class="today-button">
+      <mat-icon>today</mat-icon>
+      Hôm nay
+    </button>
+  </mat-card>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Đang tải lịch giảng dạy...</p>
+  </div>
+
+  <!-- Error State -->
+  <mat-card class="error-message" *ngIf="hasError && !isLoading">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ errorMessage }}</p>
+    <button mat-raised-button color="primary" (click)="refreshSchedule()">
+      Thử lại
+    </button>
+  </mat-card>
+
+  <!-- Content -->
+  <div class="schedule-content" *ngIf="!isLoading && !hasError">
+    <!-- Statistics -->
+    <div class="statistics-grid">
+      <mat-card class="stat-card">
+        <mat-icon>class</mat-icon>
+        <div class="stat-content">
+          <div class="stat-value">{{ statistics.total_classes }}</div>
+          <div class="stat-label">Lớp học phần</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon>menu_book</mat-icon>
+        <div class="stat-content">
+          <div class="stat-value">{{ statistics.total_courses }}</div>
+          <div class="stat-label">Môn học</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon>people</mat-icon>
+        <div class="stat-content">
+          <div class="stat-value">{{ statistics.total_students }}</div>
+          <div class="stat-label">Sinh viên</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon>star</mat-icon>
+        <div class="stat-content">
+          <div class="stat-value">{{ statistics.total_credits }}</div>
+          <div class="stat-label">Tổng tín chỉ</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon>calendar_today</mat-icon>
+        <div class="stat-content">
+          <div class="stat-value">{{ statistics.active_days }}</div>
+          <div class="stat-label">Ngày giảng dạy</div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Today's Classes -->
+    <mat-card class="today-classes" *ngIf="todayClasses && todayClasses.length > 0">
+      <h2>
+        <mat-icon>event</mat-icon>
+        Lớp hôm nay
+        <mat-chip class="count-badge">{{ todayClasses.length }}</mat-chip>
+      </h2>
+      <div class="today-classes-list">
+        <div class="today-class-item" *ngFor="let classItem of todayClasses">
+          <div class="class-time">
+            <mat-icon>access_time</mat-icon>
+            {{ classItem.startTime }} - {{ classItem.endTime }}
+          </div>
+          <div class="class-info">
+            <div class="class-name">{{ classItem.courseCode }} - {{ classItem.courseName }}</div>
+            <div class="class-details">
+              <span class="room">
+                <mat-icon>meeting_room</mat-icon>
+                {{ classItem.room }}
+              </span>
+              <span class="students">
+                <mat-icon>people</mat-icon>
+                {{ classItem.enrolled_count }}/{{ classItem.max_students }}
+              </span>
+            </div>
+          </div>
+          <mat-chip [color]="getStatusColor(classItem.status)">
+            {{ getStatusText(classItem.status) }}
+          </mat-chip>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Weekly Schedule -->
+    <div class="weekly-schedule">
+      <mat-card class="day-schedule" *ngFor="let day of weekSchedule">
+        <div class="day-header">
+          <h3>
+            <mat-icon>calendar_today</mat-icon>
+            {{ day.day_vi }}
+          </h3>
+          <span class="date-display">{{ day.day }}</span>
+          <mat-chip *ngIf="day.day === getTodayDayString()" class="today-badge">Hôm nay</mat-chip>
+        </div>
+
+        <div class="day-content" *ngIf="day.classes.length > 0">
+          <!-- Morning Classes -->
+          <div class="time-segment" *ngIf="getClassesBySegment(day.classes, 'morning').length > 0">
+            <div class="segment-header">
+              <mat-icon>{{ getSegmentIcon('morning') }}</mat-icon>
+              <span>{{ getSegmentLabel('morning') }}</span>
+            </div>
+            <div class="class-card" *ngFor="let classItem of getClassesBySegment(day.classes, 'morning')">
+              <div class="class-header">
+                <div class="class-time">
+                  <mat-icon>schedule</mat-icon>
+                  {{ classItem.start_time }} - {{ classItem.end_time }}
+                </div>
+                <div class="class-room">
+                  <mat-icon>meeting_room</mat-icon>
+                  {{ classItem.room }}
+                </div>
+              </div>
+              <div class="class-body">
+                <div class="course-code">{{ classItem.course_code }}</div>
+                <div class="course-name">{{ classItem.course_name }}</div>
+                <div class="class-meta">
+                  <span class="credits">
+                    <mat-icon>star</mat-icon>
+                    {{ classItem.credits }} tín chỉ
+                  </span>
+                  <span class="students">
+                    <mat-icon>people</mat-icon>
+                    {{ classItem.enrolled_count }}/{{ classItem.max_students }} SV
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Afternoon Classes -->
+          <div class="time-segment" *ngIf="getClassesBySegment(day.classes, 'afternoon').length > 0">
+            <div class="segment-header">
+              <mat-icon>{{ getSegmentIcon('afternoon') }}</mat-icon>
+              <span>{{ getSegmentLabel('afternoon') }}</span>
+            </div>
+            <div class="class-card" *ngFor="let classItem of getClassesBySegment(day.classes, 'afternoon')">
+              <div class="class-header">
+                <div class="class-time">
+                  <mat-icon>schedule</mat-icon>
+                  {{ classItem.start_time }} - {{ classItem.end_time }}
+                </div>
+                <div class="class-room">
+                  <mat-icon>meeting_room</mat-icon>
+                  {{ classItem.room }}
+                </div>
+              </div>
+              <div class="class-body">
+                <div class="course-code">{{ classItem.course_code }}</div>
+                <div class="course-name">{{ classItem.course_name }}</div>
+                <div class="class-meta">
+                  <span class="credits">
+                    <mat-icon>star</mat-icon>
+                    {{ classItem.credits }} tín chỉ
+                  </span>
+                  <span class="students">
+                    <mat-icon>people</mat-icon>
+                    {{ classItem.enrolled_count }}/{{ classItem.max_students }} SV
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evening Classes -->
+          <div class="time-segment" *ngIf="getClassesBySegment(day.classes, 'evening').length > 0">
+            <div class="segment-header">
+              <mat-icon>{{ getSegmentIcon('evening') }}</mat-icon>
+              <span>{{ getSegmentLabel('evening') }}</span>
+            </div>
+            <div class="class-card" *ngFor="let classItem of getClassesBySegment(day.classes, 'evening')">
+              <div class="class-header">
+                <div class="class-time">
+                  <mat-icon>schedule</mat-icon>
+                  {{ classItem.start_time }} - {{ classItem.end_time }}
+                </div>
+                <div class="class-room">
+                  <mat-icon>meeting_room</mat-icon>
+                  {{ classItem.room }}
+                </div>
+              </div>
+              <div class="class-body">
+                <div class="course-code">{{ classItem.course_code }}</div>
+                <div class="course-name">{{ classItem.course_name }}</div>
+                <div class="class-meta">
+                  <span class="credits">
+                    <mat-icon>star</mat-icon>
+                    {{ classItem.credits }} tín chỉ
+                  </span>
+                  <span class="students">
+                    <mat-icon>people</mat-icon>
+                    {{ classItem.enrolled_count }}/{{ classItem.max_students }} SV
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-classes" *ngIf="day.classes.length === 0">
+          <mat-icon>event_busy</mat-icon>
+          <p>Không có lớp</p>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Empty State -->
+    <mat-card class="empty-state" *ngIf="weekSchedule.length === 0">
+      <mat-icon>calendar_today</mat-icon>
+      <h2>Chưa có lịch giảng dạy</h2>
+      <p>Hiện tại chưa có lịch giảng dạy nào được xếp trong tuần này.</p>
+    </mat-card>
+  </div>
+</div>

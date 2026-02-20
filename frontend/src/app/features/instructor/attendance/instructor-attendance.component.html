@@ -1,0 +1,289 @@
+<div class="attendance-page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Điểm danh giảng viên</p>
+      <h1>Điểm danh theo buổi</h1>
+      <span>Chọn lớp học trước, sau đó cập nhật điểm danh theo buổi</span>
+    </div>
+    <div class="actions">
+      <button mat-stroked-button (click)="toggleStatistics()" [disabled]="!hasCourseSelected()">
+        <mat-icon>bar_chart</mat-icon>
+        Thống kê
+      </button>
+      <button mat-stroked-button color="primary" (click)="resetStatuses()" [disabled]="!hasCourseSelected()">
+        <mat-icon>refresh</mat-icon>
+        Reset
+      </button>
+      <button mat-stroked-button color="warn" (click)="exportAttendance()" [disabled]="!hasCourseSelected()">
+        <mat-icon>download</mat-icon>
+        Xuất Excel
+      </button>
+      <button mat-raised-button color="primary" (click)="saveAttendance()" [disabled]="!hasCourseSelected() || saving()">
+        <mat-icon>save</mat-icon>
+        Lưu điểm danh
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="filters">
+    <mat-card-content>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Môn học</mat-label>
+          <mat-select [(ngModel)]="selectedClassId" (selectionChange)="onClassChange($event.value)">
+            <mat-option [value]="null">Chọn lớp</mat-option>
+            <mat-option *ngFor="let course of courses()" [value]="course.id">
+              {{ course.code || course.course?.code }} - {{ course.name || course.course?.name }} (Lớp {{ course.id }})
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ngày học</mat-label>
+          <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate" (dateChange)="loadAttendance()" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <!-- ✅ Status Summary Indicator -->
+      <div class="status-summary" *ngIf="roster().length > 0">
+        <mat-chip-set>
+          <mat-chip highlighted *ngIf="selectedCount() > 0" class="chip-success">
+            <mat-icon>check_circle</mat-icon>
+            {{ selectedCount() }} đã chọn trạng thái
+          </mat-chip>
+          <mat-chip *ngIf="unselectedCount() > 0" class="chip-warning">
+            <mat-icon>warning</mat-icon>
+            {{ unselectedCount() }} chưa chọn
+          </mat-chip>
+        </mat-chip-set>
+        <p class="hint">
+          <mat-icon>info</mat-icon>
+          Chỉ những sinh viên đã chọn trạng thái mới được lưu vào hệ thống
+        </p>
+      </div>
+
+      <!-- Auto-save indicator -->
+      <div class="auto-save-indicator" *ngIf="lastAutoSave()">
+        <mat-icon>cloud_done</mat-icon>
+        <span>Đã tự động lưu nháp: {{ lastAutoSave() | date:'HH:mm:ss' }}</span>
+      </div>
+
+      <div class="helper" *ngIf="!courses().length && !loading()">Chưa có lớp giảng dạy. Kiểm tra lại tài khoản hoặc dữ liệu lớp.</div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- STATISTICS DASHBOARD -->
+  <mat-card *ngIf="showStatistics()" class="statistics-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>analytics</mat-icon>
+        Thống kê điểm danh
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="loading" *ngIf="loadingStats()">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div *ngIf="!loadingStats() && statistics()" class="statistics-content">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="card-icon" style="background: #4caf50;">
+              <mat-icon>groups</mat-icon>
+            </div>
+            <div class="card-content">
+              <h3>{{ statistics().totalStudents }}</h3>
+              <p>Tổng sinh viên</p>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="card-icon" style="background: #2196f3;">
+              <mat-icon>percent</mat-icon>
+            </div>
+            <div class="card-content">
+              <h3>{{ statistics().avgAttendanceRate }}%</h3>
+              <p>Tỷ lệ điểm danh TB</p>
+            </div>
+          </div>
+
+          <div class="summary-card good">
+            <div class="card-icon" style="background: #4caf50;">
+              <mat-icon>thumb_up</mat-icon>
+            </div>
+            <div class="card-content">
+              <h3>{{ statistics().good }}</h3>
+              <p>Tốt (≥80%)</p>
+            </div>
+          </div>
+
+          <div class="summary-card warning">
+            <div class="card-icon" style="background: #ff9800;">
+              <mat-icon>warning</mat-icon>
+            </div>
+            <div class="card-content">
+              <h3>{{ statistics().warning }}</h3>
+              <p>Cảnh báo (70-80%)</p>
+            </div>
+          </div>
+
+          <div class="summary-card danger">
+            <div class="card-icon" style="background: #f44336;">
+              <mat-icon>error</mat-icon>
+            </div>
+            <div class="card-content">
+              <h3>{{ statistics().highRisk }}</h3>
+              <p>Nguy cơ (<70%)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Students Table -->
+        <h3 class="section-title">Chi tiết từng sinh viên</h3>
+        <table mat-table [dataSource]="statistics().students" class="mat-elevation-z1 stats-table">
+          <ng-container matColumnDef="student_code">
+            <th mat-header-cell *matHeaderCellDef>MSSV</th>
+            <td mat-cell *matCellDef="let s">{{ s.student_code }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="full_name">
+            <th mat-header-cell *matHeaderCellDef>Họ tên</th>
+            <td mat-cell *matCellDef="let s">{{ s.full_name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="total_sessions">
+            <th mat-header-cell *matHeaderCellDef>Tổng buổi</th>
+            <td mat-cell *matCellDef="let s">{{ s.total_sessions }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="present_count">
+            <th mat-header-cell *matHeaderCellDef>Có mặt</th>
+            <td mat-cell *matCellDef="let s">{{ s.present_count }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="late_count">
+            <th mat-header-cell *matHeaderCellDef>Trễ</th>
+            <td mat-cell *matCellDef="let s">{{ s.late_count }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="absent_count">
+            <th mat-header-cell *matHeaderCellDef>Vắng</th>
+            <td mat-cell *matCellDef="let s">{{ s.absent_count }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="attendance_rate">
+            <th mat-header-cell *matHeaderCellDef>Tỷ lệ (%)</th>
+            <td mat-cell *matCellDef="let s">
+              <span [style.color]="getAttendanceRateColor(s.attendance_rate)" style="font-weight: bold;">
+                {{ s.attendance_rate }}%
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="['student_code','full_name','total_sessions','present_count','late_count','absent_count','attendance_rate']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['student_code','full_name','total_sessions','present_count','late_count','absent_count','attendance_rate'];"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="table-header">
+        <h3>Danh sách sinh viên</h3>
+        <mat-chip color="primary" *ngIf="roster().length">
+          {{ roster().length }} SV đăng ký
+        </mat-chip>
+        <mat-chip color="primary" *ngIf="allSelected()">Đã chọn đủ trạng thái</mat-chip>
+      </div>
+
+      <div class="table-actions" *ngIf="roster().length">
+        <mat-form-field appearance="outline">
+          <mat-label>Tìm kiếm MSSV / Họ tên</mat-label>
+          <input matInput [(ngModel)]="searchTerm" placeholder="Nhập MSSV hoặc tên" />
+        </mat-form-field>
+        <span class="flex-spacer"></span>
+        <button mat-stroked-button color="primary" (click)="bulkMarkPresent()" [disabled]="loading()">
+          <mat-icon>done_all</mat-icon>
+          Đánh dấu tất cả Có mặt
+        </button>
+      </div>
+
+      <div class="loading" *ngIf="loading()">
+        <mat-spinner diameter="50"></mat-spinner>
+      </div>
+
+      <table mat-table [dataSource]="filteredRoster()" class="mat-elevation-z1" *ngIf="!loading() && filteredRoster().length">
+        <ng-container matColumnDef="stt">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let row; let i = index">{{ i + 1 }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>Mã SV</th>
+          <td mat-cell *matCellDef="let row">{{ row.student_code }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Họ tên</th>
+          <td mat-cell *matCellDef="let row">{{ row.full_name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="major">
+          <th mat-header-cell *matHeaderCellDef>Chuyên ngành</th>
+          <td mat-cell *matCellDef="let row">{{ row.major || '---' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-form-field appearance="fill" class="status-field">
+              <mat-select [value]="row.status" (selectionChange)="setStatus(row.student_id, $event.value)">
+                <mat-option [value]="''" disabled>Chưa chọn</mat-option>
+                @for (opt of statusOptions; track opt.value) {
+                  <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="note">
+          <th mat-header-cell *matHeaderCellDef>Ghi chú</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-form-field appearance="fill" class="note-field">
+              <input matInput [value]="row.note" (input)="setNote(row.student_id, $any($event.target).value)" />
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['stt','code','name','major','status','note']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['stt','code','name','major','status','note'];" 
+            [class.row-with-status]="row.status && row.status !== ''"
+            [class.row-no-status]="!row.status || row.status === ''"></tr>
+      </table>
+
+      <div class="empty-state" *ngIf="!loading() && !filteredRoster().length">
+        <mat-icon>event_busy</mat-icon>
+        <p *ngIf="!hasCourseSelected()">Vui lòng chọn lớp/môn để xem danh sách sinh viên</p>
+        <p *ngIf="hasCourseSelected()">Chưa có dữ liệu sinh viên cho ngày đã chọn</p>
+      </div>
+
+      <div class="actions-row" *ngIf="roster().length">
+        <button mat-stroked-button color="primary" (click)="resetStatuses()" [disabled]="loading()">
+          <mat-icon>refresh</mat-icon>
+          Reset
+        </button>
+        <span class="flex-spacer"></span>
+        <button mat-raised-button color="primary" (click)="saveAttendance()" [disabled]="loading() || !roster().length">
+          <mat-icon>save</mat-icon>
+          Lưu điểm danh
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+

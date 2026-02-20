@@ -19,6 +19,11 @@ interface DegreeFilterOption {
   icon: string;
 }
 
+type ProgramListItemView = ProgramDetailListItem & {
+  major_code?: string | null;
+  views_count?: number | null;
+};
+
 @Component({
   selector: 'app-program-list',
   standalone: true,
@@ -47,7 +52,7 @@ export class ProgramListComponent implements OnInit {
     { id: 'doctor', label: 'Tiến sĩ', icon: 'science' }
   ];
 
-  programs = signal<ProgramDetailListItem[]>([]);
+  programs = signal<ProgramListItemView[]>([]);
   pagination = signal({ total: 0, page: 0, total_pages: 0, limit: this.pageSize });
   stats = signal<LandingStats | null>(null);
   isLoading = signal(false);
@@ -57,7 +62,7 @@ export class ProgramListComponent implements OnInit {
   searchKeyword = signal('');
   facultiesLookup = signal<Record<number, string>>({});
 
-  readonly visiblePrograms = computed(() => {
+  readonly visiblePrograms = computed<ProgramListItemView[]>(() => {
     const degree = this.selectedDegree();
     let dataset = this.programs();
 
@@ -69,7 +74,7 @@ export class ProgramListComponent implements OnInit {
     return dataset;
   });
 
-  readonly featuredProgram = computed(() => {
+  readonly featuredProgram = computed<ProgramListItemView | null>(() => {
     const programs = this.visiblePrograms();
     return programs.length > 0 ? programs[0] : null;
   });
@@ -166,7 +171,7 @@ export class ProgramListComponent implements OnInit {
   /**
    * Gom danh sách khoa dựa trên dữ liệu trả về để hiển thị filter.
    */
-  private collectFaculties(programs: ProgramDetailListItem[]): void {
+  private collectFaculties(programs: ProgramListItemView[]): void {
     if (!programs.length) {
       return;
     }
@@ -174,7 +179,7 @@ export class ProgramListComponent implements OnInit {
     const current = { ...this.facultiesLookup() };
 
     programs.forEach(program => {
-      const facultyId = program.major?.faculty_id ?? program.major?.faculty?.id;
+      const facultyId = program.faculty_id;
       if (!facultyId || current[facultyId]) {
         return;
       }
@@ -239,7 +244,7 @@ export class ProgramListComponent implements OnInit {
     return new Intl.NumberFormat('vi-VN').format(value);
   }
 
-  trackByProgram(_: number, program: ProgramDetailListItem): number {
+  trackByProgram(_: number, program: ProgramListItemView): number {
     return program.id;
   }
 

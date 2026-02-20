@@ -6,6 +6,10 @@
 
 .header {
   margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
   h1 {
     display: flex;
@@ -21,6 +25,13 @@
       width: 32px;
       height: 32px;
     }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .subtitle {

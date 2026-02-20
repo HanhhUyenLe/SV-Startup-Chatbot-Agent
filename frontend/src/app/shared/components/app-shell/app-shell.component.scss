@@ -1,19 +1,89 @@
 @use '../../../../styles/legacy-design-tokens' as tokens;
+$surface-bg: #f3f4f6;
+$surface-border: rgba(255, 255, 255, 0.5);
+$surface-shadow-lg: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+$surface-shadow-md: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
+$surface-shadow-sm: 6px 6px 12px #d1d5db, -6px -6px 12px #ffffff;
+$primary: #667eea;
+$text-primary: #000000;
+$text-secondary: #374151;
+$text-tertiary: #6b7280;
 
 .app-shell-container {
-  height: 100dvh;
-  background: tokens.$bg-page;
+  height: 100vh;
+  background: transparent !important;
+  display: flex;
+  
+  // Override Material sidenav container
+  ::ng-deep .mat-drawer-container {
+    background: transparent !important;
+    height: 100vh;
+  }
+  
+  ::ng-deep .mat-drawer-content {
+    background: transparent !important;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  ::ng-deep .mat-drawer {
+    height: 100vh;
+    position: fixed;
+    top: 0;
+  }
 }
 
 .app-shell-sidenav {
   width: clamp(260px, 20vw, 320px);
   border: none;
-  background: tokens.$gradient-primary;
-  color: tokens.$white;
+  background: $surface-bg;
+  box-shadow: 
+    inset 4px 0 8px #d1d5db,
+    4px 0 16px #e5e7eb;
+  color: $text-primary;
   display: flex;
   flex-direction: column;
   padding: 1rem;
   gap: 1.5rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, transparent, #d1d5db, transparent);
+  }
+  
+  // Custom scrollbar
+  &::-webkit-scrollbar {
+    width: 20px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    margin: 12px 0;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(102, 126, 234, 0.35), rgba(118, 75, 162, 0.35));
+    border-radius: 12px;
+    border: 4px solid rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 0 6px rgba(102, 126, 234, 0.25);
+    
+    &:hover {
+      background: linear-gradient(180deg, rgba(102, 126, 234, 0.55), rgba(118, 75, 162, 0.55));
+      box-shadow: inset 0 0 8px rgba(102, 126, 234, 0.35);
+    }
+  }
 }
 
 .sidenav-brand {
@@ -28,16 +98,21 @@
     width: 3rem;
     height: 3rem;
     border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.16);
+    background: #f3f4f6;
+    box-shadow: 
+      6px 6px 12px #d1d5db,
+      -6px -6px 12px #ffffff;
     display: grid;
     place-items: center;
     font-weight: 700;
+    color: #667eea;
   }
 
   .brand-text {
     h2 {
       margin: 0;
       font-size: 1.25rem;
+      color: #000000 !important;
     }
 
     .eyebrow,
@@ -45,6 +120,7 @@
       margin: 0;
       font-size: 0.85rem;
       opacity: 0.8;
+      color: #000000 !important;
     }
   }
 }
@@ -54,16 +130,49 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  overflow: auto;
+  overflow: visible;
 
   .nav-link {
     border-radius: 0.75rem;
     min-height: 3.25rem;
-    color: tokens.$white;
+    color: $text-primary;
+    transition: all 0.3s ease;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
 
-    &.active,
-    &:hover {
-      background: rgba(255, 255, 255, 0.16);
+    mat-icon {
+      flex-shrink: 0;
+      color: #1f2937;
+      transition: color 0.2s ease;
+    }
+
+    &.active {
+      background: #f3f4f6;
+      box-shadow:
+        inset 4px 4px 8px #d1d5db,
+        inset -4px -4px 8px #ffffff;
+      color: #667eea;
+      font-weight: 600;
+
+      mat-icon {
+        color: #4f46e5;
+      }
+    }
+
+    &:hover:not(.active) {
+      background: #f3f4f6;
+      box-shadow:
+        4px 4px 8px #d1d5db,
+        -4px -4px 8px #ffffff;
+      transform: translateX(2px);
+      color: #4f46e5;
+
+      mat-icon {
+        color: #4f46e5;
+      }
     }
 
     .nav-description {
@@ -95,17 +204,21 @@
 }
 
 .app-shell-content {
-  background: tokens.$bg-page;
-  color: tokens.$text-primary;
+  background: transparent !important;
+  color: $text-primary;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  margin-left: clamp(260px, 20vw, 320px) !important; // Match sidenav width
+  min-height: 100vh;
+  width: calc(100% - clamp(260px, 20vw, 320px));
 
   &.sticky-header {
     .app-shell-toolbar {
       position: sticky;
       top: 0;
-      z-index: 5;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+      z-index: 90;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
     }
   }
 }
@@ -114,9 +227,25 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.5rem;
-  background: tokens.$bg-card;
-  border-bottom: 1px solid tokens.$border-light;
+  padding: 1rem 2rem;
+  background: #f3f4f6;
+  box-shadow: 
+    0 4px 8px #d1d5db,
+    0 -2px 4px #ffffff;
+  color: #000000;
+  position: relative;
+  margin: 0;
+  border-bottom: 1px solid #e5e7eb;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d1d5db, transparent);
+  }
 }
 
 .toolbar-left {
@@ -128,12 +257,14 @@
     .eyebrow {
       font-size: 0.8rem;
       margin: 0;
-      color: tokens.$text-secondary;
+      color: #000000 !important;
     }
 
     h1 {
       margin: 0;
       font-size: clamp(1.35rem, 1.5vw, 1.75rem);
+      color: #000000 !important;
+      font-weight: 700;
     }
   }
 }
@@ -150,7 +281,17 @@
     padding-inline: 0.5rem;
     border-radius: 999px;
     background: tokens.$bg-hover;
-    color: inherit;
+    color: #000000;
+    height: 48px;
+    line-height: 1;
+    padding-block: 0.25rem;
+
+    /* Ensure inner label aligns items center */
+    ::ng-deep .mdc-button__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
   }
 
   .avatar {
@@ -165,22 +306,33 @@
     text-transform: uppercase;
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+    border: 2px solid #e5e7eb;
   }
 
   .user-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
 
     .user-name {
       font-weight: 600;
+      color: #000000;
     }
 
     .user-role {
       font-size: 0.75rem;
-      color: tokens.$text-secondary;
+      color: #4b5563;
     }
   }
+}
+
+/* Force toolbar icons (theme toggle, notification) to black */
+.toolbar-actions button mat-icon,
+.toolbar-actions mat-icon {
+  color: #000000 !important;
 }
 
 .app-shell-main {

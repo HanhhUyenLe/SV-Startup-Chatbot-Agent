@@ -66,10 +66,10 @@ export class AppShellComponent {
 
   @Input() navigation: AppShellNavItem[] = [];
   @Input() user?: AppShellUserInfo | null;
-  @Input() notifications = 0;
+  // Tắt thông báo và dark-mode toggle theo yêu cầu
   @Input() stickyHeader = true;
-  @Input() showThemeToggle = true;
-  @Input() showNotifications = true;
+  @Input() showThemeToggle = false;
+  @Input() showNotifications = false;
   @Input() showUserMenu = true;
   @Input() showLogoutButton = true;
 
@@ -106,7 +106,7 @@ export class AppShellComponent {
    * Đổi theme sáng/tối thông qua ThemeService.
    */
   toggleTheme(): void {
-    this.themeService.toggleTheme();
+    // Theme toggle bị vô hiệu hóa
   }
 
   /**
@@ -120,7 +120,7 @@ export class AppShellComponent {
    * Bắn sự kiện mở trung tâm thông báo.
    */
   onNotificationClick(): void {
-    this.notificationClick.emit();
+    // Notification bị vô hiệu hóa
   }
 
   /**

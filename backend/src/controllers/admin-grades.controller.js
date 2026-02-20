@@ -14,6 +14,7 @@ const { Op } = require('sequelize');
 const StudentGrade = require('../models/student-grade.model');
 const Student = require('../models/student.model');
 const User = require('../models/user.model');
+const GradeService = require('../services/GradeService');
 const logger = require('../config/logger');
 
 /**
@@ -224,6 +225,7 @@ exports.createGrade = async (req, res) => {
       updated_by: req.user.id,
       grade_date: new Date()
     });
+    // GPA will be automatically updated via afterSave hook
 
     logger.info(`Grade created for student ${student_id}, course ${course_code} by admin ${req.user.id}`);
 
@@ -281,6 +283,7 @@ exports.updateGrade = async (req, res) => {
 
     // Reload to get calculated fields
     await grade.reload();
+    // GPA will be automatically updated via afterSave hook
 
     logger.info(`Grade ${id} updated by admin ${req.user.id}`);
 
@@ -317,6 +320,7 @@ exports.deleteGrade = async (req, res) => {
     }
 
     await grade.destroy();
+    // GPA will be automatically updated via afterDestroy hook
 
     logger.info(`Grade ${id} deleted by admin ${req.user.id}`);
 
@@ -372,6 +376,7 @@ exports.batchUpdateGrades = async (req, res) => {
           updated_by: req.user.id,
           grade_date: new Date()
         });
+        // GPA will be automatically updated via afterSave hook
 
         results.success.push(grade);
       } catch (error) {
@@ -394,6 +399,87 @@ exports.batchUpdateGrades = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Lỗi khi cập nhật hàng loạt',
+      error: error.message
+    });
+  }
+};
+
+/**
+ * Recalculate GPA for a specific student
+ * POST /api/admin/grades/recalculate-gpa/:student_id
+ */
+exports.recalculateStudentGPA = async (req, res) => {
+  try {
+    const { student_id } = req.params;
+
+    // Validate student exists
+    const student = await Student.findByPk(student_id, {
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['full_name', 'email']
+        }
+      ]
+    });
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy sinh viên'
+      });
+    }
+
+    // Recalculate and update GPA
+    const result = await GradeService.updateStudentGPA(student_id);
+
+    logger.info(`GPA recalculated for student ${student_id} by admin ${req.user.id}: ${result.gpa}`);
+
+    res.json({
+      success: true,
+      message: 'Đã tính toán lại GPA thành công',
+      data: {
+        student_code: student.student_code,
+        student_name: student.user?.full_name,
+        gpa: result.gpa,
+        total_credits: result.total_credits,
+        completed_courses: result.completed_courses
+      }
+    });
+  } catch (error) {
+    logger.error('Recalculate GPA error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Lỗi khi tính toán lại GPA',
+      error: error.message
+    });
+  }
+};
+
+/**
+ * Recalculate GPA for all students
+ * POST /api/admin/grades/recalculate-all-gpa
+ */
+exports.recalculateAllGPA = async (req, res) => {
+  try {
+    logger.info(`Admin ${req.user.id} initiated GPA recalculation for all students`);
+
+    const updatedCount = await GradeService.updateAllStudentGPAs();
+
+    logger.info(`GPA recalculated for ${updatedCount} students`);
+
+    res.json({
+      success: true,
+      message: `Đã tính toán lại GPA cho ${updatedCount} sinh viên`,
+      data: {
+        updated_count: updatedCount
+      }
+    });
+  } catch (error) {
+    logger.error('Recalculate all GPA error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Lỗi khi tính toán lại GPA cho tất cả sinh viên',
       error: error.message
     });
   }

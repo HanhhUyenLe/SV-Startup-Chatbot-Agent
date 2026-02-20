@@ -36,7 +36,7 @@ const ScholarshipApplication = sequelize.define('ScholarshipApplication', {
     defaultValue: DataTypes.NOW
   },
   status: {
-    type: DataTypes.ENUM('pending', 'reviewing', 'approved', 'rejected', 'withdrawn'),
+    type: DataTypes.ENUM('pending', 'reviewing', 'approved', 'rejected', 'withdrawn', 'needs_more_info'),
     defaultValue: 'pending',
     comment: 'Trạng thái đơn'
   },

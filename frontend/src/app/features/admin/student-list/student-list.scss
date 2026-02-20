@@ -1,4 +1,20 @@
+@use 'legacy-design-tokens' as tokens;
+$surface-bg: #f3f4f6;
+$surface-border: rgba(209, 213, 219, 0.6);
+$surface-shadow-lg: 12px 12px 24px rgba(209, 213, 219, 0.7), -12px -12px 24px #ffffff;
+$surface-shadow-md: 8px 8px 16px rgba(209, 213, 219, 0.65), -8px -8px 16px #ffffff;
+$surface-shadow-sm: 4px 4px 12px rgba(209, 213, 219, 0.55), -4px -4px 12px #ffffff;
+$glass-bg: rgba(255, 255, 255, 0.78);
+$glass-border: rgba(209, 213, 219, 0.7);
+$glass-shadow: 0 18px 48px rgba(102, 126, 234, 0.18);
+$primary: #667eea;
+$text-primary: #000000;
+$text-secondary: #374151;
+$text-tertiary: #6b7280;
+
 .student-list-container {
+  color: $text-primary;
+  font-family: tokens.$font-primary;
   padding: 24px;
   max-width: 1400px;
   margin: 0 auto;
@@ -17,12 +33,13 @@
         margin: 0 0 8px 0;
         font-size: 32px;
         font-weight: 600;
-        color: #1a237e;
+        color: $text-primary;
+        letter-spacing: -0.01em;
       }
 
       .subtitle {
         margin: 0;
-        color: #666;
+        color: $text-secondary;
         font-size: 14px;
       }
     }
@@ -42,7 +59,21 @@
 
   // Filters Card
   .filters-card {
+    background: $glass-bg;
+    border-radius: 28px;
+    border: 1px solid $glass-border;
+    box-shadow: $glass-shadow;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     margin-bottom: 24px;
+
+    mat-card-content {
+      padding: 24px 28px;
+
+      @media (max-width: 768px) {
+        padding: 20px;
+      }
+    }
 
     .filters-grid {
       display: grid;
@@ -52,12 +83,124 @@
 
       .filter-field {
         width: 100%;
+        position: relative;
+        z-index: 1;
+
+        .mat-mdc-form-field-flex {
+          background: rgba(255, 255, 255, 0.92);
+          border-radius: 18px;
+          box-shadow: $surface-shadow-sm;
+          padding: 0 12px;
+          align-items: center;
+          position: relative;
+          z-index: 1;
+          transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+          &:hover {
+            box-shadow: $surface-shadow-md;
+          }
+
+          &:focus-within {
+            box-shadow: $surface-shadow-md;
+          }
+        }
+
+        .mat-mdc-form-field-infix {
+          min-height: 56px;
+          padding: 12px 0;
+          color: $text-primary;
+          font-size: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .mat-mdc-form-field-label {
+          color: $text-secondary;
+          font-weight: 500;
+        }
+
+        .mat-mdc-form-field-icon-prefix {
+          color: $primary;
+          margin-right: 12px;
+          margin-left: -12px;
+        }
+
+        .mat-mdc-form-field-icon-suffix {
+          color: $text-secondary;
+        }
+
+        .mat-mdc-select-arrow {
+          color: $text-secondary;
+          margin-right: 10px;
+        }
+
+        &.mat-mdc-form-field-type-mat-select {
+          .mat-mdc-form-field-flex,
+          .mat-mdc-form-field-infix {
+            cursor: pointer;
+          }
+
+          .mat-mdc-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            pointer-events: auto;
+          }
+
+          ::ng-deep .mat-mdc-select-arrow-wrapper {
+            margin-right: 20px;
+          }
+        }
+
+        .mat-mdc-form-field-focus-overlay,
+        .mdc-notched-outline,
+        .mdc-line-ripple {
+          display: none;
+        }
+
+        input.mat-mdc-input-element {
+          color: $text-primary;
+          font-size: 15px;
+
+          &::placeholder {
+            color: $text-tertiary;
+          }
+        }
       }
 
       .clear-filters-btn {
         height: 56px;
+        border-radius: 28px;
+        border: none;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: $surface-shadow-md;
+        color: $primary;
+        padding: 0 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+        &:hover:not([disabled]) {
+          background: rgba(255, 255, 255, 1);
+          box-shadow: $surface-shadow-lg;
+          transform: translateY(-1px);
+          color: darken($primary, 8%);
+        }
+
         mat-icon {
-          margin-right: 4px;
+          margin-right: 0;
+          font-size: 18px;
+          color: inherit;
+        }
+
+        ::ng-deep .mat-mdc-button-touch-target {
+          width: 100%;
+          height: 100%;
         }
       }
     }
@@ -115,27 +258,32 @@
         .student-info {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
+
+          .student-avatar,
+          .student-avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            min-height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+          }
 
           .student-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #e0e0e0;
+            border: 1px solid #d1d5db;
+            display: inline-block;
           }
 
           .student-avatar-placeholder {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 18px;
+            font-size: 16px;
             text-transform: uppercase;
           }
 
@@ -227,6 +375,7 @@
     }
   }
 }
+
 
 // Responsive
 @media (max-width: 768px) {

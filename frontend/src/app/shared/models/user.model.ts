@@ -18,7 +18,7 @@ export interface User {
   admin?: any;   // Import Admin model sau
 }
 
-export type UserRole = 'student' | 'admin' | 'faculty_admin';
+export type UserRole = 'student' | 'admin' | 'faculty_admin' | 'instructor';
 
 export interface LoginRequest {
   email: string;

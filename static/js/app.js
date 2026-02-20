@@ -1057,14 +1057,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await response.json();
       
-      // Save session_id if returned
-      if (data.session_id) {
+      // Save session_id if returned (from data.data.session_id or data.session_id)
+      if (data.data && data.data.session_id) {
+        state.sessionId = data.data.session_id;
+      } else if (data.session_id) {
         state.sessionId = data.session_id;
       }
       
+      // Extract answer from correct path (data.data.answer or data.answer)
+      const answer = (data.data && data.data.answer) || data.answer || data.message || 'Xin lỗi, tôi không thể trả lời câu hỏi này.';
+      const audioData = (data.data && data.data.audio_data) || data.audio_data || null;
+      
       return {
-        answer: data.answer || data.message || 'Xin lỗi, tôi không thể trả lời câu hỏi này.',
-        audio_data: data.audio_data || null,
+        answer: answer,
+        audio_data: audioData,
       };
     } catch (error) {
       console.error('Error calling API:', error);

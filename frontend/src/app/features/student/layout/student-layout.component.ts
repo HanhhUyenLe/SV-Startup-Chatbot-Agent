@@ -37,7 +37,6 @@ export class StudentLayoutComponent implements OnInit {
   private router = inject(Router);
 
   currentUser = signal<User | null>(null);
-  notificationCount = signal(0);
   isLoadingUser = signal(true);
 
   brand = {
@@ -63,8 +62,14 @@ export class StudentLayoutComponent implements OnInit {
     },
     {
       icon: 'dashboard',
-      label: 'Student Portal',
-      route: '/student/portal',
+      label: 'Thống kê điểm danh',
+      route: '/student/attendance',
+      badge: null
+    },
+    {
+      icon: 'dashboard',
+      label: 'Kết quả học tập',
+      route: '/student/grades',
       badge: null
     },
     {
@@ -131,7 +136,6 @@ export class StudentLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCurrentUser();
-    // TODO: Load notification count from service
   }
 
   /**

@@ -168,7 +168,7 @@
           
           <mat-card-content>
             <!-- Filters -->
-            <div class="filters-row">
+            <div class="filters-row filters-card">
               <mat-form-field appearance="outline">
                 <mat-label>ID Sinh viên</mat-label>
                 <input matInput type="number" [(ngModel)]="studentPerformanceFilters.student_id">
@@ -199,7 +199,7 @@
                 Tìm kiếm
               </button>
               
-              <button mat-button (click)="clearFilters('student')">
+              <button mat-stroked-button class="clear-filters-btn" (click)="clearFilters('student')">
                 <mat-icon>clear</mat-icon>
                 Xóa bộ lọc
               </button>
@@ -275,7 +275,7 @@
           
           <mat-card-content>
             <!-- Filters -->
-            <div class="filters-row">
+            <div class="filters-row filters-card">
               <mat-form-field appearance="outline">
                 <mat-label>Năm từ</mat-label>
                 <input matInput type="number" [(ngModel)]="enrollmentFilters.year_from" placeholder="2020">
@@ -344,7 +344,7 @@
           
           <mat-card-content>
             <!-- Filters -->
-            <div class="filters-row">
+            <div class="filters-row filters-card">
               <mat-form-field appearance="outline">
                 <mat-label>Từ ngày</mat-label>
                 <input matInput [matDatepicker]="pickerFrom" [(ngModel)]="attendanceFilters.date_from">
@@ -435,7 +435,7 @@
           
           <mat-card-content>
             <!-- Actions -->
-            <div class="filters-row">
+            <div class="filters-row filters-card">
               <button mat-raised-button color="primary" (click)="loadFacultyStatistics()">
                 <mat-icon>refresh</mat-icon>
                 Tải dữ liệu

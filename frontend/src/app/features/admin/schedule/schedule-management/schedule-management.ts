@@ -12,6 +12,9 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FormsModule } from '@angular/forms';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
 
 import { ScheduleService } from '../schedule';
 import { Schedule, ScheduleFilters } from '../models/schedule.model';
@@ -37,7 +40,10 @@ import { ScheduleDialog } from '../schedule-dialog/schedule-dialog';
     MatFormFieldModule,
     MatDialogModule,
     MatSnackBarModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatTabsModule,
+    MatMenuModule,
+    MatDividerModule
   ],
   templateUrl: './schedule-management.html',
   styleUrl: './schedule-management.scss'
@@ -80,6 +86,10 @@ export class ScheduleManagement implements OnInit {
     private dialog: MatDialog,
     private snackBar: MatSnackBar
   ) {}
+
+  // Detail view state
+  detailSchedule: Schedule | null = null;
+  isDetailOpen = false;
 
   ngOnInit(): void {
     this.loadSchedules();
@@ -191,6 +201,19 @@ export class ScheduleManagement implements OnInit {
         }
       });
     }
+  }
+
+  /**
+   * View schedule details
+   */
+  viewScheduleDetails(schedule: Schedule): void {
+    this.detailSchedule = schedule;
+    this.isDetailOpen = true;
+  }
+
+  closeDetail(): void {
+    this.isDetailOpen = false;
+    this.detailSchedule = null;
   }
 
   /**

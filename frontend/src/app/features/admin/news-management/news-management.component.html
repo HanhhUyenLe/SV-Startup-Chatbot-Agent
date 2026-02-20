@@ -1,175 +1,339 @@
 <div class="news-management-container">
-  <!-- Header -->
-  <div class="header">
-    <h1>
-      <mat-icon>article</mat-icon>
-      Quản lý Tin tức
-    </h1>
+  <div class="page-header">
+    <div class="page-header__title">
+     
+      <div>
+        <h1>Quản lý Tin tức</h1>
+        <p>Theo dõi bài viết, trạng thái xuất bản và hiệu suất lượt xem</p>
+      </div>
+    </div>
     <button mat-raised-button color="primary" (click)="createNews()">
       <mat-icon>add</mat-icon>
       Tạo tin tức mới
     </button>
   </div>
 
-  <!-- Filters -->
-  <div class="filters">
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-label>Tìm kiếm</mat-label>
-      <input matInput 
-             [(ngModel)]="searchQuery" 
-             placeholder="Nhập tiêu đề tin tức..."
-             (keyup.enter)="applyFilters()">
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
+  <section class="stats-grid">
+    <article class="stats-card">
+      <div class="stats-card__icon primary">
+        <mat-icon>library_books</mat-icon>
+      </div>
+      <div class="stats-card__content">
+        <span class="label">Tổng số tin</span>
+        <strong>{{ totalNews | number:'1.0-0':'vi-VN' }}</strong>
+        <small>Hiển thị {{ visibleNews | number:'1.0-0':'vi-VN' }} tin</small>
+      </div>
+    </article>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Danh mục</mat-label>
-      <mat-select [(ngModel)]="categoryFilter" (selectionChange)="applyFilters()">
-        <mat-option value="">Tất cả</mat-option>
-        <mat-option *ngFor="let cat of categories" [value]="cat.value">
-          {{ cat.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <article class="stats-card">
+      <div class="stats-card__icon success">
+        <mat-icon>publish</mat-icon>
+      </div>
+      <div class="stats-card__content">
+        <span class="label">Đã xuất bản</span>
+        <strong>{{ publishedNews | number:'1.0-0':'vi-VN' }}</strong>
+        <small>{{ publishedPercentage | number:'1.0-0' }}% tổng số tin</small>
+      </div>
+    </article>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Trạng thái</mat-label>
-      <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
-        <mat-option value="">Tất cả</mat-option>
-        <mat-option *ngFor="let status of statuses" [value]="status.value">
-          {{ status.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <article class="stats-card">
+      <div class="stats-card__icon warning">
+        <mat-icon>drafts</mat-icon>
+      </div>
+      <div class="stats-card__content">
+        <span class="label">Nháp & Lưu trữ</span>
+        <strong>{{ draftNews + archivedNews | number:'1.0-0':'vi-VN' }}</strong>
+        <small>{{ draftNews | number:'1.0-0':'vi-VN' }} nháp · {{ archivedNews | number:'1.0-0':'vi-VN' }} lưu trữ</small>
+      </div>
+    </article>
 
-    <button mat-raised-button (click)="applyFilters()">
-      <mat-icon>filter_list</mat-icon>
-      Lọc
-    </button>
+    <article class="stats-card">
+      <div class="stats-card__icon info">
+        <mat-icon>insights</mat-icon>
+      </div>
+      <div class="stats-card__content">
+        <span class="label">Lượt xem</span>
+        <strong>{{ totalViews | number:'1.0-0':'vi-VN' }}</strong>
+        <small>TB {{ averageViews | number:'1.0-0':'vi-VN' }} / tin · {{ latestPublished ? (latestPublished | date:'dd/MM/yyyy':'vi-VN') : '—' }}</small>
+      </div>
+    </article>
+  </section>
 
-    <button mat-button (click)="clearFilters()">
-      <mat-icon>clear</mat-icon>
-      Xóa bộ lọc
-    </button>
-  </div>
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Tìm kiếm</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchQuery"
+            placeholder="Nhập tiêu đề tin tức..."
+            (keyup.enter)="applyFilters()"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
 
-  <!-- Loading Spinner -->
-  <div *ngIf="isLoading" class="loading-container">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p>Đang tải dữ liệu...</p>
-  </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Danh mục</mat-label>
+          <mat-select [(ngModel)]="categoryFilter" (selectionChange)="applyFilters()">
+            <mat-option value="">Tất cả</mat-option>
+            <mat-option *ngFor="let cat of categories" [value]="cat.value">
+              {{ cat.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
 
-  <!-- News Table -->
-  <div *ngIf="!isLoading" class="table-container">
-    <table mat-table [dataSource]="dataSource" class="news-table">
-      
-      <!-- ID Column -->
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
-        <td mat-cell *matCellDef="let news">{{ news.id }}</td>
+        <mat-form-field appearance="outline">
+          <mat-label>Trạng thái</mat-label>
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+            <mat-option value="">Tất cả</mat-option>
+            <mat-option *ngFor="let status of statuses" [value]="status.value">
+              {{ status.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="applyFilters()" class="filter-action-btn">
+          <mat-icon>filter_list</mat-icon>
+          Lọc
+        </button>
+
+        <button mat-stroked-button class="clear-filters-btn" (click)="clearFilters()">
+          <mat-icon>clear</mat-icon>
+          Xóa bộ lọc
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="table-card">
+    <mat-card-content>
+      <ng-container *ngIf="isLoading; else newsTable">
+        <div class="loading-container">
+          <mat-spinner diameter="52"></mat-spinner>
+          <p>Đang tải dữ liệu...</p>
+        </div>
       </ng-container>
 
-      <!-- Title Column -->
-      <ng-container matColumnDef="title">
-        <th mat-header-cell *matHeaderCellDef>Tiêu đề</th>
-        <td mat-cell *matCellDef="let news" class="title-cell">
-          <div class="title-content">
-            <strong>{{ news.title }}</strong>
-            <small *ngIf="news.author">{{ news.author.full_name }}</small>
+      <ng-template #newsTable>
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" class="news-table">
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>ID</th>
+              <td mat-cell *matCellDef="let news">
+                <span class="id-badge">#{{ news.id }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>Tiêu đề</th>
+              <td mat-cell *matCellDef="let news" class="title-cell">
+                <div class="title-content">
+                  <strong>{{ news.title }}</strong>
+                  <small *ngIf="news.author">{{ news.author.full_name }}</small>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>Danh mục</th>
+              <td mat-cell *matCellDef="let news">
+                <mat-chip class="category-chip">
+                  {{ getCategoryLabel(news.category) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let news">
+                <span [ngClass]="['status-indicator', getStatusColor(news.status)]">
+                  <span class="dot"></span>
+                  {{ getStatusLabel(news.status) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="view_count">
+              <th mat-header-cell *matHeaderCellDef>Lượt xem</th>
+              <td mat-cell *matCellDef="let news">
+                <span class="view-count">
+                  <mat-icon>visibility</mat-icon>
+                  {{ (news.view_count || 0) | number:'1.0-0':'vi-VN' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="published_at">
+              <th mat-header-cell *matHeaderCellDef>Ngày xuất bản</th>
+              <td mat-cell *matCellDef="let news">
+                {{ formatDate(news.published_at) }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+              <td mat-cell *matCellDef="let news">
+                <div class="actions">
+                  <button mat-icon-button [matMenuTriggerFor]="menu">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="viewNews(news)">
+                      <mat-icon>visibility</mat-icon>
+                      <span>Xem chi tiết</span>
+                    </button>
+                    <button mat-menu-item (click)="editNews(news)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Chỉnh sửa</span>
+                    </button>
+                    <button mat-menu-item (click)="toggleStatus(news)">
+                      <mat-icon>{{ news.status === 'published' ? 'unpublished' : 'publish' }}</mat-icon>
+                      <span>{{ news.status === 'published' ? 'Chuyển về nháp' : 'Xuất bản' }}</span>
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="deleteNews(news)" class="delete-btn">
+                      <mat-icon>delete</mat-icon>
+                      <span>Xóa</span>
+                    </button>
+                  </mat-menu>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                <div class="no-data">
+                  <mat-icon>info</mat-icon>
+                  <p>Không tìm thấy tin tức nào</p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="totalItems"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="pageSizeOptions"
+          [pageIndex]="pageIndex"
+          (page)="onPageChange($event)"
+          showFirstLastButtons
+        ></mat-paginator>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Detail Overlay -->
+  @if (isDetailOpen && detailNews) {
+    <div class="dialog-overlay" (click)="closeDetail()">
+      <div class="detail-container news-detail-dialog" (click)="$event.stopPropagation()">
+        <div class="dialog-header">
+          <div class="header-title">
+            <mat-icon>article</mat-icon>
+            <div>
+              <h2>{{ detailNews.title }}</h2>
+              <p class="news-meta">Slug: {{ detailNews.slug }}</p>
+            </div>
           </div>
-        </td>
-      </ng-container>
-
-      <!-- Category Column -->
-      <ng-container matColumnDef="category">
-        <th mat-header-cell *matHeaderCellDef>Danh mục</th>
-        <td mat-cell *matCellDef="let news">
-          <mat-chip class="category-chip">
-            {{ getCategoryLabel(news.category) }}
-          </mat-chip>
-        </td>
-      </ng-container>
-
-      <!-- Status Column -->
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
-        <td mat-cell *matCellDef="let news">
-          <mat-chip [ngClass]="getStatusColor(news.status)">
-            {{ getStatusLabel(news.status) }}
-          </mat-chip>
-        </td>
-      </ng-container>
-
-      <!-- View Count Column -->
-      <ng-container matColumnDef="view_count">
-        <th mat-header-cell *matHeaderCellDef>Lượt xem</th>
-        <td mat-cell *matCellDef="let news">
-          <span class="view-count">
-            <mat-icon>visibility</mat-icon>
-            {{ news.view_count || 0 }}
-          </span>
-        </td>
-      </ng-container>
-
-      <!-- Published Date Column -->
-      <ng-container matColumnDef="published_at">
-        <th mat-header-cell *matHeaderCellDef>Ngày xuất bản</th>
-        <td mat-cell *matCellDef="let news">
-          {{ formatDate(news.published_at) }}
-        </td>
-      </ng-container>
-
-      <!-- Actions Column -->
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>Thao tác</th>
-        <td mat-cell *matCellDef="let news">
-          <button mat-icon-button [matMenuTriggerFor]="menu">
-            <mat-icon>more_vert</mat-icon>
+          <button mat-icon-button (click)="closeDetail()">
+            <mat-icon>close</mat-icon>
           </button>
-          <mat-menu #menu="matMenu">
-            <button mat-menu-item (click)="viewNews(news)">
-              <mat-icon>visibility</mat-icon>
-              <span>Xem chi tiết</span>
-            </button>
-            <button mat-menu-item (click)="editNews(news)">
-              <mat-icon>edit</mat-icon>
-              <span>Chỉnh sửa</span>
-            </button>
-            <button mat-menu-item (click)="toggleStatus(news)">
-              <mat-icon>{{ news.status === 'published' ? 'unpublished' : 'publish' }}</mat-icon>
-              <span>{{ news.status === 'published' ? 'Chuyển về nháp' : 'Xuất bản' }}</span>
-            </button>
-            <mat-divider></mat-divider>
-            <button mat-menu-item (click)="deleteNews(news)" class="delete-btn">
-              <mat-icon>delete</mat-icon>
-              <span>Xóa</span>
-            </button>
-          </mat-menu>
-        </td>
-      </ng-container>
+        </div>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-      <!-- No Data Row -->
-      <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-          <div class="no-data">
-            <mat-icon>info</mat-icon>
-            <p>Không tìm thấy tin tức nào</p>
+        @if (detailLoading) {
+          <div class="tab-content empty-placeholder">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Đang tải nội dung...</p>
           </div>
-        </td>
-      </tr>
-    </table>
+        } @else {
+          <mat-tab-group mat-stretch-tabs>
+            <mat-tab label="Thông tin cơ bản">
+              <div class="tab-content">
+                <div class="info-grid">
+                  <div class="info-item">
+                    <mat-icon class="info-icon">category</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Danh mục</span>
+                      <strong>{{ getCategoryLabel(detailNews.category) }}</strong>
+                    </div>
+                  </div>
 
-    <!-- Paginator -->
-    <mat-paginator
-      [length]="totalItems"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="pageSizeOptions"
-      [pageIndex]="pageIndex"
-      (page)="onPageChange($event)"
-      showFirstLastButtons>
-    </mat-paginator>
-  </div>
+                  <div class="info-item">
+                    <mat-icon class="info-icon">visibility</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Lượt xem</span>
+                      <strong>{{ detailNews.view_count || 0 }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <mat-icon class="info-icon">schedule</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Trạng thái</span>
+                      <mat-chip [ngClass]="detailNews.status" class="status-chip">
+                        {{ getStatusLabel(detailNews.status) }}
+                      </mat-chip>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <mat-icon class="info-icon">calendar_month</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Ngày xuất bản</span>
+                      <strong>{{ detailNews.published_at || 'Chưa xuất bản' }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <mat-icon class="info-icon">person</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Tác giả</span>
+                      <strong>{{ detailNews.author?.full_name || 'N/A' }}</strong>
+                      @if (detailNews.author?.email) {
+                        <a [href]="'mailto:' + (detailNews.author?.email ?? '')">
+                          {{ detailNews.author?.email }}
+                        </a>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="info-item full-width">
+                    <mat-icon class="info-icon">short_text</mat-icon>
+                    <div class="info-content">
+                      <span class="label">Tóm tắt</span>
+                      <p class="description">{{ detailNews.excerpt || 'Chưa có tóm tắt' }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-tab>
+
+            <mat-tab label="Nội dung">
+              <div class="tab-content">
+                <div class="content-view">
+                  @if (detailNews.content) {
+                    <div [innerHTML]="detailNews.content"></div>
+                  } @else {
+                    <p class="description">Chưa có nội dung</p>
+                  }
+                </div>
+              </div>
+            </mat-tab>
+          </mat-tab-group>
+        }
+
+        <div class="dialog-actions">
+          <button mat-button (click)="closeDetail()">Đóng</button>
+          <button mat-raised-button color="primary" (click)="editNews(detailNews)">
+            <mat-icon>edit</mat-icon>
+            Chỉnh sửa
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

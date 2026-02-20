@@ -21,6 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 
 interface Scholarship {
   id: number;
@@ -46,6 +47,7 @@ interface Scholarship {
   days_remaining?: number;
   is_urgent?: boolean;
   is_full?: boolean;
+  can_apply: boolean;
 }
 
 @Component({
@@ -100,7 +102,7 @@ export class ScholarshipListComponent implements OnInit, OnDestroy {
   ];
 
   private destroy$ = new Subject<void>();
-  private apiUrl = 'http://localhost:3000/api/students/scholarships';
+  private apiUrl = `${environment.apiUrl}/students/scholarships`;
 
   constructor(
     private http: HttpClient,
@@ -139,7 +141,11 @@ export class ScholarshipListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.scholarships = response.data.scholarships || [];
+            const scholarships = response.data.scholarships || [];
+            this.scholarships = scholarships.map((s: Scholarship) => {
+              const canApply = this.computeCanApply(s);
+              return { ...s, can_apply: canApply };
+            });
             this.applyFilters();
           }
           this.isLoading = false;
@@ -150,6 +156,13 @@ export class ScholarshipListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         }
       });
+  }
+
+  private computeCanApply(s: Scholarship): boolean {
+    if (s.status !== 'open') return false;
+    if (s.is_full) return false;
+    if (s.days_remaining !== undefined && s.days_remaining <= 0) return false;
+    return true;
   }
 
   applyFilters(): void {
@@ -200,9 +213,13 @@ export class ScholarshipListComponent implements OnInit, OnDestroy {
 
   applyForScholarship(scholarship: Scholarship, event: Event): void {
     event.stopPropagation();
-    if (scholarship.is_full || scholarship.status !== 'open') {
+    if (!scholarship.can_apply) {
       return;
     }
     this.router.navigate(['/student/scholarships', scholarship.id, 'apply']);
+  }
+
+  viewMyApplications(): void {
+    this.router.navigate(['/student/scholarships/my-applications']);
   }
 }

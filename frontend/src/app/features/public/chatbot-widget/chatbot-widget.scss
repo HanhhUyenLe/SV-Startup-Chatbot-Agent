@@ -1,6 +1,19 @@
 // ======================================
 // Chatbot Widget - Bottom-Right Popup
 // ======================================
+$surface-bg: #f3f4f6;
+$surface-border: rgba(255, 255, 255, 0.5);
+$surface-shadow-lg: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+$surface-shadow-md: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
+$surface-shadow-sm: 4px 4px 12px rgba(209, 213, 219, 0.55), -4px -4px 12px #ffffff;
+$glass-bg: rgba(255, 255, 255, 0.6);
+$glass-border: rgba(255, 255, 255, 0.5);
+$glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+$primary: #667eea;
+$accent-green: #10b981;
+$text-primary: #000000;
+$text-secondary: #374151;
+$text-tertiary: #6b7280;
 
 :host {
   position: fixed;
@@ -14,20 +27,21 @@
 .chat-button {
   width: 60px;
   height: 60px;
-  background: linear-gradient(135deg, #1976d2, #2196f3);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(33, 150, 243, 0.3);
+  background: $surface-bg;
+  box-shadow: $surface-shadow-lg;
+  border: 1px solid $surface-border;
   transition: all 0.3s ease;
 
   mat-icon {
     font-size: 28px;
     width: 28px;
     height: 28px;
-    color: white;
+    color: $primary;
   }
 
   &:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2), 0 10px 32px rgba(33, 150, 243, 0.4);
+    box-shadow: 8px 8px 18px #d1d5db, -8px -8px 18px #ffffff;
   }
 
   &:active {
@@ -59,9 +73,10 @@
   right: 24px;
   width: 400px;
   height: 600px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 16px 64px rgba(0, 0, 0, 0.08);
+  background: $surface-bg;
+  border-radius: 24px;
+  box-shadow: $surface-shadow-lg;
+  border: 1px solid $surface-border;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -96,13 +111,13 @@
 
 // Header
 .chat-header {
-  background: linear-gradient(135deg, #1976d2, #2196f3);
-  color: white;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.18));
+  color: $text-primary;
   padding: 16px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
 
   .header-info {
     display: flex;
@@ -113,6 +128,7 @@
       font-size: 32px;
       width: 32px;
       height: 32px;
+      color: $primary;
     }
 
     .header-text {
@@ -120,20 +136,22 @@
         margin: 0;
         font-size: 18px;
         font-weight: 500;
+        color: $text-primary;
       }
 
       .status {
         font-size: 12px;
-        opacity: 0.9;
+        opacity: 1;
         display: flex;
         align-items: center;
         gap: 4px;
+        color: $text-tertiary;
 
         &::before {
           content: '';
           width: 8px;
           height: 8px;
-          background: #4caf50;
+          background: $accent-green;
           border-radius: 50%;
           display: inline-block;
         }
@@ -146,14 +164,14 @@
     gap: 4px;
 
     .action-btn {
-      color: white;
+      color: $primary;
       
       &.active {
-        background-color: rgba(255, 255, 255, 0.2);
+        background-color: rgba($primary, 0.12);
       }
 
       &:hover {
-        background-color: rgba(255, 255, 255, 0.15);
+        background-color: rgba($primary, 0.08);
       }
     }
   }
@@ -164,7 +182,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 20px;
-  background: #f5f5f5;
+  background: $surface-bg;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -179,11 +197,11 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #ccc;
+    background: rgba($primary, 0.3);
     border-radius: 3px;
 
     &:hover {
-      background: #999;
+      background: rgba($primary, 0.5);
     }
   }
 
@@ -193,19 +211,21 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: #999;
+    color: $text-tertiary;
     gap: 12px;
 
     mat-icon {
       font-size: 64px;
       width: 64px;
       height: 64px;
-      opacity: 0.5;
+      opacity: 0.4;
+      color: $primary;
     }
 
     p {
       margin: 0;
       font-size: 14px;
+      color: $text-secondary;
     }
   }
 }
@@ -221,14 +241,15 @@
     justify-content: flex-end;
 
     .message-bubble {
-      background: linear-gradient(135deg, #1976d2, #2196f3);
-      color: white;
+      background: linear-gradient(135deg, $primary 0%, #4c51bf 100%);
+      color: #ffffff;
       border-radius: 18px 18px 4px 18px;
       max-width: 75%;
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
     }
 
     .message-time {
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
     }
   }
 
@@ -236,11 +257,11 @@
     justify-content: flex-start;
 
     .message-bubble {
-      background: white;
-      color: #333;
+      background: $surface-bg;
+      color: $text-secondary;
       border-radius: 18px 18px 18px 4px;
       max-width: 85%;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      box-shadow: $surface-shadow-sm;
 
       &.loading {
         padding: 16px 20px;
@@ -248,7 +269,7 @@
     }
 
     .message-time {
-      color: #999;
+      color: $text-tertiary;
     }
   }
 
@@ -334,7 +355,7 @@
   span {
     width: 8px;
     height: 8px;
-    background: #999;
+    background: $text-tertiary;
     border-radius: 50%;
     animation: bounce 1.4s ease-in-out infinite;
 
@@ -367,13 +388,13 @@
   align-items: flex-end;
   gap: 12px;
   padding: 16px 20px;
-  background: white;
-  border-top: 1px solid #e0e0e0;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+  background: $surface-bg;
+  border-top: 1px solid $surface-border;
+  box-shadow: none;
 
   .input-field {
     flex: 1;
-    border: 1px solid #e0e0e0;
+    border: 1px solid $surface-border;
     border-radius: 24px;
     padding: 12px 16px;
     font-size: 14px;
@@ -385,16 +406,16 @@
     overflow-y: auto;
 
     &:focus {
-      border-color: #2196f3;
+      border-color: $primary;
     }
 
     &:disabled {
-      background: #f5f5f5;
+      background: rgba($primary, 0.05);
       cursor: not-allowed;
     }
 
     &::placeholder {
-      color: #999;
+      color: $text-tertiary;
     }
 
     // Custom scrollbar
@@ -407,7 +428,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #ccc;
+      background: rgba($primary, 0.3);
       border-radius: 2px;
     }
   }
@@ -416,11 +437,16 @@
     flex-shrink: 0;
     width: 40px;
     height: 40px;
+    background: $primary;
+    color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 16px rgba(102, 126, 234, 0.25);
 
     mat-icon {
       font-size: 20px;
       width: 20px;
       height: 20px;
+      color: #ffffff;
     }
 
     &:disabled {

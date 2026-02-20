@@ -131,7 +131,6 @@
         <div class="achievements-grid">
           @for (item of achievementBlocks(); track item.description) {
             <mat-card class="achievement-card">
-              <mat-icon>{{ item.icon }}</mat-icon>
               <h3>{{ item.title }}</h3>
               <p>{{ item.description }}</p>
             </mat-card>
@@ -139,7 +138,7 @@
         </div>
       } @else {
         <div class="state state--empty">
-          <mat-icon>emoji_events</mat-icon>
+    
           <p>Đang cập nhật thành tựu mới</p>
         </div>
       }

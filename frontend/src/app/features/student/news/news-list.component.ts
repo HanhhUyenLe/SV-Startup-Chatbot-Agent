@@ -15,6 +15,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { NewsService } from '@core/services/news.service';
 import { News, NewsAuthor } from '@shared/models/news.model';
+import { environment } from '../../../../environments/environment';
 
 /**
  * News List Component
@@ -134,7 +135,7 @@ export class NewsListComponent implements OnInit {
     if (searchTerm) {
       filtered = filtered.filter(news =>
         news.title.toLowerCase().includes(searchTerm) ||
-        news.content.toLowerCase().includes(searchTerm)
+        (news.content?.toLowerCase().includes(searchTerm) ?? false)
       );
     }
 
@@ -207,7 +208,10 @@ export class NewsListComponent implements OnInit {
   /**
    * Format date to Vietnamese
    */
-  formatDate(date: string | Date): string {
+  formatDate(date?: string | Date | null): string {
+    if (!date) {
+      return 'Đang cập nhật';
+    }
     const d = new Date(date);
     return d.toLocaleDateString('vi-VN', {
       year: 'numeric',
@@ -236,7 +240,14 @@ export class NewsListComponent implements OnInit {
    * Get thumbnail URL or default image
    */
   getThumbnail(news: News): string {
-    return news.image_url || '/assets/images/news-placeholder.svg';
+    const thumb = news.thumbnail_url || news.cover_image_url || (news as any).image_url || '';
+    if (!thumb) {
+      return '/assets/images/news-placeholder.svg';
+    }
+    if (/^https?:\/\//i.test(thumb) || thumb.startsWith('data:')) {
+      return thumb;
+    }
+    return `${environment.apiUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
   }
 
   getAuthorName(author?: string | NewsAuthor | null): string {

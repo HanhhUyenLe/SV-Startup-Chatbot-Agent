@@ -1,11 +1,14 @@
 <div class="scholarship-list-container">
   <!-- Header -->
   <div class="header">
-    <h1>
-      <mat-icon>school</mat-icon>
-      Học bổng
-    </h1>
-    <p class="subtitle">Khám phá cơ hội nhận học bổng từ trường và các đối tác</p>
+    <div>
+      <h1>🎓 Học bổng</h1>
+      <p class="subtitle">Khám phá cơ hội nhận học bổng từ trường và các đối tác</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="viewMyApplications()">
+      <mat-icon>assignment</mat-icon>
+      Đơn đã nộp
+    </button>
   </div>
 
   <!-- Filters -->
@@ -119,14 +122,14 @@
 
       <!-- Actions -->
       <div class="actions">
-        <button 
-          mat-raised-button 
-          color="primary" 
+        <button
+          mat-raised-button
+          color="primary"
           (click)="applyForScholarship(scholarship, $event)"
-          [disabled]="scholarship.is_full || scholarship.status !== 'open'"
+          [disabled]="!scholarship.can_apply"
         >
           <mat-icon>send</mat-icon>
-          {{ scholarship.is_full ? 'Đã hết suất' : (scholarship.status === 'open' ? 'Nộp đơn' : 'Xem chi tiết') }}
+          {{ scholarship.can_apply ? 'Nộp đơn' : 'Xem chi tiết' }}
         </button>
       </div>
     </mat-card>

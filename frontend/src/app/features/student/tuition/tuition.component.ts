@@ -7,6 +7,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { TuitionService } from '@core/services/tuition.service';
+import { RouterModule, Router } from '@angular/router';
 
 @Component({
   selector: 'app-tuition',
@@ -18,7 +19,8 @@ import { TuitionService } from '@core/services/tuition.service';
     MatButtonModule,
     MatTableModule,
     MatProgressSpinnerModule,
-    MatChipsModule
+    MatChipsModule,
+    RouterModule
   ],
   templateUrl: './tuition.component.html',
   styleUrl: './tuition.component.scss'
@@ -30,7 +32,7 @@ export class TuitionComponent implements OnInit {
   payments: any[] = [];
   displayedColumns = ['date', 'amount', 'method', 'transactionId', 'status', 'actions'];
 
-  constructor(private tuitionService: TuitionService) {}
+  constructor(private tuitionService: TuitionService, private router: Router) {}
 
   ngOnInit(): void {
     this.loadDebt();
@@ -101,5 +103,9 @@ export class TuitionComponent implements OnInit {
 
   formatCurrency(amount: number): string {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+  }
+
+  goPay(): void {
+    this.router.navigate(['/student/tuition/pay']);
   }
 }

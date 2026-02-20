@@ -116,7 +116,8 @@ export class ContactComponent implements OnInit {
 
   mapQuery = computed(() => {
     const info = this.contactInfo();
-    const target = info?.address?.trim() || '300A Nguyen Tat Thanh, District 4, Ho Chi Minh';
+    // Địa chỉ chính xác của Trường Đại học Nguyễn Tất Thành
+    const target = info?.address?.trim() || 'Trường Đại học Nguyễn Tất Thành, 300A Nguyễn Tất Thành, Phường 13, Quận 4, TP.HCM';
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(target)}`;
   });
 

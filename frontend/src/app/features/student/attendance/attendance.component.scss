@@ -116,6 +116,59 @@
         gap: var(--spacing-sm);
       }
     }
+
+    &.warning-card {
+      .warnings-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+
+        .warning-item {
+          display: flex;
+          align-items: start;
+          gap: var(--spacing-md);
+          padding: var(--spacing-md);
+          border-radius: var(--border-radius);
+          
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+
+          &.danger {
+            background: #ffebee;
+            mat-icon { color: #c62828; }
+          }
+
+          &.warning {
+            background: #fff3e0;
+            mat-icon { color: #ef6c00; }
+          }
+
+          .warning-content {
+            flex: 1;
+
+            strong {
+              display: block;
+              font-size: 14px;
+              font-weight: 600;
+              margin-bottom: var(--spacing-xs);
+            }
+
+            p {
+              margin: 0 0 var(--spacing-xs);
+              font-size: 14px;
+            }
+
+            small {
+              font-size: 12px;
+              color: var(--text-secondary);
+            }
+          }
+        }
+      }
+    }
   }
 
   .attendance-card {
@@ -195,12 +248,13 @@
 
           .detail-item {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 6px;
 
             .label {
               font-size: 14px;
               color: var(--text-secondary);
+              white-space: nowrap;
             }
 
             .value {
@@ -214,8 +268,10 @@
           }
         }
 
-        .view-details-btn {
-          width: 100%;
+        .status-chips {
+          display: flex;
+          gap: var(--spacing-sm);
+          flex-wrap: wrap;
         }
       }
     }

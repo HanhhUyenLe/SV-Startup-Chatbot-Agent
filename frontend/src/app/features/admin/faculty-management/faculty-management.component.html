@@ -3,7 +3,6 @@
   <div class="page-header">
     <div class="header-content">
       <h1>
-        <mat-icon>business</mat-icon>
         Quản lý Khoa/Viện
       </h1>
       <p class="subtitle">Quản lý danh sách các khoa/viện trong trường</p>
@@ -69,12 +68,6 @@
         </mat-select>
         <mat-icon matPrefix>filter_list</mat-icon>
       </mat-form-field>
-
-      <!-- Export -->
-      <button mat-stroked-button (click)="exportToExcel()">
-        <mat-icon>file_download</mat-icon>
-        Xuất Excel
-      </button>
     </div>
   </mat-card>
 
@@ -189,31 +182,28 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Thao tác</th>
             <td mat-cell *matCellDef="let faculty">
-              <div class="actions">
-                <button mat-icon-button 
-                        matTooltip="Xem chi tiết"
-                        (click)="viewFacultyDetails(faculty)">
+              <button mat-icon-button [matMenuTriggerFor]="facultyMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #facultyMenu="matMenu">
+                <button mat-menu-item (click)="viewFacultyDetails(faculty)">
                   <mat-icon>visibility</mat-icon>
+                  <span>Xem chi tiết</span>
                 </button>
-                <button mat-icon-button 
-                        [matTooltip]="faculty.status === 'active' ? 'Tạm ngưng' : 'Kích hoạt'"
-                        [color]="faculty.status === 'active' ? 'warn' : 'accent'"
-                        (click)="toggleFacultyStatus(faculty)">
+                <button mat-menu-item (click)="toggleFacultyStatus(faculty)">
                   <mat-icon>{{ faculty.status === 'active' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                  <span>{{ faculty.status === 'active' ? 'Tạm ngưng' : 'Kích hoạt' }}</span>
                 </button>
-                <button mat-icon-button 
-                        matTooltip="Chỉnh sửa"
-                        color="primary"
-                        (click)="openEditDialog(faculty)">
+                <button mat-menu-item (click)="openEditDialog(faculty)">
                   <mat-icon>edit</mat-icon>
+                  <span>Chỉnh sửa</span>
                 </button>
-                <button mat-icon-button 
-                        matTooltip="Xóa"
-                        color="warn"
-                        (click)="deleteFaculty(faculty)">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="deleteFaculty(faculty)" class="warn-text">
                   <mat-icon>delete</mat-icon>
+                  <span>Xóa</span>
                 </button>
-              </div>
+              </mat-menu>
             </td>
           </ng-container>
 
@@ -234,6 +224,165 @@
     }
   </mat-card>
 </div>
+
+<!-- Detail Overlay -->
+@if (isDetailOpen && detailFaculty) {
+  <div class="dialog-overlay" (click)="closeDetail()">
+    <div class="detail-container major-detail-dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="header-title">
+          <mat-icon>school</mat-icon>
+          <div>
+            <h2>{{ detailFaculty.name }}</h2>
+            <p class="major-code">Mã khoa/viện: {{ detailFaculty.code }}</p>
+          </div>
+        </div>
+        <button mat-icon-button (click)="closeDetail()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <mat-tab-group mat-stretch-tabs>
+        <mat-tab label="Thông tin cơ bản">
+          <div class="tab-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <mat-icon class="info-icon">fingerprint</mat-icon>
+                <div class="info-content">
+                  <span class="label">Mã khoa</span>
+                  <strong>{{ detailFaculty.code || '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">school</mat-icon>
+                <div class="info-content">
+                  <span class="label">Tên khoa/viện</span>
+                  <strong>{{ detailFaculty.name || '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">workspace_premium</mat-icon>
+                <div class="info-content">
+                  <span class="label">Trưởng khoa</span>
+                  <mat-chip class="degree-chip-bachelor">{{ detailFaculty.dean_name || 'Chưa cập nhật' }}</mat-chip>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">timer</mat-icon>
+                <div class="info-content">
+                  <span class="label">Năm thành lập</span>
+                  <strong>{{ detailFaculty.established_year || '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">people</mat-icon>
+                <div class="info-content">
+                  <span class="label">Số lượng sinh viên</span>
+                  <strong>{{ detailFaculty.total_students || 0 }} sinh viên</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">verified</mat-icon>
+                <div class="info-content">
+                  <span class="label">Trạng thái</span>
+                  <mat-chip [ngClass]="getStatusClass(detailFaculty.status)" class="status-chip">
+                    <mat-icon>{{ detailFaculty.status === 'active' ? 'check_circle' : 'block' }}</mat-icon>
+                    {{ getStatusLabel(detailFaculty.status) }}
+                  </mat-chip>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">calendar_today</mat-icon>
+                <div class="info-content">
+                  <span class="label">Ngày tạo</span>
+                  <strong>{{ detailFaculty.created_at || '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">language</mat-icon>
+                <div class="info-content">
+                  <span class="label">Website</span>
+                  @if (detailFaculty.website) {
+                    <a [href]="detailFaculty.website" target="_blank" rel="noopener">{{ detailFaculty.website }}</a>
+                  } @else {
+                    <span>-</span>
+                  }
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">mail</mat-icon>
+                <div class="info-content">
+                  <span class="label">Email</span>
+                  <a [href]="'mailto:' + detailFaculty.email">{{ detailFaculty.email || '-' }}</a>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">call</mat-icon>
+                <div class="info-content">
+                  <span class="label">Điện thoại</span>
+                  <a [href]="'tel:' + detailFaculty.phone">{{ detailFaculty.phone || '-' }}</a>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">location_on</mat-icon>
+                <div class="info-content">
+                  <span class="label">Vị trí</span>
+                  <strong>{{ detailFaculty.office_location || '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon class="info-icon">menu_book</mat-icon>
+                <div class="info-content">
+                  <span class="label">Ngành / CTĐT</span>
+                  <strong>{{ detailFaculty.total_majors || 0 }} / {{ detailFaculty.total_programs || 0 }}</strong>
+                </div>
+              </div>
+
+              <div class="info-item full-width">
+                <mat-icon class="info-icon">description</mat-icon>
+                <div class="info-content">
+                  <span class="label">Mô tả</span>
+                  <p class="description">{{ detailFaculty.description || 'Chưa có mô tả' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <mat-tab [label]="'Sinh viên (' + (detailFaculty.total_students || 0) + ')'">
+          <div class="tab-content empty-placeholder">
+            <p>Chưa có danh sách sinh viên.</p>
+          </div>
+        </mat-tab>
+
+        <mat-tab [label]="'Chương trình đào tạo (' + (detailFaculty.total_programs || 0) + ')'">
+          <div class="tab-content empty-placeholder">
+            <p>Chưa có chương trình đào tạo.</p>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+
+      <div class="dialog-actions">
+        <button mat-button (click)="closeDetail()">Đóng</button>
+        <button mat-raised-button color="primary" (click)="openEditDialog(detailFaculty)">
+          <mat-icon>edit</mat-icon>
+          Chỉnh sửa
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
 <!-- Add/Edit Dialog -->
 @if (isDialogOpen) {

@@ -1,4 +1,5 @@
 // backend/src/controllers/student/schedule.controller.js
+const { Op } = require('sequelize');
 const Enrollment = require('../../models/enrollment.model');
 const Course = require('../../models/course.model');
 const Schedule = require('../../models/schedule.model');
@@ -12,8 +13,15 @@ const logger = require('../../config/logger');
  */
 exports.getStudentSchedule = async (req, res) => {
   try {
+    console.log('=== GET STUDENT SCHEDULE ===');
+    console.log('User:', req.user);
+    console.log('Query:', req.query);
+    
     const studentId = req.user.student_id;
-    const { semester, academic_year } = req.query;
+    const { semester, academic_year, week_offset } = req.query;
+    
+    // week_offset: 0 = tuần hiện tại, -1 = tuần trước, 1 = tuần sau
+    const weekOffsetNum = parseInt(week_offset) || 0;
 
     if (!studentId) {
       return res.status(400).json({
@@ -48,6 +56,8 @@ exports.getStudentSchedule = async (req, res) => {
         }
       ]
     });
+    console.log('Enrollments found:', enrollments.length);
+    console.log('Course IDs:', enrollments.map(e => e.course_id));
 
     if (enrollments.length === 0) {
       return res.status(200).json({
@@ -64,11 +74,21 @@ exports.getStudentSchedule = async (req, res) => {
     // Extract course IDs
     const courseIds = enrollments.map(e => e.course_id);
 
-    // Get schedules for those courses
+    // Get schedules for those courses (filter by semester and status)
+    const whereClause = {
+      course_id: courseIds,
+      status: {
+        [Op.ne]: '' // Not empty string
+      }
+    };
+    
+    // Add semester filter if provided
+    if (semester) {
+      whereClause.semester = semester;
+    }
+    
     const schedules = await Schedule.findAll({
-      where: {
-        course_id: courseIds
-      },
+      where: whereClause,
       include: [
         {
           model: Course,
@@ -78,12 +98,12 @@ exports.getStudentSchedule = async (req, res) => {
         {
           model: Instructor,
           as: 'instructor',
-          attributes: ['id', 'name', 'email', 'phone'],
+          attributes: ['id', 'user_id'],
           include: [
             {
               model: User,
               as: 'user',
-              attributes: ['full_name']
+              attributes: ['full_name', 'email']
             }
           ]
         }
@@ -93,6 +113,16 @@ exports.getStudentSchedule = async (req, res) => {
         ['start_time', 'ASC']
       ]
     });
+    console.log('Schedules found:', schedules.length);
+    console.log('Schedule details:', JSON.stringify(schedules.map(s => ({
+      id: s.id,
+      course_id: s.course_id,
+      course_code: s.course?.code,
+      day: s.day_of_week,
+      time: `${s.start_time}-${s.end_time}`,
+      room: s.room,
+      status: s.status
+    })), null, 2));
 
     // Calculate total credits
     const totalCredits = enrollments.reduce((sum, e) => {
@@ -123,7 +153,8 @@ exports.getStudentSchedule = async (req, res) => {
 
     // Tạo schedule array theo format DaySchedule[]
     const schedule = daysOfWeek.map(day => {
-      const daySchedules = schedules.filter(s => dayMap[s.day_of_week] === day);
+      // Filter schedules for this day (day_of_week is already a string like 'monday')
+      const daySchedules = schedules.filter(s => s.day_of_week === day);
       
       return {
         day: day,
@@ -135,8 +166,8 @@ exports.getStudentSchedule = async (req, res) => {
           credits: s.course?.credits || 0,
           room: s.room || 'TBA',
           building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
-          instructor: s.instructor?.user?.full_name || s.instructor?.name || 'Chưa phân công',
-          instructor_title: s.instructor?.title || '',
+          instructor: s.instructor?.user?.full_name || 'Chưa phân công',
+          instructor_title: s.instructor?.user?.full_name ? 'GV.' : '',
           start_time: s.start_time ? s.start_time.substring(0, 5) : '',
           end_time: s.end_time ? s.end_time.substring(0, 5) : '',
           status: s.status || 'scheduled',
@@ -146,11 +177,15 @@ exports.getStudentSchedule = async (req, res) => {
       };
     });
 
-    // Lấy lịch học hôm nay
+    // Tính toán ngày dựa trên week_offset
     const today = new Date();
+    const targetDate = new Date(today);
+    targetDate.setDate(today.getDate() + (weekOffsetNum * 7));
+    
     const todayDayName = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1];
+    const targetDayName = daysOfWeek[targetDate.getDay() === 0 ? 6 : targetDate.getDay() - 1];
     const todayClasses = schedules
-      .filter(s => dayMap[s.day_of_week] === todayDayName)
+      .filter(s => s.day_of_week === todayDayName)
       .map(s => ({
         id: s.id,
         courseCode: s.course?.code || 'N/A',
@@ -159,34 +194,44 @@ exports.getStudentSchedule = async (req, res) => {
         endTime: s.end_time ? s.end_time.substring(0, 5) : '',
         room: s.room || 'TBA',
         building: s.room ? (s.room.startsWith('Lab') ? 'Phòng Lab' : 'Tòa nhà ' + s.room.charAt(0)) : 'TBA',
-        instructor: s.instructor?.user?.full_name || s.instructor?.name || 'Chưa phân công',
+        instructor: s.instructor?.user?.full_name || 'Chưa phân công',
+        instructor_title: s.instructor?.user?.full_name ? 'GV.' : '',
         status: s.status || 'scheduled'
       }));
 
     // Thông tin tuần
     const getWeekStartDate = (date) => {
-      const d = new Date(date);
+      const d = new Date(date.getTime()); // Clone date
       const day = d.getDay();
       const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-      return new Date(d.setDate(diff)).toISOString().split('T')[0];
+      d.setDate(diff);
+      return d.toISOString().split('T')[0];
     };
     
     const getWeekEndDate = (date) => {
-      const d = new Date(date);
+      const d = new Date(date.getTime()); // Clone date
       const day = d.getDay();
       const diff = d.getDate() + (7 - day);
-      return new Date(d.setDate(diff)).toISOString().split('T')[0];
+      d.setDate(diff);
+      return d.toISOString().split('T')[0];
     };
+    
+    // Tính tuần thứ mấy trong học kỳ (giả định học kỳ bắt đầu từ 01/09)
+    const semesterStartDate = new Date(targetDate.getFullYear(), 8, 1); // Tháng 9
+    const weeksSinceStart = Math.floor((targetDate - semesterStartDate) / (7 * 24 * 60 * 60 * 1000));
+    const weekNumber = Math.max(1, weeksSinceStart + 1);
 
     const weekInfo = {
-      week_number: 1,
-      start_date: getWeekStartDate(today),
-      end_date: getWeekEndDate(today),
-      current_day: todayDayName
+      week_number: weekNumber,
+      week_offset: weekOffsetNum,
+      start_date: getWeekStartDate(targetDate),
+      end_date: getWeekEndDate(targetDate),
+      current_day: todayDayName,
+      is_current_week: weekOffsetNum === 0
     };
 
     // Thống kê
-    const uniqueDays = [...new Set(schedules.map(s => dayMap[s.day_of_week]))].length;
+    const uniqueDays = [...new Set(schedules.map(s => s.day_of_week))].length;
 
     res.status(200).json({
       success: true,
@@ -202,8 +247,12 @@ exports.getStudentSchedule = async (req, res) => {
         }
       }
     });
+    console.log('✅ Schedule response sent successfully');
 
   } catch (error) {
+    console.error('❌ ERROR in getStudentSchedule:');
+    console.error('Message:', error.message);
+    console.error('Stack:', error.stack);
     logger.error('Get student schedule error:', error);
     res.status(500).json({
       success: false,

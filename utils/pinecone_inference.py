@@ -94,7 +94,7 @@ def search_with_inference_api(query, top_k=20, metadata_filter=None, timeout=10)
         if not results.matches:
             return "Không tìm thấy thông tin liên quan trong tài liệu"
         
-        # Format results
+        # Format results - CHỈ LẤY DATA QUAN TRỌNG (không dài dòng)
         formatted_results = []
         for i, match in enumerate(results.matches, 1):
             score = match.score
@@ -102,19 +102,22 @@ def search_with_inference_api(query, top_k=20, metadata_filter=None, timeout=10)
             
             text = metadata.get('text', '')
             summary = metadata.get('summary', '')
-            source = metadata.get('source', 'unknown')
             
-            result_text = f"=== Kết quả {i} (Độ tương đồng: {score:.3f}) ===\n"
-            
-            if summary:
-                result_text += f"{summary}\n\n"
-            
-            result_text += f"Chi tiết: {text[:500]}\n"
-            result_text += f"Nguồn: {source}\n"
+            # CHỈ lấy summary (ngắn gọn) HOẶC 200 ký tự đầu của text
+            if summary and len(summary) < 300:
+                result_text = f"{i}. {summary}"
+            else:
+                # Lấy 200 ký tự đầu, cắt ở dấu câu gần nhất
+                short_text = text[:200]
+                last_period = max(short_text.rfind('.'), short_text.rfind('!'), short_text.rfind('?'))
+                if last_period > 50:  # Nếu tìm thấy dấu câu hợp lý
+                    short_text = short_text[:last_period + 1]
+                result_text = f"{i}. {short_text}"
             
             formatted_results.append(result_text)
         
-        return "\n\n".join(formatted_results[:5])  # Top 5 results
+        # Chỉ lấy TOP 3 kết quả (không phải 5), ngăn cách bằng xuống dòng
+        return "\n".join(formatted_results[:3])
         
     except Exception as e:
         print(f"❌ Pinecone search error: {e}")

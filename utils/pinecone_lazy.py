@@ -57,6 +57,10 @@ def _load_model_if_needed():
     Load sentence-transformers model (chỉ khi cần)
     - Lần search đầu tiên: Load model (~5-10s)
     - Các lần sau: Dùng cached model (nhanh)
+    
+    IMPORTANT: Model phải match dimension với Pinecone index!
+    - Pinecone index 'nttu-e5': 1024 dimensions (llama-text-embed-v2)
+    - Model 'intfloat/multilingual-e5-large': 1024 dimensions ✅
     """
     global _model
     
@@ -65,10 +69,12 @@ def _load_model_if_needed():
     
     try:
         print("🤖 Loading embedding model (first search only)...")
+        print("   Model: intfloat/multilingual-e5-large (1024 dim)")
         from sentence_transformers import SentenceTransformer
         
-        _model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
-        print("✅ Model loaded successfully")
+        # MUST USE 1024-dim model to match Pinecone index
+        _model = SentenceTransformer('intfloat/multilingual-e5-large')
+        print("✅ Model loaded successfully (1024 dimensions)")
         return _model
         
     except Exception as e:
@@ -116,27 +122,44 @@ def search_simple_pinecone_lazy(query, top_k=20, metadata_filter=None):
         if not results.matches:
             return "Không tìm thấy thông tin liên quan trong tài liệu"
         
-        # Format results
+        # Format results - RÚT GỌN VÀ DỄ ĐỌC
         formatted_results = []
+        has_real_content = False
+        
         for i, match in enumerate(results.matches, 1):
-            score = match.score
             metadata = match.metadata
             
-            text = metadata.get('text', '')
-            summary = metadata.get('summary', '')
-            source = metadata.get('source', 'unknown')
+            # LẤY DATA TỪ METADATA
+            text = metadata.get('text', '') or metadata.get('text_preview', '')
+            title = metadata.get('title', '')
             
-            result_text = f"=== Kết quả {i} (Độ tương đồng: {score:.3f}) ===\n"
+            # Kiểm tra xem có nội dung thực không
+            if not text and not title:
+                continue
             
-            if summary:
-                result_text += f"{summary}\n\n"
+            has_real_content = True
             
-            result_text += f"Chi tiết: {text[:500]}\n"
-            result_text += f"Nguồn: {source}\n"
+            # FORMAT: Title + text_preview (tăng lên 600 ký tự để LLM có đủ context)
+            if title and text:
+                # Lấy 600 ký tự để đảm bảo thông tin quan trọng không bị cắt
+                short_text = text[:600].strip()
+                result_text = f"{i}. **{title}**: {short_text}..."
+            elif title:
+                result_text = f"{i}. {title}"
+            elif text:
+                short_text = text[:600].strip()
+                result_text = f"{i}. {short_text}..."
+            else:
+                continue
             
             formatted_results.append(result_text)
         
-        return "\n\n".join(formatted_results[:5])  # Top 5 results
+        # Nếu KHÔNG CÓ kết quả thực → Trả về thông báo
+        if not has_real_content or not formatted_results:
+            return "Không tìm thấy thông tin liên quan trong tài liệu"
+        
+        # Chỉ lấy TOP 3 kết quả (không phải 5), ngăn cách bằng xuống dòng
+        return "\n".join(formatted_results[:3])
         
     except Exception as e:
         print(f"❌ Pinecone search error: {e}")

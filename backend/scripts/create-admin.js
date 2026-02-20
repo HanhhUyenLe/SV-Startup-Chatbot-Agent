@@ -29,26 +29,26 @@ async function createAdmin() {
 
     if (rows.length > 0) {
       console.log('⚠️  Admin account already exists!');
-      console.log('📧 Email: ad@ntt.edu.vn');
-      console.log('🔐 Password: admin1234');
+      console.log('📧 Email: admin@ntt.edu.vn');
+      console.log('🔐 Password: admin123');
       await connection.end();
       process.exit(0);
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash('admin1234', 10);
+    const hashedPassword = await bcrypt.hash('admin123', 10);
 
     // Insert admin
     await connection.execute(
       `INSERT INTO users (email, password, full_name, role, status, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
-      ['ad@ntt.edu.vn', hashedPassword, 'Administrator', 'admin', 'active']
+      ['admin@ntt.edu.vn', hashedPassword, 'Administrator', 'admin', 'active']
     );
 
     console.log('✅ Admin account created successfully!');
     console.log('\n📋 Login credentials:');
-    console.log('📧 Email: ad@ntt.edu.vn');
-    console.log('🔐 Password: admin1234');
+    console.log('📧 Email: admin@ntt.edu.vn');
+    console.log('🔐 Password: admin123');
     console.log('\n⚠️  PLEASE CHANGE PASSWORD AFTER FIRST LOGIN!\n');
 
     await connection.end();

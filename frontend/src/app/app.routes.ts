@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, adminGuard } from './core/guards';
+import { authGuard, adminGuard, instructorGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -28,6 +28,11 @@ export const routes: Routes = [
     path: 'student',
     canActivate: [authGuard],
     loadChildren: () => import('./features/student/student.routes').then(m => m.STUDENT_ROUTES)
+  },
+  {
+    path: 'instructor',
+    canActivate: [instructorGuard],
+    loadChildren: () => import('./features/instructor/instructor.routes').then(m => m.INSTRUCTOR_ROUTES)
   },
   {
     path: '**',

@@ -3,21 +3,23 @@ h2[mat-dialog-title] {
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 20px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  padding: 24px 28px 16px 28px;
+  background: transparent;
+  color: #111827;
   font-size: 20px;
   font-weight: 600;
+  border: none;
 
   mat-icon {
     font-size: 28px;
     width: 28px;
     height: 28px;
+    color: #667eea;
   }
 }
 
 mat-dialog-content {
-  padding: 24px;
+  padding: 0 28px 28px 28px;
   min-width: 600px;
   max-height: 70vh;
   overflow-y: auto;
@@ -50,13 +52,14 @@ mat-dialog-content {
 
     .hint-text {
       font-size: 12px;
-      color: #666;
+      color: #6b7280;
       margin: 8px 0 0 32px;
     }
   }
 
   mat-hint {
     font-size: 12px;
+    color: #6b7280;
   }
 
   mat-form-field {
@@ -67,8 +70,8 @@ mat-dialog-content {
 }
 
 mat-dialog-actions {
-  padding: 16px 24px;
-  border-top: 1px solid #e0e0e0;
+  padding: 20px 28px;
+  border-top: 1px solid rgba(209, 213, 219, 0.5);
   gap: 12px;
 
   button {
@@ -80,7 +83,7 @@ mat-dialog-actions {
 @media (max-width: 768px) {
   mat-dialog-content {
     min-width: unset;
-    padding: 16px;
+    padding: 0 20px 20px 20px;
 
     .form-row {
       grid-template-columns: 1fr;

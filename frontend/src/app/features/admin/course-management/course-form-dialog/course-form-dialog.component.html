@@ -1,0 +1,130 @@
+<h2 mat-dialog-title>
+  <mat-icon>{{ isEditMode ? 'edit' : 'add' }}</mat-icon>
+  {{ isEditMode ? 'Chỉnh sửa' : 'Thêm mới' }} Môn học
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="courseForm">
+    <!-- Row 1: Code + Credits -->
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Mã môn học</mat-label>
+        <input 
+          matInput 
+          formControlName="code" 
+          placeholder="VD: CNTT101"
+          required
+        />
+        @if (courseForm.get('code')?.invalid && courseForm.get('code')?.touched) {
+          <mat-error>{{ getErrorMessage('code') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Số tín chỉ</mat-label>
+        <input 
+          matInput 
+          type="number" 
+          formControlName="credits" 
+          placeholder="VD: 3"
+          min="1"
+          max="10"
+          required
+        />
+        @if (courseForm.get('credits')?.invalid && courseForm.get('credits')?.touched) {
+          <mat-error>{{ getErrorMessage('credits') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <!-- Row 2: Name (Full width) -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tên môn học</mat-label>
+      <input 
+        matInput 
+        formControlName="name" 
+        placeholder="VD: Lập trình hướng đối tượng"
+        required
+      />
+      @if (courseForm.get('name')?.invalid && courseForm.get('name')?.touched) {
+        <mat-error>{{ getErrorMessage('name') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Row 3: Program + Semester -->
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Chương trình đào tạo</mat-label>
+        <mat-select formControlName="program_id">
+          <mat-option [value]="null">Không chọn</mat-option>
+          <mat-option *ngFor="let program of programs" [value]="program.id">
+            {{ program.code }} - {{ program.name }}
+          </mat-option>
+        </mat-select>
+        <mat-hint>Chọn chương trình nếu môn học thuộc chương trình cụ thể</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Học kỳ</mat-label>
+        <mat-select formControlName="semester">
+          <mat-option [value]="null">Không xác định</mat-option>
+          <mat-option [value]="1">Học kỳ 1</mat-option>
+          <mat-option [value]="2">Học kỳ 2</mat-option>
+          <mat-option [value]="3">Học kỳ 3 (Hè)</mat-option>
+        </mat-select>
+        <mat-hint>Học kỳ dự kiến giảng dạy môn học (1: Học kỳ chính 1, 2: Học kỳ chính 2, 3: Hè)</mat-hint>
+        <mat-error *ngIf="courseForm.get('semester')?.hasError('min') || courseForm.get('semester')?.hasError('max')">
+          Học kỳ phải từ 1 đến 3
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Row 4: Required + Status -->
+    <div class="form-row">
+      <div class="checkbox-field">
+        <mat-checkbox formControlName="is_required">
+          Môn học bắt buộc
+        </mat-checkbox>
+        <p class="hint-text">
+          Nếu không chọn, môn học sẽ là môn tự chọn
+        </p>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Trạng thái</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="active">Đang hoạt động</mat-option>
+          <mat-option value="inactive">Không hoạt động</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- Row 5: Description (Full width) -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Mô tả môn học</mat-label>
+      <textarea 
+        matInput 
+        formControlName="description" 
+        rows="4"
+        placeholder="Mô tả ngắn gọn về nội dung môn học..."
+      ></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button 
+    mat-button 
+    (click)="onCancel()"
+    [disabled]="isSubmitting">
+    Hủy
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onSubmit()"
+    [disabled]="courseForm.invalid || isSubmitting">
+    <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+    {{ isEditMode ? 'Cập nhật' : 'Tạo mới' }}
+  </button>
+</mat-dialog-actions>

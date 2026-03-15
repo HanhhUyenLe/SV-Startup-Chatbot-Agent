@@ -1,0 +1,205 @@
+<div class="student-form-container">
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading student data...</p>
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="!isLoading">
+    <!-- Header -->
+    <div class="form-header">
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1>{{ isEditMode ? 'Edit Student' : 'Create New Student' }}</h1>
+    </div>
+
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <!-- User Information Card -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>person</mat-icon>
+              User Information
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-row">
+              <!-- Full Name -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="full_name" placeholder="Enter full name" />
+                <mat-icon matPrefix>badge</mat-icon>
+                <mat-error *ngIf="hasError('full_name')">
+                  {{ getErrorMessage('full_name') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Email -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email" placeholder="student@ntt.edu.vn" />
+                <mat-icon matPrefix>email</mat-icon>
+                <mat-hint *ngIf="isEditMode">Email cannot be changed</mat-hint>
+                <mat-error *ngIf="hasError('email')">
+                  {{ getErrorMessage('email') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Password (only for create mode) -->
+              <mat-form-field appearance="outline" class="full-width" *ngIf="!isEditMode">
+                <mat-label>Password</mat-label>
+                <input matInput type="password" formControlName="password" placeholder="Enter password (min 6 characters)" />
+                <mat-icon matPrefix>lock</mat-icon>
+                <mat-hint>Minimum 6 characters required</mat-hint>
+                <mat-error *ngIf="hasError('password')">
+                  {{ getErrorMessage('password') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Student Code -->
+              <mat-form-field appearance="outline">
+                <mat-label>Student Code</mat-label>
+                <input matInput formControlName="student_code" placeholder="NTT001" />
+                <mat-icon matPrefix>fingerprint</mat-icon>
+                <mat-hint *ngIf="isEditMode">Student code cannot be changed</mat-hint>
+                <mat-error *ngIf="hasError('student_code')">
+                  {{ getErrorMessage('student_code') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Personal Information Card -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>contact_mail</mat-icon>
+              Personal Information
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-row">
+              <!-- Phone -->
+              <mat-form-field appearance="outline">
+                <mat-label>Phone Number</mat-label>
+                <input matInput formControlName="phone" placeholder="0123456789" />
+                <mat-icon matPrefix>phone</mat-icon>
+                <mat-error *ngIf="hasError('phone')">
+                  {{ getErrorMessage('phone') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Date of Birth -->
+              <mat-form-field appearance="outline">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput [matDatepicker]="dobPicker" formControlName="date_of_birth" />
+                <mat-icon matPrefix>cake</mat-icon>
+                <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+                <mat-datepicker #dobPicker></mat-datepicker>
+              </mat-form-field>
+
+              <!-- Gender -->
+              <mat-form-field appearance="outline">
+                <mat-label>Gender</mat-label>
+                <mat-select formControlName="gender">
+                  <mat-option [value]="''">Not specified</mat-option>
+                  <mat-option *ngFor="let option of genderOptions" [value]="option.value">
+                    {{ option.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>wc</mat-icon>
+              </mat-form-field>
+
+              <!-- Address -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Address</mat-label>
+                <textarea matInput formControlName="address" placeholder="Enter full address" rows="3"></textarea>
+                <mat-icon matPrefix>home</mat-icon>
+                <mat-error *ngIf="hasError('address')">
+                  {{ getErrorMessage('address') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Academic Information Card -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>school</mat-icon>
+              Academic Information
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-row">
+              <!-- Major -->
+              <mat-form-field appearance="outline">
+                <mat-label>Major</mat-label>
+                <mat-select formControlName="major_id">
+                  <mat-option [value]="null">Not assigned</mat-option>
+                  <mat-option *ngFor="let major of majors" [value]="major.id">
+                    {{ major.name }} ({{ major.code }})
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>book</mat-icon>
+              </mat-form-field>
+
+              <!-- Enrollment Year -->
+              <mat-form-field appearance="outline">
+                <mat-label>Enrollment Year</mat-label>
+                <input matInput type="number" formControlName="enrollment_year" placeholder="2025" />
+                <mat-icon matPrefix>calendar_today</mat-icon>
+                <mat-error *ngIf="hasError('enrollment_year')">
+                  {{ getErrorMessage('enrollment_year') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- GPA -->
+              <mat-form-field appearance="outline">
+                <mat-label>GPA</mat-label>
+                <input matInput type="number" step="0.01" formControlName="gpa" placeholder="0.00 - 4.00" />
+                <mat-icon matPrefix>grade</mat-icon>
+                <mat-hint>Scale: 0.00 - 4.00</mat-hint>
+                <mat-error *ngIf="hasError('gpa')">
+                  {{ getErrorMessage('gpa') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Status -->
+              <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="status">
+                  <mat-option *ngFor="let option of statusOptions" [value]="option.value">
+                    {{ option.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>info</mat-icon>
+                <mat-error *ngIf="hasError('status')">
+                  {{ getErrorMessage('status') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button mat-button type="button" (click)="goBack()" [disabled]="isSaving">
+          <mat-icon>cancel</mat-icon>
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isSaving || studentForm.invalid">
+          <mat-spinner *ngIf="isSaving" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
+          <mat-icon *ngIf="!isSaving">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Student' : 'Create Student') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,346 @@
+.student-list-container {
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    .header-content {
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 8px 0;
+        font-size: 28px;
+        font-weight: 600;
+        color: #333;
+
+        mat-icon {
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          color: #667eea;
+        }
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+        margin-left: 44px;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      button {
+        mat-icon {
+          margin-right: 4px;
+        }
+      }
+    }
+  }
+
+  .filters-card {
+    margin-bottom: 24px;
+
+    mat-card-content {
+      .filters-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 16px;
+        align-items: center;
+
+        .search-field {
+          width: 100%;
+        }
+
+        .filter-field {
+          min-width: 200px;
+        }
+
+        .clear-button {
+          height: 56px;
+        }
+      }
+
+      .batch-actions {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+
+        mat-chip-set {
+          mat-chip {
+            mat-icon {
+              margin-right: 4px;
+            }
+          }
+        }
+
+        .batch-buttons {
+          display: flex;
+          gap: 12px;
+
+          button {
+            mat-icon {
+              margin-right: 4px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .table-card {
+    position: relative;
+
+    .loading-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+
+      mat-spinner {
+        margin-bottom: 20px;
+      }
+
+      p {
+        font-size: 16px;
+        color: #666;
+        margin: 0;
+      }
+    }
+
+    .table-container {
+      overflow-x: auto;
+
+      .students-table {
+        width: 100%;
+
+        th {
+          font-weight: 600;
+          font-size: 14px;
+          color: #333;
+          background-color: #f5f5f5;
+        }
+
+        td {
+          font-size: 14px;
+        }
+
+        .student-code {
+          font-family: 'Courier New', monospace;
+          font-weight: 600;
+          color: #667eea;
+        }
+
+        .student-info {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+          }
+
+          .avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+          }
+        }
+
+        mat-chip {
+          font-size: 12px;
+        }
+
+        .table-row {
+          &:hover {
+            background-color: #f9f9f9;
+          }
+        }
+
+        .no-data {
+          padding: 0 !important;
+
+          .no-data-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+
+            mat-icon {
+              font-size: 64px;
+              width: 64px;
+              height: 64px;
+              color: #ccc;
+              margin-bottom: 16px;
+            }
+
+            p {
+              font-size: 16px;
+              color: #666;
+              margin: 0 0 20px 0;
+            }
+          }
+        }
+
+        .delete-action {
+          color: #f44336;
+
+          mat-icon {
+            color: #f44336;
+          }
+        }
+      }
+
+      mat-paginator {
+        border-top: 1px solid #e0e0e0;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 1200px) {
+  .student-list-container {
+    .filters-card {
+      mat-card-content {
+        .filters-row {
+          grid-template-columns: 1fr;
+
+          .search-field,
+          .filter-field {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .student-list-container {
+    .page-header {
+      flex-direction: column;
+      align-items: stretch;
+
+      .header-content {
+        h1 {
+          font-size: 24px;
+
+          mat-icon {
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+          }
+        }
+
+        .subtitle {
+          margin-left: 40px;
+        }
+      }
+
+      .header-actions {
+        button {
+          flex: 1;
+        }
+      }
+    }
+
+    .filters-card {
+      mat-card-content {
+        .batch-actions {
+          flex-direction: column;
+          align-items: stretch;
+
+          .batch-buttons {
+            flex-direction: column;
+
+            button {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+
+    .table-card {
+      .table-container {
+        .students-table {
+          font-size: 13px;
+
+          .student-info {
+            .avatar,
+            .avatar-placeholder {
+              width: 32px;
+              height: 32px;
+              font-size: 14px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .student-list-container {
+    .page-header {
+      .header-content {
+        h1 {
+          font-size: 20px;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+        }
+
+        .subtitle {
+          font-size: 12px;
+          margin-left: 36px;
+        }
+      }
+    }
+
+    .table-card {
+      .table-container {
+        .students-table {
+          font-size: 12px;
+
+          th,
+          td {
+            padding: 8px;
+          }
+        }
+      }
+    }
+  }
+}

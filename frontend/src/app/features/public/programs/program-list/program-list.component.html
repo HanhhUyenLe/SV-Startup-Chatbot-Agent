@@ -1,0 +1,234 @@
+<section class="program-hero">
+  <div class="hero__content">
+    <p class="eyebrow">Danh mục ngành học</p>
+    <h1>Thông tin học vụ cập nhật trực tiếp từ hệ thống Elearning NTT</h1>
+    <p>
+      Danh sách dưới đây được lấy từ bảng dữ liệu chương trình đào tạo. Mỗi bản ghi được đồng bộ cùng
+      khoa phụ trách, thời lượng và trạng thái cập nhật đề cương.
+    </p>
+    <div class="hero__stats">
+      <article>
+        <span class="label">Tổng chương trình</span>
+        <span class="value">{{ formatNumber(pagination().total) }}</span>
+      </article>
+      <article>
+        <span class="label">Sinh viên đang học</span>
+        <span class="value">
+          @if (stats(); as landingStats) {
+            {{ formatNumber(landingStats.total_students) }}
+          } @else {
+            —
+          }
+        </span>
+      </article>
+      <article>
+        <span class="label">Chương trình có đề cương</span>
+        <span class="value">{{ formatNumber(programsWithSyllabus()) }}</span>
+      </article>
+    </div>
+  </div>
+  <div class="hero__panel">
+    @if (featuredProgram(); as featured) {
+      <div class="highlight-card">
+        <div class="highlight-card__badge">{{ featured.faculty_name }}</div>
+        <h3>{{ featured.major_name }}</h3>
+        <p>Mã ngành: {{ featured.major_code }}</p>
+        <ul>
+          <li>
+            <mat-icon>workspace_premium</mat-icon>
+            {{ degreeLabel(featured.degree_type) }}
+          </li>
+          <li>
+            <mat-icon>schedule</mat-icon>
+            {{ featured.duration || 'Đang cập nhật thời lượng' }}
+          </li>
+          <li>
+            <mat-icon>visibility</mat-icon>
+            {{ featured.views_count ? (featured.views_count | number:'1.0-0':'vi-VN') : '—' }} lượt xem
+          </li>
+        </ul>
+        <button mat-stroked-button color="primary" [routerLink]="['/programs', featured.id]">
+          Xem chi tiết chương trình
+          <mat-icon>arrow_outward</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <div class="highlight-card highlight-card--placeholder">
+        <p>Đang đồng bộ dữ liệu ngành học nổi bật...</p>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="filters filters-card">
+  <div class="filters__row">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Tìm theo tên hoặc mã ngành</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        placeholder="Ví dụ: 7480201, Công nghệ thông tin"
+        [value]="searchKeyword()"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+      @if (searchKeyword()) {
+        <button mat-icon-button matSuffix type="button" aria-label="Xóa lọc" (click)="onSearchChange('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+    <button
+      mat-stroked-button
+      type="button"
+      class="reset-button clear-filters-btn"
+      (click)="clearFilters()"
+      [disabled]="!searchKeyword() && selectedFacultyId() === 'all' && selectedDegree() === 'all'"
+    >
+      <mat-icon>refresh</mat-icon>
+      Đặt lại bộ lọc
+    </button>
+  </div>
+
+  <div class="filters__chips">
+    @for (filter of degreeFilters; track filter.id) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.is-active]="selectedDegree() === filter.id"
+        (click)="selectDegree(filter.id)"
+      >
+        <mat-icon>{{ filter.icon }}</mat-icon>
+        <span>{{ filter.label }}</span>
+      </button>
+    }
+  </div>
+
+  <mat-form-field appearance="outline" class="filters__select">
+    <mat-label>Khoa đào tạo</mat-label>
+    <mat-select [value]="selectedFacultyId()" (selectionChange)="selectFaculty($event.value)">
+      <mat-option value="all">Tất cả khoa</mat-option>
+      @if (faculties().length === 0) {
+        <mat-option disabled>Đang đồng bộ dữ liệu</mat-option>
+      }
+      @for (faculty of faculties(); track faculty.id) {
+        <mat-option [value]="faculty.id">{{ faculty.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<section class="programs">
+  <div class="programs__meta">
+    <p>
+      @if (!isLoading()) {
+        {{ formatNumber(visiblePrograms().length) }} chương trình phù hợp bộ lọc hiện tại
+      } @else {
+        Đang tải dữ liệu từ máy chủ...
+      }
+    </p>
+    <span *ngIf="selectedFacultyId() !== 'all'">
+      Hiển thị theo khoa: {{ selectedFacultyName() || '—' }}
+    </span>
+  </div>
+
+  @if (error(); as errorMessage) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+      <button mat-stroked-button color="primary" type="button" (click)="loadPrograms({ reset: true })">
+        Thử tải lại
+      </button>
+    </div>
+  }
+
+  @if (isLoading() && programs().length === 0) {
+    <div class="state state--loading">
+      <mat-spinner diameter="56"></mat-spinner>
+      <p>Đang đồng bộ danh sách ngành học...</p>
+    </div>
+  }
+
+  @if (!isLoading() && !error() && visiblePrograms().length === 0) {
+    <div class="state state--empty">
+      <mat-icon>search_off</mat-icon>
+      <h3>Chưa tìm thấy ngành phù hợp</h3>
+      <p>Thử điều chỉnh bộ lọc hoặc đặt lại tìm kiếm để xem toàn bộ danh sách.</p>
+    </div>
+  }
+
+  <div class="program-grid" *ngIf="visiblePrograms().length > 0">
+    <article class="program-card" *ngFor="let program of visiblePrograms(); trackBy: trackByProgram">
+      <div class="program-card__header">
+        <span class="chip">{{ program.faculty_name }}</span>
+        <span class="status" [class.is-active]="program.has_detail">
+        </span>
+      </div>
+      <h3>{{ program.major_name }}</h3>
+      <p class="code">Mã ngành: {{ program.major_code }}</p>
+
+      <div class="program-card__meta">
+        <span>
+          <mat-icon>workspace_premium</mat-icon>
+          {{ degreeLabel(program.degree_type) }}
+        </span>
+        <span>
+          <mat-icon>schedule</mat-icon>
+          {{ program.duration || 'Đang cập nhật thời lượng' }}
+        </span>
+        @if (program.tuition_fee) {
+          <span>
+            <mat-icon>payments</mat-icon>
+            {{ program.tuition_fee }}
+          </span>
+        }
+      </div>
+
+      <div class="program-card__footer">
+        <div class="views">
+          <mat-icon>visibility</mat-icon>
+          <strong>
+            {{ program.views_count ? (program.views_count | number:'1.0-0':'vi-VN') : '—' }}
+          </strong>
+          <span>lượt xem</span>
+        </div>
+        <button mat-stroked-button color="primary" [routerLink]="['/programs', program.id]">
+          Chi tiết chương trình
+          <mat-icon>arrow_outward</mat-icon>
+        </button>
+      </div>
+    </article>
+  </div>
+
+  @if (hasMore()) {
+    <div class="load-more">
+      <button mat-raised-button color="primary" type="button" (click)="loadMore()" [disabled]="isLoading()">
+        @if (isLoading()) {
+          Đang tải...
+        } @else {
+          Tải thêm ngành học
+          <mat-icon>expand_more</mat-icon>
+        }
+      </button>
+    </div>
+  }
+</section>
+
+<section class="cta">
+  <div class="cta__content">
+    <div>
+      <p class="eyebrow">Cần tư vấn chi tiết?</p>
+      <h2>Gửi yêu cầu cho đội ngũ tuyển sinh NTT</h2>
+      <p>
+        Thông tin bạn đang xem được lấy trực tiếp từ cơ sở dữ liệu tuyển sinh. Gửi yêu cầu để nhận lộ trình
+        và tổ hợp xét tuyển phù hợp với ngành bạn quan tâm.
+      </p>
+    </div>
+    <div class="cta__actions">
+      <button mat-raised-button color="accent" routerLink="/admission">Đăng ký tư vấn</button>
+      <button mat-stroked-button color="primary" type="button" (click)="openChatbot()">
+        Trò chuyện với chatbot
+      </button>
+    </div>
+  </div>
+</section>

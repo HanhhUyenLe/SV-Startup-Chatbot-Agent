@@ -1,0 +1,394 @@
+<div class="chatbot-analytics">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <mat-icon class="header-icon">analytics</mat-icon>
+        <div>
+          <h1>Thống kê Chatbot</h1>
+          <p class="subtitle">Phân tích hiệu suất và chất lượng phản hồi</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <mat-form-field appearance="outline" class="time-range-select">
+          <mat-label>Khoảng thời gian</mat-label>
+          <mat-select [value]="selectedTimeRange()" (selectionChange)="onTimeRangeChange($event.value)">
+            <mat-option value="today">Hôm nay</mat-option>
+            <mat-option value="7days">7 ngày qua</mat-option>
+            <mat-option value="30days">30 ngày qua</mat-option>
+            <mat-option value="3months">3 tháng qua</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-raised-button color="primary" (click)="refreshAnalytics()">
+          <mat-icon>refresh</mat-icon>
+          Làm mới
+        </button>
+        <button mat-raised-button (click)="exportReport()">
+          <mat-icon>file_download</mat-icon>
+          Xuất báo cáo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Bar -->
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+  }
+
+  <!-- Metrics Cards -->
+  <div class="metrics-grid">
+    <!-- Total Conversations -->
+    <mat-card class="metric-card conversations-card">
+      <mat-card-content>
+        <div class="metric-icon">
+          <mat-icon>chat_bubble</mat-icon>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Tổng hội thoại</div>
+          <div class="metric-value">{{ metrics().totalConversations | number }}</div>
+          <div class="metric-subtitle">+15% so với tuần trước</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Total Messages -->
+    <mat-card class="metric-card messages-card">
+      <mat-card-content>
+        <div class="metric-icon">
+          <mat-icon>message</mat-icon>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Tổng tin nhắn</div>
+          <div class="metric-value">{{ metrics().totalMessages | number }}</div>
+          <div class="metric-subtitle">{{ (metrics().totalMessages / metrics().totalConversations).toFixed(1) }} tin nhắn/hội thoại</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Active Users -->
+    <mat-card class="metric-card users-card">
+      <mat-card-content>
+        <div class="metric-icon">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Người dùng hoạt động</div>
+          <div class="metric-value">{{ metrics().activeUsers | number }}</div>
+          <div class="metric-subtitle">Trong 7 ngày qua</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Avg Response Time -->
+    <mat-card class="metric-card response-card">
+      <mat-card-content>
+        <div class="metric-icon">
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Thời gian phản hồi TB</div>
+          <div class="metric-value">{{ metrics().avgResponseTime }}s</div>
+          <div class="metric-subtitle">-0.3s so với tuần trước</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Satisfaction Rate -->
+    <mat-card class="metric-card satisfaction-card">
+      <mat-card-content>
+        <div class="metric-icon">
+          <mat-icon>sentiment_satisfied</mat-icon>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Độ hài lòng</div>
+          <div class="metric-value">{{ metrics().satisfactionRate }}%</div>
+          <div class="metric-subtitle">
+            <mat-chip class="success-chip">Xuất sắc</mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Resolution Rate -->
+    <mat-card class="metric-card resolution-card">
+      <mat-card-content>
+        <div class="metric-icon">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Tỷ lệ giải quyết</div>
+          <div class="metric-value">{{ metrics().resolutionRate }}%</div>
+          <div class="metric-subtitle">{{ metrics().totalConversations * metrics().resolutionRate / 100 | number:'1.0-0' }} hội thoại</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- Row 1: Top Questions + Peak Hours -->
+    <div class="charts-row">
+      <!-- Top Questions Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>trending_up</mat-icon>
+            Top 5 câu hỏi phổ biến nhất
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            @if (topQuestionsChartData().labels?.length) {
+              <canvas baseChart
+                [data]="topQuestionsChartData()"
+                [options]="topQuestionsChartOptions"
+                [type]="topQuestionsChartType">
+              </canvas>
+            } @else {
+              <div class="no-data">Không có dữ liệu</div>
+            }
+          </div>
+          <div class="chart-legend">
+            @for (question of topQuestions().slice(0, 5); track question.question) {
+              <div class="legend-item">
+                <mat-chip [class]="'confidence-chip-' + getConfidenceColor(question.avgConfidence)">
+                  {{ question.category }}
+                </mat-chip>
+                <span class="confidence-text">
+                  Độ tin cậy: {{ (question.avgConfidence * 100).toFixed(0) }}%
+                </span>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Peak Hours Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>schedule</mat-icon>
+            Phân bố theo giờ trong ngày
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            @if (peakHoursChartData().labels?.length) {
+              <canvas baseChart
+                [data]="peakHoursChartData()"
+                [options]="peakHoursChartOptions"
+                [type]="peakHoursChartType">
+              </canvas>
+            } @else {
+              <div class="no-data">Không có dữ liệu</div>
+            }
+          </div>
+          <div class="insight-box">
+            <mat-icon>lightbulb</mat-icon>
+            <span><strong>Giờ cao điểm:</strong> 8h-11h sáng và 14h-16h chiều</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Row 2: Usage Trend + Satisfaction -->
+    <div class="charts-row">
+      <!-- Usage Trend Chart -->
+      <mat-card class="chart-card large">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>show_chart</mat-icon>
+            Xu hướng sử dụng (7 ngày qua)
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            @if (trendChartData().labels?.length) {
+              <canvas baseChart
+                [data]="trendChartData()"
+                [options]="trendChartOptions"
+                [type]="trendChartType">
+              </canvas>
+            } @else {
+              <div class="no-data">Không có dữ liệu</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Satisfaction Distribution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>pie_chart</mat-icon>
+            Phân bố mức độ hài lòng
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container doughnut">
+            @if (satisfactionChartData().labels?.length) {
+              <canvas baseChart
+                [data]="satisfactionChartData()"
+                [options]="satisfactionChartOptions"
+                [type]="satisfactionChartType">
+              </canvas>
+            } @else {
+              <div class="no-data">Không có dữ liệu</div>
+            }
+          </div>
+          <div class="satisfaction-summary">
+            <div class="summary-item">
+              <span class="indicator success"></span>
+              <span>Hài lòng: <strong>1,150</strong> (92%)</span>
+            </div>
+            <div class="summary-item">
+              <span class="indicator warning"></span>
+              <span>Trung bình: <strong>85</strong> (6.8%)</span>
+            </div>
+            <div class="summary-item">
+              <span class="indicator danger"></span>
+              <span>Không hài lòng: <strong>15</strong> (1.2%)</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Unanswered Questions Section -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>
+        <div class="table-title">
+          <mat-icon class="warning-icon">help_outline</mat-icon>
+          <div>
+            <h2>Câu hỏi chưa trả lời được</h2>
+            <p class="table-subtitle">Các câu hỏi cần bổ sung vào Knowledge Base</p>
+          </div>
+        </div>
+        <div class="table-actions">
+          <mat-chip class="count-chip">{{ totalItems() }} câu hỏi</mat-chip>
+        </div>
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (unansweredQuestions().length > 0) {
+        <div class="table-container">
+          <table mat-table [dataSource]="unansweredQuestions()" class="unanswered-table">
+            <!-- Question Column -->
+            <ng-container matColumnDef="question">
+              <th mat-header-cell *matHeaderCellDef>Câu hỏi</th>
+              <td mat-cell *matCellDef="let question" class="question-cell">
+                <div class="question-text">{{ question.question }}</div>
+                @if (question.userId) {
+                  <div class="question-meta">
+                    <mat-chip class="user-chip">{{ question.userId }}</mat-chip>
+                    <span class="session-id">Session: {{ question.sessionId }}</span>
+                  </div>
+                }
+              </td>
+            </ng-container>
+
+            <!-- Timestamp Column -->
+            <ng-container matColumnDef="timestamp">
+              <th mat-header-cell *matHeaderCellDef>Thời gian</th>
+              <td mat-cell *matCellDef="let question">
+                <div class="timestamp">{{ getRelativeTime(question.timestamp) }}</div>
+                <div class="timestamp-full">{{ question.timestamp | date:'dd/MM/yyyy HH:mm' }}</div>
+              </td>
+            </ng-container>
+
+            <!-- Attempts Column -->
+            <ng-container matColumnDef="attempts">
+              <th mat-header-cell *matHeaderCellDef>Số lần thử</th>
+              <td mat-cell *matCellDef="let question">
+                <mat-chip [class]="question.attempts > 2 ? 'danger-chip' : 'info-chip'">
+                  {{ question.attempts }} lần
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+              <td mat-cell *matCellDef="let question">
+                <div class="action-buttons">
+                  <button mat-icon-button 
+                          color="primary"
+                          (click)="viewConversation(question)"
+                          matTooltip="Xem chi tiết hội thoại">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button 
+                          color="accent"
+                          (click)="addToKnowledgeBase(question)"
+                          matTooltip="Thêm vào Knowledge Base">
+                    <mat-icon>add_circle</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+          </table>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator
+          [length]="totalItems()"
+          [pageSize]="pageSize"
+          [pageIndex]="pageIndex"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons>
+        </mat-paginator>
+      } @else {
+        <div class="empty-state">
+          <mat-icon>check_circle</mat-icon>
+          <h3>Không có câu hỏi chưa trả lời</h3>
+          <p>Chatbot đang hoạt động tốt và trả lời được tất cả câu hỏi</p>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Insights Section -->
+  <mat-card class="insights-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>tips_and_updates</mat-icon>
+        Đề xuất cải thiện
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="insights-list">
+        <div class="insight-item success">
+          <mat-icon>trending_up</mat-icon>
+          <div>
+            <strong>Hiệu suất tốt:</strong> Độ hài lòng đạt 92%, cao hơn 2% so với tuần trước
+          </div>
+        </div>
+        <div class="insight-item warning">
+          <mat-icon>warning</mat-icon>
+          <div>
+            <strong>Cần chú ý:</strong> Có 5 câu hỏi chưa trả lời được, cần bổ sung vào Knowledge Base
+          </div>
+        </div>
+        <div class="insight-item info">
+          <mat-icon>lightbulb</mat-icon>
+          <div>
+            <strong>Gợi ý:</strong> Giờ cao điểm là 8h-11h và 14h-16h, nên tăng cường hỗ trợ trong khung giờ này
+          </div>
+        </div>
+        <div class="insight-item info">
+          <mat-icon>psychology</mat-icon>
+          <div>
+            <strong>Chủ đề phổ biến:</strong> Câu hỏi về "Học phí" và "Đăng ký học" chiếm 35% tổng số
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

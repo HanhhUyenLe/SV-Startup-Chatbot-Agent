@@ -1,0 +1,770 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+@import 'styles/design-tokens';
+@import 'styles/legacy-design-tokens';
+@import 'styles/neumorphism-tokens';
+@import 'styles/animations';
+@import 'ngx-toastr/toastr';
+
+@include mat.core();
+
+$ntt-primary-map: (
+  50: #eef2ff,
+  100: #e0e7ff,
+  200: #c7d2fe,
+  300: #a5b4fc,
+  400: #818cf8,
+  500: #667eea,
+  600: #5b6dd8,
+  700: #4c51bf,
+  800: #403599,
+  900: #2b1d6b,
+  contrast: (
+    50: #111827,
+    100: #111827,
+    200: #111827,
+    300: #0f172a,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$ntt-secondary-map: (
+  50: #eafaf7,
+  100: #c7f0e4,
+  200: #97e0cf,
+  300: #60cdb6,
+  400: #34bda3,
+  500: #1abc9c,
+  600: #149283,
+  700: #0f7167,
+  800: #095249,
+  900: #04332d,
+  contrast: (
+    50: #0f172a,
+    100: #0f172a,
+    200: #0f172a,
+    300: #0f172a,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$ntt-primary-palette: mat.m2-define-palette($ntt-primary-map, 500, 300, 700);
+$ntt-secondary-palette: mat.m2-define-palette($ntt-secondary-map, 500, 300, 700);
+
+$ntt-typography: mat.m2-define-typography-config(
+  $font-family: 'Inter, Roboto, Helvetica, Arial, sans-serif',
+  $headline-1: mat.m2-define-typography-level(48px, 56px, 600),
+  $headline-2: mat.m2-define-typography-level(36px, 44px, 600),
+  $headline-3: mat.m2-define-typography-level(28px, 36px, 600),
+  $body-1: mat.m2-define-typography-level(16px, 24px, 400),
+  $body-2: mat.m2-define-typography-level(14px, 20px, 500)
+);
+
+$ntt-light-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $ntt-primary-palette,
+    accent: $ntt-secondary-palette,
+    warn: mat.$red-palette,
+  ),
+  typography: $ntt-typography,
+));
+
+$ntt-dark-theme: mat.m2-define-dark-theme((
+  color: (
+    primary: $ntt-primary-palette,
+    accent: $ntt-secondary-palette,
+    warn: mat.$red-palette,
+  ),
+  typography: $ntt-typography,
+));
+
+:root {
+  @include mat.all-component-themes($ntt-light-theme);
+ 
+  // Base palette tokens for light theme pages
+  --primary-color: #2563eb;
+  --accent-color: #1abc9c;
+  --success-color: #16a34a;
+  --warn-color: #f97316;
+  --error-color: #ef4444;
+
+  // Typography colors
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  // Surfaces & borders
+  --background-card: #ffffff;
+  --background-alt: rgba(248, 250, 255, 0.92);
+  --border-color: rgba(148, 163, 184, 0.24);
+  --shadow-sm: 0 6px 16px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  // Border radius & spacing scale
+  --border-radius-sm: 12px;
+  --border-radius: 16px;
+  --spacing-xs: 6px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  // Glassmorphism CSS Variables
+  --glass-bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --glass-bg-secondary: rgba(255, 255, 255, 0.1);
+  --glass-surface: rgba(255, 255, 255, 0.1);
+  --glass-surface-hover: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-text-primary: #000000;
+  --glass-text-secondary: #000000;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --glass-blur: blur(12px);
+  
+  // Legacy compatibility
+  --color-surface: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --color-surface-card: rgba(255, 255, 255, 0.1);
+  --color-text: #000000;
+  --color-text-secondary: #000000;
+  --color-primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --font-family-body: 'Inter', 'Roboto', sans-serif;
+  --font-size-body-md: 16px;
+  --line-height-base: 1.6;
+  --spacing-2: 8px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --radius-lg: 16px;
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --transition-base: 0.3s ease;
+}
+
+:root[data-theme='dark'] {
+  @include mat.all-component-themes($ntt-dark-theme);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  background: #f3f4f6; /* Nền trắng xám nhẹ */
+  background-attachment: fixed;
+  color: #000000; /* Chữ đen tuyền */
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  transition: color 0.3s ease;
+  overflow-x: hidden;
+  position: relative;
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+// Neumorphism Utility Classes
+.neuro-card {
+  background: #f3f4f6;
+  border-radius: 20px;
+  box-shadow: 
+    10px 10px 20px #d1d5db,
+    -10px -10px 20px #ffffff;
+  padding: 2rem;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  
+  &:hover {
+    box-shadow: 
+      6px 6px 12px #d1d5db,
+      -6px -6px 12px #ffffff;
+  }
+}
+
+.clear-filters-btn {
+  height: 56px;
+  border-radius: 28px;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    8px 8px 16px rgba(209, 213, 219, 0.65),
+    -8px -8px 16px #ffffff;
+  color: #667eea !important;
+  padding: 0 28px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  font-size: 15px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
+  margin-bottom: 20px;
+  position: relative;
+
+  &:hover:not([disabled]) {
+    background: #ffffff !important;
+    box-shadow:
+      12px 12px 24px rgba(209, 213, 219, 0.7),
+      -12px -12px 24px #ffffff;
+    transform: translateY(-1px);
+    color: #5462e9 !important;
+  }
+
+  &::before {
+    border: none !important;
+  }
+
+  .mat-icon {
+    font-size: 18px !important;
+    color: inherit !important;
+    margin: 0 !important;
+  }
+
+  .mat-mdc-button-touch-target {
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+  }
+
+  &::after {
+    display: none;
+  }
+}
+
+.neuro-pressed {
+  background: #f3f4f6;
+  border-radius: 20px;
+  box-shadow: 
+    inset 6px 6px 12px #d1d5db,
+    inset -6px -6px 12px #ffffff;
+  padding: 2rem;
+}
+
+.neuro-button {
+  background: #f3f4f6;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  color: #000000;
+  font-weight: 600;
+  box-shadow: 
+    6px 6px 12px #d1d5db,
+    -6px -6px 12px #ffffff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 
+      4px 4px 8px #d1d5db,
+      -4px -4px 8px #ffffff;
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    box-shadow: 
+      inset 4px 4px 8px #d1d5db,
+      inset -4px -4px 8px #ffffff;
+    transform: translateY(0);
+  }
+}
+
+// Ensure all main containers are transparent
+router-outlet,
+router-outlet + * {
+  background: transparent !important;
+}
+
+// Fix white backgrounds in Angular Material components
+.mat-drawer-container {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.mat-drawer {
+  background: rgba(102, 126, 234, 0.15) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  color: #ffffff !important;
+}
+
+.mat-drawer-container {
+  background: transparent !important;
+  height: 100vh !important;
+}
+
+.mat-drawer-content {
+  background: transparent !important;
+}
+
+// Material sidenav content - margin handled automatically by Material
+
+.mat-drawer {
+  position: fixed !important;
+  height: 100vh !important;
+  top: 0 !important;
+}
+
+.mat-sidenav-container {
+  background: transparent !important;
+  height: 100vh !important;
+}
+
+.mat-toolbar {
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+}
+
+p,
+span,
+small {
+  font-family: inherit;
+}
+
+/* Utility classes */
+.full-width {
+  width: 100%;
+}
+
+.mt-1 { margin-top: var(--spacing-2); }
+.mt-2 { margin-top: var(--spacing-4); }
+.mt-3 { margin-top: var(--spacing-6); }
+.mt-4 { margin-top: var(--spacing-8); }
+
+.mb-1 { margin-bottom: var(--spacing-2); }
+.mb-2 { margin-bottom: var(--spacing-4); }
+.mb-3 { margin-bottom: var(--spacing-6); }
+.mb-4 { margin-bottom: var(--spacing-8); }
+
+.p-1 { padding: var(--spacing-2); }
+.p-2 { padding: var(--spacing-4); }
+.p-3 { padding: var(--spacing-6); }
+.p-4 { padding: var(--spacing-8); }
+
+.flex { display: flex; }
+.flex-column { flex-direction: column; }
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.flex-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+
+.app-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  padding: 32px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.accent-gradient {
+  background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+// Global Material Design overrides for Glassmorphism
+.mat-mdc-card {
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: hsl(0, 10%, 8%) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-stroked-button {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s ease !important;
+  
+  &:hover:not([disabled]) {
+    transform: translateY(-2px);
+  }
+}
+
+.mat-mdc-outlined-button > .mat-icon,
+.mat-mdc-button:not(.mat-mdc-button-base) > .mat-icon {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}
+
+.mat-mdc-raised-button {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 1) 0%, rgba(59, 130, 246, 1) 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 4px 20px rgba(96, 165, 250, 0.5), 0 0 40px rgba(96, 165, 250, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  font-weight: 600 !important;
+  
+  &:hover:not([disabled]) {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 1) 0%, rgba(59, 130, 246, 1) 100%) !important;
+    box-shadow: 0 6px 28px rgba(96, 165, 250, 0.6), 0 0 60px rgba(96, 165, 250, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    transform: translateY(-3px) !important;
+  }
+  
+  &:active:not([disabled]) {
+    transform: translateY(-1px) !important;
+  }
+}
+
+.mat-mdc-stroked-button {
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  
+  &:hover:not([disabled]) {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+
+.mat-mdc-form-field {
+  .mat-mdc-text-field-wrapper,
+  .mdc-text-field--outlined {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 18px !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    padding-right: 0;
+  }
+  
+  .mat-mdc-form-field-focus-overlay {
+    display: none;
+  }
+
+  .mat-mdc-form-field-icon-prefix {
+    color: #4f46e5 !important;
+    transition: color 0.2s ease;
+    margin-left: -12px;
+    margin-right: 12px;
+  }
+
+  .mat-mdc-form-field-icon-suffix,
+  .mat-mdc-select-arrow {
+    color: #4f46e5 !important;
+    transition: color 0.2s ease;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  &.mat-focused {
+    .mat-mdc-form-field-icon-prefix,
+    .mat-mdc-form-field-icon-suffix,
+    .mat-mdc-select-arrow {
+      color: #4338ca !important;
+    }
+  }
+
+  .mat-mdc-select-arrow-wrapper {
+    margin-right: 20px;
+    position: relative;
+  }
+
+  .mat-mdc-select-arrow svg {
+    fill: currentColor;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border: none !important;
+    background: none !important;
+  }
+  
+  .mdc-notched-outline {
+    border: none !important;
+    background: none !important;
+    stroke: none !important;
+  }
+  
+  .mat-mdc-form-field-appearance-outline .mat-mdc-form-field-outline {
+    border: none !important;
+    background: transparent;
+  }
+
+  .mat-mdc-form-field-outline-start,
+  .mat-mdc-form-field-outline-gap,
+  .mat-mdc-form-field-outline-end {
+    border: none !important;
+    background: none !important;
+  }
+
+.mat-mdc-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filters-card,
+.toolbar-card,
+.filters {
+  border-radius: 28px;
+  border: none;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 48px rgba(102, 126, 234, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 24px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+
+    .mat-mdc-form-field-flex {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      box-shadow: 4px 4px 12px rgba(209, 213, 219, 0.55), -4px -4px 12px rgba(255, 255, 255, 0.95);
+      padding: 0 16px;
+      align-items: center;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+      &:hover {
+        box-shadow: 8px 8px 20px rgba(209, 213, 219, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.95);
+      }
+
+      &:focus-within {
+        box-shadow: 0 12px 28px rgba(102, 126, 234, 0.22);
+        transform: translateY(-2px);
+      }
+    }
+
+    .mat-mdc-form-field-infix {
+      min-height: 56px;
+      padding: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      color: #111827;
+      column-gap: 12px;
+    }
+
+    .mat-mdc-form-field-label {
+      color: #6b7280;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .mat-mdc-select-trigger {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      pointer-events: auto;
+    }
+  }
+
+}
+  
+  input,
+  textarea,
+  select {
+    color: #111827 !important;
+    caret-color: #6366f1 !important;
+  }
+  
+  label,
+  .mat-mdc-floating-label {
+    color: #374151 !important;
+    font-weight: 500;
+  }
+  
+  .mat-mdc-form-field-hint,
+  .mat-mdc-form-field-error {
+    color: #6b7280 !important;
+  }
+}
+
+// Tables
+.mat-mdc-table {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 24px;
+  color: #111827 !important;
+  overflow: hidden;
+
+  .mat-mdc-header-row {
+    background: rgba(243, 244, 246, 0.96) !important;
+    border-bottom: 1px solid rgba(209, 213, 219, 0.6);
+  }
+
+  .mat-mdc-header-cell {
+    color: #111827 !important;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 16px 20px;
+  }
+
+  .mat-mdc-cell,
+  .mat-mdc-footer-cell {
+    color: #1f2937 !important;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(229, 231, 235, 0.9);
+  }
+
+  .mat-mdc-row:hover,
+  .mat-mdc-row.cdk-row:hover {
+    background: rgba(99, 102, 241, 0.06) !important;
+  }
+
+  .mat-mdc-icon-button {
+    color: #111827;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    width: 36px;
+    height: 36px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+    &:hover:not([disabled]) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    &[color='primary'],
+    &[color='accent'],
+    &.mat-accent {
+      color: #4f46e5;
+    }
+
+    &[color='warn'],
+    &.mat-warn {
+      color: #dc2626;
+    }
+
+    mat-icon {
+      color: inherit;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Dialogs
+.mat-mdc-dialog-container {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  border: 1px solid rgba(209, 213, 219, 0.7) !important;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.16) !important;
+  border-radius: 24px !important;
+  color: #111827 !important;
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  color: #111827 !important;
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  color: #374151 !important;
+}
+
+.mat-mdc-dialog-actions .mat-mdc-raised-button[color='primary'],
+.mat-mdc-dialog-actions .mat-mdc-unelevated-button[color='primary'] {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  box-shadow: 6px 6px 16px rgba(102, 126, 234, 0.25);
+}
+
+.mat-mdc-dialog-actions .mat-mdc-raised-button[color='primary']:hover,
+.mat-mdc-dialog-actions .mat-mdc-unelevated-button[color='primary']:hover {
+  box-shadow: 8px 12px 24px rgba(102, 126, 234, 0.3);
+}
+
+// Fix CDK visually hidden elements
+.cdk-visually-hidden {
+  border: 0 !important;
+  clip: rect(0 0 0 0) !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  position: absolute !important;
+  width: 1px !important;
+  white-space: nowrap !important;
+  outline: 0 !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  left: 0 !important;
+  top: 0 !important;
+}
+
+.cdk-focus-trap-anchor {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+}

@@ -1,0 +1,116 @@
+<!-- Floating Chat Button -->
+<button 
+  mat-fab 
+  class="chat-button"
+  [class.has-badge]="hasNewMessage()"
+  [matBadge]="hasNewMessage() ? '1' : ''"
+  matBadgeColor="warn"
+  matBadgeSize="small"
+  (click)="toggleChat()"
+  matTooltip="Chat với trợ lý ảo"
+  matTooltipPosition="left">
+  <mat-icon>{{ isOpen() ? 'close' : 'chat' }}</mat-icon>
+</button>
+
+<!-- Chat Window -->
+@if (isOpen()) {
+  <div class="chat-window">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="header-info">
+        <mat-icon>support_agent</mat-icon>
+        <div class="header-text">
+          <h3>Trợ lý ảo NTT</h3>
+          <span class="status">Online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button 
+          mat-icon-button 
+          (click)="startNewConversation()"
+          matTooltip="Cuộc trò chuyện mới"
+          class="action-btn">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <button 
+          mat-icon-button 
+          [class.active]="ttsEnabled()"
+          (click)="toggleTTS()"
+          matTooltip="{{ ttsEnabled() ? 'Tắt giọng nói' : 'Bật giọng nói' }}"
+          class="action-btn">
+          <mat-icon>{{ ttsEnabled() ? 'volume_up' : 'volume_off' }}</mat-icon>
+        </button>
+        <button 
+          mat-icon-button 
+          (click)="toggleChat()"
+          matTooltip="Thu nhỏ"
+          class="action-btn">
+          <mat-icon>minimize</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div class="chat-messages" #messagesContainer>
+      @if (messages().length === 0) {
+        <div class="empty-state">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <p>Chưa có tin nhắn nào</p>
+        </div>
+      } @else {
+        @for (msg of messages(); track msg.id) {
+          <div class="message" [class.user]="msg.is_user" [class.bot]="!msg.is_user">
+            <div class="message-bubble">
+              <div class="message-content" [innerHTML]="msg.message"></div>
+              <div class="message-footer">
+                <span class="message-time">{{ formatTime(msg.timestamp) }}</span>
+                @if (!msg.is_user && msg.audio_data) {
+                  <button 
+                    mat-icon-button 
+                    class="audio-btn"
+                    (click)="playAudio(msg.audio_data!)"
+                    matTooltip="Nghe tin nhắn">
+                    <mat-icon>play_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      <!-- Loading Indicator -->
+      @if (isLoading()) {
+        <div class="message bot">
+          <div class="message-bubble loading">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input">
+      <textarea
+        [(ngModel)]="userInput"
+        (keypress)="onKeyPress($event)"
+        placeholder="Nhập câu hỏi của bạn..."
+        rows="1"
+        [disabled]="isLoading()"
+        class="input-field"></textarea>
+      <button 
+        mat-mini-fab 
+        color="primary"
+        (click)="sendMessage()"
+        [disabled]="!userInput.trim() || isLoading()"
+        matTooltip="Gửi tin nhắn"
+        class="send-btn">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+  </div>
+}

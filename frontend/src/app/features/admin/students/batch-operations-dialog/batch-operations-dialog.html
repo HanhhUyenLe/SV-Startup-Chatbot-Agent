@@ -1,0 +1,173 @@
+<div class="batch-dialog">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon [color]="operationColor">{{ operationIcon }}</mat-icon>
+      <h2 mat-dialog-title>{{ operationTitle }}</h2>
+    </div>
+    <button mat-icon-button mat-dialog-close [disabled]="isProcessing()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Dialog Content -->
+  <mat-dialog-content>
+    @if (!showConfirmation()) {
+      <!-- Step 1: Form/Student List -->
+      <div class="step-content">
+        <!-- Selected Students -->
+        <div class="selected-students">
+          <div class="section-header">
+            <mat-icon>people</mat-icon>
+            <h3>Sinh viên đã chọn ({{ selectedCount }})</h3>
+          </div>
+          
+          <div class="student-list">
+            @for (student of data.students; track student.id) {
+              <div class="student-chip">
+                <mat-chip>
+                  <div class="student-info">
+                    <span class="student-code">{{ student.student_code }}</span>
+                    <span class="student-name">{{ student.user?.full_name || 'N/A' }}</span>
+                  </div>
+                </mat-chip>
+              </div>
+            }
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        @if (data.operation === 'update') {
+          <!-- Update Form -->
+          <div class="update-form">
+            <div class="section-header">
+              <mat-icon>edit_note</mat-icon>
+              <h3>Thông tin cập nhật</h3>
+            </div>
+            
+            <form [formGroup]="updateForm">
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Trạng thái</mat-label>
+                  <mat-select formControlName="status">
+                    <mat-option value="">-- Không thay đổi --</mat-option>
+                    @for (status of statusOptions; track status.value) {
+                      <mat-option [value]="status.value">{{ status.label }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>flag</mat-icon>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Ngành học (ID)</mat-label>
+                  <input matInput type="number" formControlName="major_id" placeholder="Ví dụ: 1, 2, 3...">
+                  <mat-icon matPrefix>school</mat-icon>
+                  <mat-hint>Để trống nếu không muốn thay đổi</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Năm nhập học</mat-label>
+                  <input matInput type="number" formControlName="enrollment_year" 
+                         placeholder="Ví dụ: 2024" min="1900" max="2100">
+                  <mat-icon matPrefix>calendar_today</mat-icon>
+                  <mat-hint>Để trống nếu không muốn thay đổi</mat-hint>
+                  @if (updateForm.get('enrollment_year')?.hasError('min') || updateForm.get('enrollment_year')?.hasError('max')) {
+                    <mat-error>Năm nhập học phải từ 1900 đến 2100</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </form>
+
+            <div class="form-hint">
+              <mat-icon>info</mat-icon>
+              <span>Chỉ các trường có giá trị sẽ được cập nhật. Để trống các trường không muốn thay đổi.</span>
+            </div>
+          </div>
+        } @else {
+          <!-- Delete Warning -->
+          <div class="delete-warning">
+            <mat-icon>warning</mat-icon>
+            <p>
+              Bạn sắp xóa <strong>{{ selectedCount }}</strong> sinh viên.
+              Hành động này <strong>không thể hoàn tác</strong>.
+            </p>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Step 2: Confirmation -->
+      <div class="confirmation-content">
+        <div class="confirmation-icon">
+          @if (data.operation === 'delete') {
+            <mat-icon color="warn">warning_amber</mat-icon>
+          } @else {
+            <mat-icon color="primary">check_circle</mat-icon>
+          }
+        </div>
+
+        <h3>Xác nhận thao tác</h3>
+
+        @if (data.operation === 'delete') {
+          <p class="confirmation-message">
+            Bạn có chắc chắn muốn xóa <strong>{{ selectedCount }}</strong> sinh viên?
+          </p>
+          <div class="warning-box">
+            <mat-icon>error_outline</mat-icon>
+            <span>Hành động này sẽ xóa vĩnh viễn dữ liệu và không thể khôi phục!</span>
+          </div>
+        } @else {
+          <p class="confirmation-message">
+            Bạn có chắc chắn muốn cập nhật <strong>{{ selectedCount }}</strong> sinh viên với thông tin sau?
+          </p>
+          <div class="update-summary">
+            @for (item of getUpdateSummary(); track $index) {
+              <div class="summary-item">
+                <mat-icon>check</mat-icon>
+                <span>{{ item }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        @if (isProcessing()) {
+          <div class="progress-section">
+            <mat-progress-bar mode="determinate" [value]="progress()"></mat-progress-bar>
+            <p class="progress-text">Đang xử lý... {{ progress() }}%</p>
+          </div>
+        }
+      </div>
+    }
+  </mat-dialog-content>
+
+  <!-- Dialog Actions -->
+  <mat-dialog-actions>
+    @if (!showConfirmation()) {
+      <!-- Step 1 Actions -->
+      <button mat-button mat-dialog-close [disabled]="isProcessing()">
+        <mat-icon>cancel</mat-icon>
+        Hủy
+      </button>
+      <button mat-raised-button [color]="operationColor" 
+              (click)="proceedToConfirmation()" [disabled]="isProcessing()">
+        <mat-icon>arrow_forward</mat-icon>
+        Tiếp tục
+      </button>
+    } @else {
+      <!-- Step 2 Actions -->
+      <button mat-button (click)="backToForm()" [disabled]="isProcessing()">
+        <mat-icon>arrow_back</mat-icon>
+        Quay lại
+      </button>
+      <button mat-raised-button [color]="operationColor" 
+              (click)="executeOperation()" [disabled]="isProcessing()">
+        <mat-icon>{{ data.operation === 'delete' ? 'delete' : 'check' }}</mat-icon>
+        {{ data.operation === 'delete' ? 'Xóa' : 'Cập nhật' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</div>

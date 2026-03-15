@@ -1,0 +1,37 @@
+
+================================================================================
+Query: hoc phi cong nghe thong tin cu nhan
+================================================================================
+FAIL: No 44M/43M found
+Answer preview: **Chào em! 😊**
+
+Em muốn biết học phí ngành Công nghệ thông tin, đúng không? 🤔
+
+Theo thông tin mà Mây tìm được, học phí ngành Công nghệ thông tin tại Trường ĐH Nguyễn Tất Thành như sau:
+
+| **Tên ngành**      | **Mã ngành** | **Học phí**       |
+|--------------------|--------------|-------------------...
+
+================================================================================
+Query: hoc phi CNTT 44 trieu
+================================================================================
+FAIL: No 44M/43M found
+Answer preview: **Học phí ngành Công nghệ thông tin (CNTT) tại Trường Đại học Nguyễn Tất Thành là 4.400.000 VNĐ**.
+
+| **Tên ngành**             | **Mã ngành** | **Học phí**       |
+|---------------------------|--------------|-------------------|
+| Công nghệ thông tin       | 7480201      | 4.400.000 VNĐ     |
+
+Lưu ...
+
+================================================================================
+Query: hoc phi nganh cong nghe thong tin 2025
+================================================================================
+FAIL: No 44M/43M found
+Answer preview: Xin lỗi, có lỗi xảy ra khi xử lý câu hỏi: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions...
+
+================================================================================
+Query: 44 trieu cong nghe thong tin
+================================================================================
+FAIL: No 44M/43M found
+Answer preview: Xin lỗi, có lỗi xảy ra khi xử lý câu hỏi: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions...

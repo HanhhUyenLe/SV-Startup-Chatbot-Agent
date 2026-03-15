@@ -1,0 +1,310 @@
+<div class="student-list-container">
+  <!-- Header với actions -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Quản lý Sinh viên</h1>
+      <p class="subtitle">Tổng số: {{ totalStudents() }} sinh viên</p>
+    </div>
+    
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="createStudent()">
+        <mat-icon>add</mat-icon>
+        Thêm sinh viên
+      </button>
+      
+      <button mat-raised-button color="accent" (click)="importExcel()">
+        <mat-icon>upload_file</mat-icon>
+        Import Excel
+      </button>
+      
+      <button mat-raised-button (click)="exportExcel()">
+        <mat-icon>download</mat-icon>
+        Export Excel
+      </button>
+      
+      @if (selectedStudents().size > 0) {
+        <button mat-raised-button color="primary" (click)="batchUpdate()">
+          <mat-icon>edit</mat-icon>
+          Cập nhật ({{ selectedStudents().size }})
+        </button>
+        
+        <button mat-raised-button color="warn" (click)="batchDelete()">
+          <mat-icon>delete</mat-icon>
+          Xóa ({{ selectedStudents().size }})
+        </button>
+        
+        <button mat-button (click)="clearSelection()">
+          <mat-icon>clear</mat-icon>
+          Bỏ chọn
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+        <!-- Search -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Tìm kiếm</mat-label>
+          <input
+            matInput
+            placeholder="Tên, email, mã SV..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="onSearch($event)"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchQuery()) {
+            <button
+              matSuffix
+              mat-icon-button
+              (click)="onSearch('')"
+              matTooltip="Xóa tìm kiếm"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <!-- Major Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Ngành học</mat-label>
+          <mat-select
+            [ngModel]="selectedMajor()"
+            (ngModelChange)="selectedMajor.set($event); onFilterChange()"
+          >
+            <mat-option [value]="null">Tất cả</mat-option>
+            @for (major of majors(); track major.id) {
+              <mat-option [value]="major.id">
+                {{ major.name }} ({{ major.code }})
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>school</mat-icon>
+        </mat-form-field>
+
+        <!-- Status Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Trạng thái</mat-label>
+          <mat-select
+            [ngModel]="selectedStatus()"
+            (ngModelChange)="selectedStatus.set($event); onFilterChange()"
+          >
+            <mat-option value="">Tất cả</mat-option>
+            <mat-option value="active">Đang học</mat-option>
+            <mat-option value="inactive">Tạm nghỉ</mat-option>
+            <mat-option value="graduated">Đã tốt nghiệp</mat-option>
+            <mat-option value="suspended">Đình chỉ</mat-option>
+          </mat-select>
+          <mat-icon matPrefix>verified_user</mat-icon>
+        </mat-form-field>
+
+        <!-- Year Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Năm nhập học</mat-label>
+          <mat-select
+            [ngModel]="selectedYear()"
+            (ngModelChange)="selectedYear.set($event); onFilterChange()"
+          >
+            <mat-option [value]="null">Tất cả</mat-option>
+            @for (year of [2020, 2021, 2022, 2023, 2024, 2025]; track year) {
+              <mat-option [value]="year">{{ year }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>calendar_today</mat-icon>
+        </mat-form-field>
+
+        <!-- Clear Filters -->
+        <button
+          mat-stroked-button
+          color="warn"
+          (click)="clearFilters()"
+          class="clear-filters-btn"
+        >
+          <mat-icon>clear</mat-icon>
+          Xóa bộ lọc
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    @if (isLoading()) {
+      <div class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Đang tải dữ liệu...</p>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table
+          mat-table
+          [dataSource]="students()"
+          matSort
+          (matSortChange)="onSortChange($event)"
+          class="students-table"
+        >
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                [checked]="isAllSelected()"
+                [indeterminate]="selectedStudents().size > 0 && !isAllSelected()"
+                (change)="toggleAllSelection()"
+              ></mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let student">
+              <mat-checkbox
+                [checked]="isSelected(student.id)"
+                (change)="toggleSelection(student.id)"
+                (click)="$event.stopPropagation()"
+              ></mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let student">{{ student.id }}</td>
+          </ng-container>
+
+          <!-- Student Code Column -->
+          <ng-container matColumnDef="student_code">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Mã SV</th>
+            <td mat-cell *matCellDef="let student">
+              <strong>{{ student.student_code }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Full Name Column -->
+          <ng-container matColumnDef="full_name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Họ tên</th>
+            <td mat-cell *matCellDef="let student">
+              <div class="student-info">
+                @if (student.photo_url) {
+                  <img 
+                    [src]="getPhotoUrl(student.photo_url)" 
+                    alt="{{ student.user?.full_name || 'Avatar' }}" 
+                    class="student-avatar"
+                    (error)="onImageError($event)" />
+                } @else {
+                  <div class="student-avatar-placeholder">
+                    {{ student.user?.full_name?.charAt(0) || '?' }}
+                  </div>
+                }
+                <span>{{ student.user?.full_name || 'N/A' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let student">{{ student.email }}</td>
+          </ng-container>
+
+          <!-- Major Column -->
+          <ng-container matColumnDef="major">
+            <th mat-header-cell *matHeaderCellDef>Ngành học</th>
+            <td mat-cell *matCellDef="let student">
+              @if (student.major) {
+                <mat-chip class="major-chip">
+                  {{ student.major.name }}
+                </mat-chip>
+              } @else {
+                <span class="text-muted">Chưa xác định</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Trạng thái</th>
+            <td mat-cell *matCellDef="let student">
+              <mat-chip [class]="getStatusClass(student.status)">
+                {{ getStatusLabel(student.status) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Enrollment Year Column -->
+          <ng-container matColumnDef="enrollment_year">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Năm nhập học</th>
+            <td mat-cell *matCellDef="let student">{{ student.enrollment_year }}</td>
+          </ng-container>
+
+          <!-- GPA Column -->
+          <ng-container matColumnDef="gpa">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>GPA</th>
+            <td mat-cell *matCellDef="let student">
+              @if (formatGPA(student.gpa) !== 'N/A') {
+                <span [class.gpa-good]="getGPAValue(student.gpa) >= 3.2" 
+                      [class.gpa-warning]="getGPAValue(student.gpa) < 2.0">
+                  {{ formatGPA(student.gpa) }}
+                </span>
+              } @else {
+                <span class="text-muted">N/A</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+            <td mat-cell *matCellDef="let student">
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="actionMenu"
+                (click)="$event.stopPropagation()"
+                matTooltip="Thao tác"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionMenu="matMenu">
+                <button mat-menu-item (click)="viewStudent(student.id)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Xem chi tiết</span>
+                </button>
+                <button mat-menu-item (click)="editStudent(student.id)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Chỉnh sửa</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="deleteStudent(student.id)" class="danger-action">
+                  <mat-icon>delete</mat-icon>
+                  <span>Xóa</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns;"
+            class="student-row"
+            (click)="viewStudent(row.id)"
+          ></tr>
+        </table>
+
+        @if (students().length === 0) {
+          <div class="no-data">
+            <mat-icon>inbox</mat-icon>
+            <p>Không tìm thấy sinh viên nào</p>
+          </div>
+        }
+      </div>
+
+      <!-- Paginator -->
+      <mat-paginator
+        [length]="totalStudents()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+      ></mat-paginator>
+    }
+  </mat-card>
+</div>

@@ -1,0 +1,342 @@
+@use '../../../../styles/legacy-design-tokens.scss' as tokens;
+
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  padding: 20px;
+
+  .register-card {
+    width: 100%;
+    max-width: 650px;
+    background: #f3f4f6;
+    border-radius: 24px;
+    box-shadow: 
+      12px 12px 24px #d1d5db,
+      -12px -12px 24px #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    overflow: hidden;
+
+    mat-card-header {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      margin: 0;
+
+      .header-content {
+        width: 100%;
+        text-align: center;
+
+        .logo {
+          width: 80px;
+          height: 80px;
+          margin-bottom: 15px;
+          border-radius: 50%;
+          background: #f3f4f6;
+          padding: 12px;
+          box-shadow: 
+            6px 6px 12px #d1d5db,
+            -6px -6px 12px #ffffff;
+        }
+
+        mat-card-title {
+          font-size: 28px;
+          font-weight: 800;
+          margin-bottom: 8px;
+          color: #000000;
+          font-family: tokens.$font-heading;
+        }
+
+        mat-card-subtitle {
+          font-size: 16px;
+          color: #374151;
+          font-weight: 500;
+        }
+      }
+    }
+
+    mat-card-content {
+      padding: 30px;
+
+      mat-stepper {
+        background: transparent;
+
+        mat-step-header {
+          .mat-step-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+          }
+          
+          .mat-step-label-selected {
+            color: #000000;
+            font-weight: 700;
+          }
+
+          &.cdk-keyboard-focused,
+          &.cdk-program-focused,
+          &:hover {
+            background-color: rgba(0,0,0,0.02);
+          }
+        }
+
+        form {
+          padding: 20px 0;
+
+          h3 {
+            margin: 0 0 24px 0;
+            color: #000000;
+            font-size: 20px;
+            font-weight: 700;
+          }
+
+          mat-form-field {
+            margin-bottom: 16px;
+            
+            ::ng-deep .mat-mdc-text-field-wrapper {
+                background: #f3f4f6 !important;
+                border-radius: 12px;
+                box-shadow: inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff;
+                padding: 0 12px;
+            }
+            
+            ::ng-deep .mdc-notched-outline {
+                border: none;
+            }
+            
+            ::ng-deep input {
+                color: #000000;
+            }
+
+            mat-icon[matPrefix] {
+              color: #667eea;
+              margin-right: 8px;
+            }
+
+            .mat-mdc-form-field-hint {
+              font-size: 12px;
+              color: #6b7280;
+            }
+
+            mat-error {
+              font-size: 12px;
+            }
+          }
+
+          .terms-section {
+            margin: 24px 0;
+            padding: 16px;
+            background-color: #f3f4f6;
+            border-radius: 12px;
+            box-shadow: 
+                inset 2px 2px 5px #d1d5db,
+                inset -2px -2px 5px #ffffff;
+
+            mat-checkbox {
+              font-size: 14px;
+              color: #374151;
+
+              ::ng-deep .mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background {
+                background-color: #667eea !important;
+                border-color: #667eea !important;
+              }
+
+              a {
+                color: #667eea;
+                text-decoration: none;
+                font-weight: 600;
+
+                &:hover {
+                  text-decoration: underline;
+                }
+              }
+            }
+
+            .error-text {
+              color: #ef4444;
+              font-size: 12px;
+              margin-top: 8px;
+              margin-left: 32px;
+            }
+          }
+
+          .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 24px;
+
+            button {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              padding: 0 24px;
+              height: 48px;
+              border-radius: 12px;
+              transition: all 0.3s ease;
+
+              mat-icon {
+                font-size: 20px;
+                width: 20px;
+                height: 20px;
+              }
+
+              mat-spinner {
+                margin-right: 8px;
+              }
+
+              &[mat-raised-button] {
+                flex: 1;
+                font-weight: 600;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+                
+                &:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+                }
+              }
+
+              &[mat-button] {
+                color: #667eea;
+                font-weight: 600;
+                
+                &:hover {
+                    background: rgba(102, 126, 234, 0.1);
+                }
+              }
+
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+              }
+            }
+          }
+        }
+      }
+
+      .login-link {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(0,0,0,0.1);
+        font-size: 14px;
+        color: #374151;
+
+        a {
+          color: #667eea;
+          text-decoration: none;
+          font-weight: 700;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .register-container {
+    padding: 10px;
+
+    .register-card {
+      max-width: 100%;
+
+      mat-card-header {
+        padding: 20px;
+
+        .header-content {
+          .logo {
+            width: 60px;
+            height: 60px;
+          }
+
+          mat-card-title {
+            font-size: 22px;
+          }
+
+          mat-card-subtitle {
+            font-size: 14px;
+          }
+        }
+      }
+
+      mat-card-content {
+        padding: 20px;
+
+        mat-stepper {
+          form {
+            padding: 15px 0;
+
+            h3 {
+              font-size: 18px;
+              margin-bottom: 16px;
+            }
+
+            mat-form-field {
+              margin-bottom: 12px;
+            }
+
+            .button-group {
+              flex-direction: column;
+              gap: 12px;
+
+              button {
+                width: 100%;
+                justify-content: center;
+              }
+            }
+          }
+        }
+
+        .login-link {
+          margin-top: 16px;
+          padding-top: 16px;
+        }
+      }
+    }
+  }
+}
+
+// Custom stepper styling
+::ng-deep {
+  .register-container {
+    .mat-stepper-horizontal {
+      .mat-horizontal-stepper-header {
+        padding: 16px 24px;
+
+        .mat-step-icon {
+          background-color: #667eea;
+        }
+
+        .mat-step-icon-selected {
+          background-color: #667eea;
+        }
+
+        .mat-step-icon-state-edit {
+          background-color: #667eea;
+        }
+      }
+
+      .mat-horizontal-content-container {
+        padding: 0;
+      }
+    }
+
+    .mat-step-header .mat-step-icon-selected,
+    .mat-step-header .mat-step-icon-state-done,
+    .mat-step-header .mat-step-icon-state-edit {
+      background-color: #667eea;
+    }
+  }
+}

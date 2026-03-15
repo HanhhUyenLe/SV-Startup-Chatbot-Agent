@@ -1,0 +1,248 @@
+<div class="excel-import-container">
+  <!-- Header -->
+  <div class="import-header">
+    <button mat-icon-button (click)="goBack()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="header-content">
+      <h1>Import Students from Excel</h1>
+      <p class="subtitle">Upload an Excel file (.xlsx or .xls) to import or validate student data</p>
+    </div>
+  </div>
+
+  <div class="import-content">
+    <!-- Instructions Card -->
+    <mat-card class="instructions-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>info</mat-icon>
+          Instructions
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <ol class="instruction-list">
+          <li>Download the Excel template using the button below</li>
+          <li>Fill in student information following the template format</li>
+          <li>Upload the file and choose "Validate" to check for errors</li>
+          <li>Fix any validation errors shown in the results</li>
+          <li>Switch to "Import" mode to add students to the database</li>
+        </ol>
+        
+        <button mat-raised-button color="accent" (click)="downloadTemplate()">
+          <mat-icon>download</mat-icon>
+          Download Excel Template
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Upload Card -->
+    <mat-card class="upload-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>upload_file</mat-icon>
+          Upload File
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Mode Selection -->
+        <div class="mode-selection">
+          <label class="mode-label">Import Mode:</label>
+          <mat-radio-group [(ngModel)]="importMode" [disabled]="isUploading">
+            <mat-radio-button value="validate">
+              <mat-icon>check_circle</mat-icon>
+              Validate Only
+            </mat-radio-button>
+            <mat-radio-button value="import">
+              <mat-icon>cloud_upload</mat-icon>
+              Import Data
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <!-- Drop Zone -->
+        <div 
+          class="drop-zone"
+          [class.dragging]="isDragging"
+          [class.has-file]="selectedFile"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <div *ngIf="!selectedFile" class="drop-zone-content">
+            <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            <p class="drop-text">Drag & drop Excel file here</p>
+            <p class="drop-or">or</p>
+            <label for="file-input" class="file-label">
+              <button mat-raised-button color="primary" type="button">
+                <mat-icon>folder_open</mat-icon>
+                Browse Files
+              </button>
+            </label>
+            <input 
+              id="file-input" 
+              type="file" 
+              accept=".xlsx,.xls"
+              (change)="onFileSelected($event)"
+              style="display: none;"
+            />
+            <p class="file-hint">Supported formats: .xlsx, .xls (Max 5MB)</p>
+          </div>
+
+          <div *ngIf="selectedFile" class="selected-file">
+            <mat-icon class="file-icon">description</mat-icon>
+            <div class="file-info">
+              <p class="file-name">{{ selectedFile.name }}</p>
+              <p class="file-size">{{ getFileSizeDisplay(selectedFile.size) }}</p>
+            </div>
+            <button 
+              mat-icon-button 
+              color="warn" 
+              (click)="removeFile()"
+              [disabled]="isUploading"
+              matTooltip="Remove file"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Progress -->
+        <div *ngIf="isUploading" class="upload-progress">
+          <div class="progress-header">
+            <mat-spinner diameter="24"></mat-spinner>
+            <span>{{ importMode === 'validate' ? 'Validating...' : 'Importing...' }}</span>
+            <span class="progress-percent">{{ uploadProgress }}%</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+        </div>
+
+        <!-- Upload Button -->
+        <div class="upload-actions">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            [disabled]="!selectedFile || isUploading"
+            (click)="uploadFile()"
+          >
+            <mat-icon>{{ importMode === 'validate' ? 'check_circle' : 'upload' }}</mat-icon>
+            {{ importMode === 'validate' ? 'Validate File' : 'Import Students' }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Results Card -->
+    <mat-card *ngIf="showResults && importResult" class="results-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon [color]="hasErrors() ? 'warn' : 'primary'">
+            {{ hasErrors() ? 'error' : 'check_circle' }}
+          </mat-icon>
+          {{ importMode === 'validate' ? 'Validation Results' : 'Import Results' }}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Summary -->
+        <div class="results-summary">
+          <div class="summary-item">
+            <mat-icon>description</mat-icon>
+            <div class="summary-content">
+              <span class="summary-label">Total Rows</span>
+              <span class="summary-value">{{ importResult.total_rows }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="importMode === 'validate'">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <div class="summary-content">
+              <span class="summary-label">Valid Rows</span>
+              <span class="summary-value success">{{ importResult.valid_rows || 0 }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="importMode === 'validate'">
+            <mat-icon color="warn">error</mat-icon>
+            <div class="summary-content">
+              <span class="summary-label">Invalid Rows</span>
+              <span class="summary-value error">{{ importResult.invalid_rows || 0 }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="importMode === 'import'">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <div class="summary-content">
+              <span class="summary-label">Imported</span>
+              <span class="summary-value success">{{ importResult.imported_count }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="importMode === 'import'">
+            <mat-icon color="warn">warning</mat-icon>
+            <div class="summary-content">
+              <span class="summary-label">Skipped</span>
+              <span class="summary-value warning">{{ importResult.skipped_count }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Errors Table -->
+        <div *ngIf="hasErrors()" class="errors-section">
+          <h3>
+            <mat-icon color="warn">error</mat-icon>
+            Validation Errors ({{ importResult.errors.length }})
+          </h3>
+          
+          <div class="errors-table-container">
+            <table mat-table [dataSource]="importResult.errors" class="errors-table">
+              <!-- Row Column -->
+              <ng-container matColumnDef="row">
+                <th mat-header-cell *matHeaderCellDef>Row</th>
+                <td mat-cell *matCellDef="let error">
+                  <mat-chip color="warn">{{ error.row }}</mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Field Column -->
+              <ng-container matColumnDef="field">
+                <th mat-header-cell *matHeaderCellDef>Field</th>
+                <td mat-cell *matCellDef="let error">
+                  <code>{{ error.field }}</code>
+                </td>
+              </ng-container>
+
+              <!-- Message Column -->
+              <ng-container matColumnDef="message">
+                <th mat-header-cell *matHeaderCellDef>Error Message</th>
+                <td mat-cell *matCellDef="let error">
+                  {{ error.message }}
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="errorColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: errorColumns;"></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Success Actions -->
+        <div *ngIf="!hasErrors() && importMode === 'validate'" class="success-actions">
+          <p class="success-message">
+            <mat-icon color="primary">check_circle</mat-icon>
+            All rows are valid! You can now proceed with the import.
+          </p>
+          <button mat-raised-button color="primary" (click)="switchToImport()">
+            <mat-icon>cloud_upload</mat-icon>
+            Import Students
+          </button>
+        </div>
+
+        <div *ngIf="importMode === 'import'" class="success-actions">
+          <button mat-raised-button color="primary" (click)="goBack()">
+            <mat-icon>list</mat-icon>
+            View Student List
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

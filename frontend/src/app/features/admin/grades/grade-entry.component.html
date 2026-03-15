@@ -1,0 +1,145 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Quản lý điểm giảng viên</p>
+      <h1>Nhập điểm & tính tổng kết</h1>
+      <span>Tự động tính điểm, xếp loại và trạng thái đậu/rớt</span>
+    </div>
+    <div class="actions">
+      <button mat-stroked-button color="primary" (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+        Cập nhật
+      </button>
+      <button mat-stroked-button color="warn" (click)="lock()">
+        <mat-icon>lock</mat-icon>
+        Khóa điểm
+      </button>
+      <button mat-stroked-button (click)="export()">
+        <mat-icon>download</mat-icon>
+        Xuất Excel
+      </button>
+      <button mat-raised-button color="primary" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Lưu điểm
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="filters">
+    <mat-card-content>
+      <div class="filter-grid" [formGroup]="filterForm">
+        <mat-form-field appearance="outline">
+          <mat-label>Môn học</mat-label>
+          <mat-select formControlName="course">
+            <mat-option value="CNTT101">Lập trình Cơ bản (CNTT101)</mat-option>
+            <mat-option value="WEB201">Lập trình Web (WEB201)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Lớp học phần</mat-label>
+          <mat-select formControlName="class">
+            <mat-option value="LHP01">LHP01</mat-option>
+            <mat-option value="LHP02">LHP02</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="table-header">
+        <h3>Bảng nhập điểm</h3>
+      </div>
+      <table mat-table [dataSource]="rows()" class="mat-elevation-z1">
+        <ng-container matColumnDef="stt">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let row; let i = index">{{ i + 1 }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>Mã SV</th>
+          <td mat-cell *matCellDef="let row">{{ row.student_code }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Họ tên</th>
+          <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="attendance">
+          <th mat-header-cell *matHeaderCellDef>Chuyên cần</th>
+          <td mat-cell *matCellDef="let row">
+            <input type="number" min="0" max="10" step="0.1"
+              [value]="row.attendance_score ?? ''"
+              (input)="updateScore(row, 'attendance_score', +$any($event.target).value)" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="process">
+          <th mat-header-cell *matHeaderCellDef>Quá trình</th>
+          <td mat-cell *matCellDef="let row">
+            <input type="number" min="0" max="10" step="0.1"
+              [value]="row.process_score ?? ''"
+              (input)="updateScore(row, 'process_score', +$any($event.target).value)" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="midterm">
+          <th mat-header-cell *matHeaderCellDef>Giữa kỳ</th>
+          <td mat-cell *matCellDef="let row">
+            <input type="number" min="0" max="10" step="0.1"
+              [value]="row.midterm_score ?? ''"
+              (input)="updateScore(row, 'midterm_score', +$any($event.target).value)" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="final">
+          <th mat-header-cell *matHeaderCellDef>Cuối kỳ</th>
+          <td mat-cell *matCellDef="let row">
+            <input type="number" min="0" max="10" step="0.1"
+              [value]="row.final_score ?? ''"
+              (input)="updateScore(row, 'final_score', +$any($event.target).value)" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Tổng kết</th>
+          <td mat-cell *matCellDef="let row"><strong>{{ row.total_score }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="rank">
+          <th mat-header-cell *matHeaderCellDef>Xếp loại</th>
+          <td mat-cell *matCellDef="let row">{{ row.rank }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip [color]="row.status === 'pass' ? 'primary' : 'warn'">
+              {{ row.status === 'pass' ? 'Đậu' : row.status === 'fail' ? 'Rớt' : '—' }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['stt','code','name','attendance','process','midterm','final','total','rank','status']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['stt','code','name','attendance','process','midterm','final','total','rank','status'];"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

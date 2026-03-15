@@ -1,0 +1,351 @@
+@let user = currentUser();
+@let stats = academicStats();
+@let scheduleData = scheduleDisplay();
+@let scheduleItems = scheduleData?.todaySchedules ?? scheduleData?.schedules ?? [];
+@let attendance = dashboardAttendance();
+@let tuition = tuitionDisplay();
+@let currentTuition = tuition?.current_semester;
+@let exams = dashboardExams();
+@let progress = progressData();
+@let grades = recentGrades();
+@let newsList = latestNews();
+
+<div class="student-dashboard">
+  <header class="dashboard-hero">
+    <div class="hero-text">
+      <h1>{{ timeOfDayGreeting }}, {{ user?.full_name || 'Sinh viên' }}!</h1>
+      <p class="hero-date">
+        {{ currentDate | date:'EEEE, dd/MM/yyyy':'':'vi-VN' }}
+      </p>
+      <div class="hero-meta">
+        <span class="meta-chip">
+          MSSV {{ user?.student?.student_code || 'N/A' }}
+        </span>
+        <span class="meta-chip">
+          {{ user?.student?.major?.name || 'Chưa xác định' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button class="btn-cta" type="button" (click)="openSchedule()">
+        Xem thời khóa biểu
+      </button>
+      <button class="btn-outline" type="button" (click)="openSupport()">
+        Hỗ trợ sinh viên
+      </button>
+    </div>
+  </header>
+
+  <section class="summary-section">
+    <div class="summary-grid">
+      @for (card of statsCards; track card.label) {
+        <article class="summary-card" [style.--card-accent]="card.color">
+          <div class="summary-icon">
+            <mat-icon>{{ card.icon }}</mat-icon>
+          </div>
+          <div class="summary-content">
+            <span class="summary-label">{{ card.label }}</span>
+            <span class="summary-value">{{ card.value }}</span>
+            <span class="summary-description">{{ card.description }}</span>
+          </div>
+          @if (card.badge) {
+            <span class="summary-badge">{{ card.badge }}</span>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="primary-grid">
+    <article class="panel schedule-panel">
+      <div class="panel-header">
+        <h2>Lịch học hôm nay</h2>
+        <button class="btn-link" type="button" routerLink="/student/schedule">
+          Xem tuần <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      @if (isLoadingSchedule()) {
+        <div class="panel-empty">
+          <mat-spinner diameter="32"></mat-spinner>
+          <p>Đang tải lịch học...</p>
+        </div>
+      } @else if (scheduleError()) {
+        <div class="panel-empty is-error">
+          <mat-icon>error</mat-icon>
+          <p>{{ scheduleError() }}</p>
+          <button class="btn-outline" type="button" (click)="loadWeeklyScheduleRealData()">
+            <mat-icon>refresh</mat-icon>
+            Thử lại
+          </button>
+        </div>
+      } @else if (scheduleItems.length === 0) {
+        <div class="panel-empty">
+          <mat-icon>event_available</mat-icon>
+          <p>Hôm nay bạn không có lịch học.</p>
+        </div>
+      } @else {
+        <div class="timeline">
+          @for (item of scheduleItems.slice(0, 5); track item.id ?? item.course_code ?? $index) {
+            <div class="timeline-item">
+              <div class="timeline-time">
+                <span class="time-range">{{ item.start_time }} – {{ item.end_time }}</span>
+                <span class="time-slot">{{ getSchedulePeriod(item.start_time) }}</span>
+              </div>
+              <div class="timeline-body">
+                <div class="course-header">
+                  <span class="course-code">{{ item.course_code }}</span>
+                  <span class="status-chip" [class.is-upcoming]="item.day_of_week === currentDate.getDay()">Sắp học</span>
+                </div>
+                <h3>{{ item.course_name }}</h3>
+                <div class="timeline-meta">
+                  <span><mat-icon>room</mat-icon>{{ item.room || 'Chưa cập nhật' }}</span>
+                  <span><mat-icon>person</mat-icon>{{ item.instructor_name || 'Giảng viên TBD' }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel progress-panel">
+      <div class="panel-header">
+        <h2>Tiến độ học tập</h2>
+        <button class="btn-link" type="button" (click)="openProgress()">Chi tiết</button>
+      </div>
+
+      @if (progress) {
+        <div class="progress-summary">
+          <div class="progress-ring">
+            <svg viewBox="0 0 36 36">
+              <path class="progress-bg"
+                d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path class="progress-value"
+                [attr.stroke-dasharray]="progress!.percentage + ', 100'"
+                d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span>{{ progress!.percentage | number:'1.0-0' }}%</span>
+          </div>
+          <div class="progress-stats">
+            <p><strong>{{ progress!.completed }}</strong> / {{ progress!.required }} tín chỉ</p>
+            <p>Còn lại {{ progress!.remaining }} tín chỉ</p>
+            <p>{{ progress!.estimatedGraduation }}</p>
+          </div>
+        </div>
+        <div class="progress-badges">
+          <span class="badge" [class.badge-warn]="attendance?.summary?.status === 'warning'" [class.badge-danger]="attendance?.summary?.status === 'critical'">
+            <mat-icon>how_to_reg</mat-icon>
+            Điểm danh: {{ attendance?.summary?.attendance_rate | number:'1.0-0' }}%
+          </span>
+          <span class="badge">
+            <mat-icon>grade</mat-icon>
+            GPA:
+            @if (stats?.gpa !== undefined && stats?.gpa !== null) {
+              {{ stats?.gpa | number:'1.2-2' }}
+            } @else {
+              N/A
+            }
+          </span>
+        </div>
+      } @else {
+        <div class="panel-empty">
+          <mat-spinner diameter="32"></mat-spinner>
+          <p>Đang tải tiến độ...</p>
+        </div>
+      }
+    </article>
+
+    <article class="panel tuition-panel">
+      <div class="panel-header">
+        <h2>Học phí kỳ này</h2>
+        <button class="btn-link" type="button" routerLink="/student/tuition">Chi tiết</button>
+      </div>
+
+      @if (currentTuition) {
+        <div class="tuition-summary">
+          <div class="tuition-row">
+            <span>Kỳ</span>
+            <strong>{{ currentTuition!.semester }}</strong>
+          </div>
+          <div class="tuition-row">
+            <span>Tổng</span>
+            <strong>{{ currentTuition!.total_fee | number:'1.0-0' }} VNĐ</strong>
+          </div>
+          <div class="tuition-row">
+            <span>Đã đóng</span>
+            <strong class="text-success">{{ currentTuition!.paid | number:'1.0-0' }} VNĐ</strong>
+          </div>
+          @if ((currentTuition!.debt || 0) > 0) {
+            <div class="tuition-row">
+              <span>Còn lại</span>
+              <strong class="text-warn">{{ currentTuition!.debt | number:'1.0-0' }} VNĐ</strong>
+            </div>
+          }
+          <span class="tuition-status" [class.is-paid]="currentTuition!.status === 'paid'">
+            <mat-icon>{{ currentTuition!.status === 'paid' ? 'check_circle' : 'payments' }}</mat-icon>
+            {{ currentTuition!.status === 'paid' ? 'Đã hoàn tất học phí' : 'Cần thanh toán' }}
+          </span>
+        </div>
+      } @else {
+        <div class="panel-empty">
+          <mat-icon>receipt_long</mat-icon>
+          <p>Chưa có dữ liệu học phí.</p>
+        </div>
+      }
+    </article>
+  </section>
+
+  <section class="quick-actions-section">
+    <div class="panel-header">
+      <h2>Truy cập nhanh</h2>
+    </div>
+    <div class="quick-actions-grid">
+      @for (action of quickActions; track action.label) {
+        <button class="quick-action" type="button" (click)="action.route ? navigate(action.route) : null">
+          <span class="quick-action__icon" [style.background]="action.color">
+            <mat-icon>{{ action.icon }}</mat-icon>
+          </span>
+          <span class="quick-action__info">
+            <span class="title">{{ action.label }}</span>
+            <span class="subtitle">{{ action.description }}</span>
+          </span>
+          <mat-icon class="quick-action__arrow">arrow_forward</mat-icon>
+          @if (action.badge) {
+            <span class="quick-action__badge">{{ action.badge }}</span>
+          }
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="secondary-grid">
+    <article class="panel news-panel">
+      <div class="panel-header">
+        <h2>Tin tức mới</h2>
+        <button class="btn-link" type="button" routerLink="/student/news">
+          Xem tất cả <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      @if (isLoadingNews()) {
+        <div class="panel-empty">
+          <mat-spinner diameter="32"></mat-spinner>
+          <p>Đang tải tin tức...</p>
+        </div>
+      } @else if (newsError()) {
+        <div class="panel-empty is-error">
+          <mat-icon>error</mat-icon>
+          <p>{{ newsError() }}</p>
+          <button class="btn-outline" type="button" (click)="reloadNews()">
+            <mat-icon>refresh</mat-icon>
+            Thử lại
+          </button>
+        </div>
+      } @else if (newsList.length === 0) {
+        <div class="panel-empty">
+          <mat-icon>info</mat-icon>
+          <p>Chưa có tin tức mới.</p>
+        </div>
+      } @else {
+        <div class="news-list">
+          @for (article of newsList; track article.id) {
+            <a class="news-card" [routerLink]="['/student/news', article.id]">
+              <div class="news-thumb" *ngIf="article.thumbnail_url || article.cover_image_url; else textThumb">
+                <img [src]="article.thumbnail_url || article.cover_image_url" [alt]="article.title" />
+              </div>
+              <ng-template #textThumb>
+                <div class="news-thumb news-thumb--fallback">
+                  <mat-icon>{{ getNewsCategoryIcon(article.category) }}</mat-icon>
+                </div>
+              </ng-template>
+              <div class="news-content">
+                <span class="category">{{ article.category || 'Thông báo' }}</span>
+                <h3>{{ article.title }}</h3>
+                <p>{{ article.content ? (article.content | slice:0:110) + (article.content.length > 110 ? '…' : '') : 'Nội dung đang được cập nhật.' }}</p>
+                <div class="news-meta">
+                  <span><mat-icon>calendar_today</mat-icon>{{ formatDate(article.published_at) }}</span>
+                  <span><mat-icon>visibility</mat-icon>{{ getNewsViewCount(article) }} lượt xem</span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel exams-panel">
+      <div class="panel-header">
+        <h2>Sự kiện &amp; lịch thi</h2>
+        <button class="btn-link" type="button" routerLink="/student/schedule">
+          Chi tiết <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      @if (exams?.exams?.length) {
+        <ul class="exam-list">
+          @for (exam of exams!.exams.slice(0, 4); track exam.course_code + exam.exam_date) {
+            <li class="exam-card">
+              <div class="exam-date">
+                <span class="day">{{ exam.exam_date | date:'dd' }}</span>
+                <span class="month">{{ exam.exam_date | date:'MMM' }}</span>
+              </div>
+              <div class="exam-info">
+                <span class="exam-type">{{ exam.exam_type }}</span>
+                <h3>{{ exam.course_name }}</h3>
+                <p><mat-icon>schedule</mat-icon>{{ exam.exam_time }} • {{ exam.duration }} phút</p>
+                <p><mat-icon>room</mat-icon>{{ exam.room }} - {{ exam.building }}</p>
+              </div>
+              <button class="btn-pill" type="button">
+                {{ exam.days_until }} ngày nữa
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="panel-empty">
+          <mat-icon>event_available</mat-icon>
+          <p>Không có lịch thi nào trong tuần này.</p>
+        </div>
+      }
+    </article>
+
+    <article class="panel grades-panel">
+      <div class="panel-header">
+        <h2>Kết quả gần đây</h2>
+        <button class="btn-link" type="button" routerLink="/student/grades">
+          Bảng điểm <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      @if (grades.length) {
+        <table class="grades-table">
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Môn học</th>
+              <th>Điểm</th>
+              <th>Kỳ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (course of grades.slice(0, 5); track course.code + course.semester) {
+              <tr>
+                <td>{{ course.code }}</td>
+                <td>{{ course.name }}</td>
+                <td><span class="grade-pill">{{ course.score }}</span></td>
+                <td>{{ course.semester }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="panel-empty">
+          <mat-icon>school</mat-icon>
+          <p>Chưa có điểm mới.</p>
+        </div>
+      }
+    </article>
+  </section>
+</div>

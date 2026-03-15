@@ -1,0 +1,5 @@
+<!-- SVG Logo placeholder for NTT -->
+<svg width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="40" cy="40" r="38" fill="#667eea"/>
+  <text x="40" y="50" font-size="32" fill="white" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold">NTT</text>
+</svg>

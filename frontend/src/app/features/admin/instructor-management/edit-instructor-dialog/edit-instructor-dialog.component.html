@@ -1,0 +1,141 @@
+<h2 mat-dialog-title>Chỉnh sửa Giảng viên</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="instructorForm" class="instructor-form">
+    <!-- Thông tin cơ bản (read-only) -->
+    <div class="form-section">
+      <h3>Thông tin cơ bản (không thể sửa)</h3>
+      
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput [value]="data.instructor.user?.email" disabled />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mã giảng viên</mat-label>
+        <input matInput [value]="data.instructor.instructor_code" disabled />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Họ và Tên</mat-label>
+        <input matInput formControlName="full_name" required />
+        <mat-error>{{ getErrorMessage('full_name') }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Thông tin giảng viên -->
+    <div class="form-section">
+      <h3>Thông tin giảng viên</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Khoa/Bộ môn</mat-label>
+        <input matInput formControlName="department" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Chuyên môn</mat-label>
+        <mat-chip-grid #chipGrid>
+          @for (spec of specializations(); track spec) {
+            <mat-chip-row (removed)="removeSpecialization(spec)">
+              {{ spec }}
+              <button matChipRemove>
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip-row>
+          }
+          <input
+            placeholder="Thêm chuyên môn..."
+            [matChipInputFor]="chipGrid"
+            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+            (matChipInputTokenEnd)="addSpecialization($event)"
+          />
+        </mat-chip-grid>
+        <mat-hint>Nhấn Enter hoặc dấu phẩy để thêm</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Học vị</mat-label>
+        <mat-select formControlName="degree" required>
+          @for (option of degreeOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ getErrorMessage('degree') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Loại hợp đồng</mat-label>
+        <mat-select formControlName="employment_type" required>
+          @for (option of employmentTypeOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ getErrorMessage('employment_type') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Trạng thái</mat-label>
+        <mat-select formControlName="status" required>
+          @for (option of statusOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ getErrorMessage('status') }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Thông tin liên hệ -->
+    <div class="form-section">
+      <h3>Thông tin liên hệ</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Số điện thoại</mat-label>
+        <input matInput formControlName="phone" />
+        <mat-error>{{ getErrorMessage('phone') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Phòng làm việc</mat-label>
+        <input matInput formControlName="office_location" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Giờ làm việc</mat-label>
+        <input matInput formControlName="office_hours" />
+      </mat-form-field>
+    </div>
+
+    <!-- Thông tin bổ sung -->
+    <div class="form-section">
+      <h3>Thông tin bổ sung</h3>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tiểu sử</mat-label>
+        <textarea matInput formControlName="bio" rows="3"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Lĩnh vực nghiên cứu</mat-label>
+        <textarea matInput formControlName="research_interests" rows="3"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Số năm kinh nghiệm giảng dạy</mat-label>
+        <input matInput formControlName="teaching_experience_years" type="number" />
+        <mat-error>{{ getErrorMessage('teaching_experience_years') }}</mat-error>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Hủy</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSubmit()"
+    [disabled]="instructorForm.invalid"
+  >
+    Lưu thay đổi
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,13 @@
+<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="400" fill="#e0e0e0"/>
+  
+  <!-- Avatar Circle -->
+  <circle cx="200" cy="140" r="70" fill="#9e9e9e"/>
+  
+  <!-- Avatar Body -->
+  <ellipse cx="200" cy="320" rx="120" ry="100" fill="#9e9e9e"/>
+  
+  <!-- Text -->
+  <text x="200" y="380" font-family="Arial, sans-serif" font-size="16" fill="#757575" text-anchor="middle">No Photo</text>
+</svg>

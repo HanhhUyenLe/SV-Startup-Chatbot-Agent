@@ -1,0 +1,241 @@
+<div class="students-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button mat-icon-button routerLink="/instructor/classes" matTooltip="Quay lại">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-content">
+        <h1>Danh sách Sinh viên</h1>
+        @if (classInfo()) {
+          <p class="subtitle">
+            <mat-icon>class</mat-icon>
+            {{ courseName() }} - HK{{ classInfo()!.semester }}/{{ classInfo()!.academic_year }}
+          </p>
+        }
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="exportStudents()" [disabled]="students().length === 0">
+        <mat-icon>download</mat-icon>
+        Xuất danh sách
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  @if (!loading() && classInfo()) {
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: #e3f2fd;">
+          <mat-icon style="color: #1976d2;">groups</mat-icon>
+        </div>
+        <div class="stat-content">
+          <h3>{{ students().length }}</h3>
+          <p>Tổng số sinh viên</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: #e8f5e9;">
+          <mat-icon style="color: #388e3c;">event_seat</mat-icon>
+        </div>
+        <div class="stat-content">
+          <h3>{{ classInfo()!.max_students }}</h3>
+          <p>Sức chứa tối đa</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: #fff3e0;">
+          <mat-icon style="color: #f57c00;">percent</mat-icon>
+        </div>
+        <div class="stat-content">
+          <h3>{{ getAverageAttendance() }}%</h3>
+          <p>Điểm danh TB</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: #fce4ec;">
+          <mat-icon style="color: #c2185b;">trending_down</mat-icon>
+        </div>
+        <div class="stat-content">
+          <h3>{{ getLowAttendanceCount() }}</h3>
+          <p>Sinh viên cảnh báo</p>
+        </div>
+      </mat-card>
+    </div>
+  }
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+        <!-- Search -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Tìm kiếm</mat-label>
+          <input
+            matInput
+            placeholder="Tên, MSSV, Email..."
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="applyFilters()"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchQuery) {
+            <button
+              matSuffix
+              mat-icon-button
+              (click)="searchQuery = ''; applyFilters()"
+              matTooltip="Xóa tìm kiếm"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <!-- Attendance Filter -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Tỷ lệ điểm danh</mat-label>
+          <mat-select [(ngModel)]="attendanceFilter" (ngModelChange)="applyFilters()">
+            <mat-option value="all">Tất cả</mat-option>
+            <mat-option value="excellent">Xuất sắc (≥90%)</mat-option>
+            <mat-option value="good">Tốt (80-89%)</mat-option>
+            <mat-option value="average">Trung bình (70-79%)</mat-option>
+            <mat-option value="warning">Cảnh báo (60-69%)</mat-option>
+            <mat-option value="poor">Yếu (<60%)</mat-option>
+          </mat-select>
+          <mat-icon matPrefix>assessment</mat-icon>
+        </mat-form-field>
+
+        <!-- Sort -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Sắp xếp theo</mat-label>
+          <mat-select [(ngModel)]="sortField" (ngModelChange)="applySort()">
+            <mat-option value="student_code">Mã sinh viên</mat-option>
+            <mat-option value="full_name">Họ tên</mat-option>
+            <mat-option value="attendance_rate">Điểm danh</mat-option>
+            <mat-option value="absent">Số buổi vắng</mat-option>
+          </mat-select>
+          <mat-icon matPrefix>sort</mat-icon>
+        </mat-form-field>
+
+        <!-- Clear Filters -->
+        <button
+          mat-stroked-button
+          color="warn"
+          (click)="clearFilters()"
+          class="clear-filters-btn"
+          matTooltip="Xóa tất cả bộ lọc"
+        >
+          <mat-icon>clear</mat-icon>
+          Xóa bộ lọc
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    @if (loading()) {
+      <div class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Đang tải danh sách sinh viên...</p>
+      </div>
+    } @else {
+      @if (filteredStudents().length === 0) {
+        <div class="no-data">
+          <mat-icon>people_outline</mat-icon>
+          <h3>Không tìm thấy sinh viên</h3>
+          <p>{{ students().length === 0 ? 'Chưa có sinh viên đăng ký lớp này' : 'Thử thay đổi bộ lọc để xem kết quả khác' }}</p>
+          @if (students().length > 0) {
+            <button mat-raised-button color="primary" (click)="clearFilters()">
+              <mat-icon>refresh</mat-icon>
+              Xem tất cả
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="table-header">
+          <div class="results-info">
+            <span class="results-count">
+              Hiển thị <strong>{{ paginatedStudents().length }}</strong> / <strong>{{ filteredStudents().length }}</strong> sinh viên
+            </span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="paginatedStudents()" class="students-table">
+            <!-- STT Column -->
+            <ng-container matColumnDef="stt">
+              <th mat-header-cell *matHeaderCellDef class="stt-column">STT</th>
+              <td mat-cell *matCellDef="let student; let i = index" class="stt-column">
+                {{ pageIndex * pageSize + i + 1 }}
+              </td>
+            </ng-container>
+
+            <!-- Student Code Column -->
+            <ng-container matColumnDef="student_code">
+              <th mat-header-cell *matHeaderCellDef>
+                MSSV
+              </th>
+              <td mat-cell *matCellDef="let student">
+                <strong class="student-code">{{ student.student_code }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Name Column -->
+            <ng-container matColumnDef="full_name">
+              <th mat-header-cell *matHeaderCellDef>
+                Họ và tên
+              </th>
+              <td mat-cell *matCellDef="let student">
+                <div class="student-name">{{ student.full_name }}</div>
+              </td>
+            </ng-container>
+
+            <!-- Email Column -->
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>
+                Email
+              </th>
+              <td mat-cell *matCellDef="let student">
+                <a [href]="'mailto:' + student.email" class="email-link">{{ student.email }}</a>
+              </td>
+            </ng-container>
+
+            <!-- Phone Column -->
+            <ng-container matColumnDef="phone">
+              <th mat-header-cell *matHeaderCellDef>
+                Số điện thoại
+              </th>
+              <td mat-cell *matCellDef="let student">
+                @if (student.phone) {
+                  <a [href]="'tel:' + student.phone" class="phone-link">{{ student.phone }}</a>
+                } @else {
+                  <span class="na">N/A</span>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="student-row"></tr>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (filteredStudents().length > pageSize) {
+          <mat-paginator
+            [length]="filteredStudents().length"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[10, 25, 50, 100]"
+            [pageIndex]="pageIndex"
+            (page)="onPageChange($event)"
+            showFirstLastButtons
+          ></mat-paginator>
+        }
+      }
+    }
+  </mat-card>
+</div>

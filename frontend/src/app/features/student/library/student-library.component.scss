@@ -1,0 +1,360 @@
+// ========================================
+// STUDENT LIBRARY PAGE STYLES
+// ========================================
+@import '../../../../styles/legacy-design-tokens';
+
+
+
+
+.library-container {
+  padding: $spacing-6;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// ========================================
+// HEADER SECTION
+// ========================================
+
+.library-header {
+  margin-bottom: $spacing-8;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $spacing-6;
+    margin-bottom: $spacing-6;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  .title-section {
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: $spacing-3;
+      margin: 0 0 $spacing-2 0;
+      font-size: $font-3xl;
+      font-weight: $weight-bold;
+      color: $primary-500;
+
+      mat-icon {
+        font-size: 36px;
+        width: 36px;
+        height: 36px;
+      }
+    }
+
+    p {
+      margin: 0;
+      color: $text-secondary;
+      font-size: $font-base;
+    }
+  }
+
+  .filters-section {
+    display: flex;
+    gap: $spacing-4;
+    flex-wrap: wrap;
+
+    .search-field {
+      min-width: 350px;
+      flex: 1;
+    }
+
+    .filter-field {
+      min-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+
+      .search-field,
+      .filter-field {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  }
+}
+
+// ========================================
+// CATEGORY TABS
+// ========================================
+
+.category-tabs {
+  background: white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+
+  ::ng-deep .mat-mdc-tab-label {
+    min-width: 120px;
+    padding: $spacing-3 $spacing-4;
+
+    mat-icon {
+      margin-right: $spacing-2;
+    }
+
+    .count-chip {
+      margin-left: $spacing-2;
+      font-size: $font-xs;
+      padding: 2px 8px;
+      height: 20px;
+      line-height: 20px;
+      background: $primary-100;
+      color: $primary-700;
+    }
+  }
+
+  ::ng-deep .mat-mdc-tab-label-active {
+    .count-chip {
+      background: $primary-600;
+      color: white;
+    }
+  }
+}
+
+// ========================================
+// LOADING STATE
+// ========================================
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-12;
+  gap: $spacing-4;
+
+  p {
+    color: $text-secondary;
+    font-size: $font-base;
+  }
+}
+
+// ========================================
+// EMPTY STATE
+// ========================================
+
+.empty-state {
+  text-align: center;
+  padding: $spacing-12;
+  color: $text-secondary;
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: $gray-300;
+    margin-bottom: $spacing-4;
+  }
+
+  h3 {
+    font-size: $font-xl;
+    margin: 0 0 $spacing-2 0;
+    color: $text-primary;
+  }
+
+  p {
+    font-size: $font-base;
+    margin: 0;
+  }
+}
+
+// ========================================
+// RESOURCES GRID
+// ========================================
+
+.resources-container {
+  margin-top: $spacing-6;
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: $spacing-6;
+  margin-bottom: $spacing-6;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ========================================
+// RESOURCE CARD
+// ========================================
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  transition: all $transition-base;
+  border: 1px solid $gray-200;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+    border-color: $primary-300;
+  }
+
+  .file-icon-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    .file-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      color: white;
+    }
+
+    .file-type {
+      position: absolute;
+      bottom: $spacing-2;
+      right: $spacing-2;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 2px 8px;
+      border-radius: $radius-sm;
+      font-size: $font-xs;
+      font-weight: $weight-semibold;
+    }
+  }
+
+  // File type specific backgrounds
+  .file-icon-container[data-type="pdf"] {
+    background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+  }
+
+  .file-icon-container[data-type="docx"],
+  .file-icon-container[data-type="doc"] {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+  }
+
+  .file-icon-container[data-type="pptx"],
+  .file-icon-container[data-type="ppt"] {
+    background: linear-gradient(135deg, #fb8c00 0%, #e65100 100%);
+  }
+
+  .file-icon-container[data-type="mp4"],
+  .file-icon-container[data-type="avi"] {
+    background: linear-gradient(135deg, #8e24aa 0%, #6a1b9a 100%);
+  }
+
+  .file-icon-container[data-type="xlsx"],
+  .file-icon-container[data-type="xls"] {
+    background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+  }
+
+  mat-card-content {
+    flex: 1;
+    padding: $spacing-4;
+  }
+
+  .resource-title {
+    font-size: $font-lg;
+    font-weight: $weight-semibold;
+    margin: 0 0 $spacing-2 0;
+    color: $text-primary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .resource-description {
+    font-size: $font-sm;
+    color: $text-secondary;
+    margin: 0 0 $spacing-3 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .resource-meta {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+    margin-bottom: $spacing-3;
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: $spacing-2;
+      font-size: $font-sm;
+      color: $text-secondary;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+         ;
+      }
+    }
+  }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-2;
+
+    .resource-tag {
+      font-size: $font-xs;
+      height: 24px;
+      padding: 0 8px;
+      background: $primary-100;
+      color: $primary-700;
+    }
+  }
+
+  mat-card-actions {
+    padding: $spacing-4;
+    border-top: 1px solid $gray-200;
+    display: flex;
+    gap: $spacing-2;
+
+    button {
+      flex: 1;
+
+      &[mat-raised-button] {
+        background: $primary-600;
+        color: white;
+
+        &:hover {
+          background: $primary-700;
+        }
+      }
+    }
+  }
+}
+
+// ========================================
+// RESULTS FOOTER
+// ========================================
+
+.results-footer {
+  text-align: center;
+  padding: $spacing-4;
+  background: $gray-100;
+  border-radius: $radius-lg;
+
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $font-sm;
+
+    strong {
+       ;
+      font-weight: $weight-semibold;
+    }
+  }
+}

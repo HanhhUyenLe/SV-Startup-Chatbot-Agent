@@ -1,0 +1,155 @@
+<h2 mat-dialog-title>
+  <mat-icon>{{ isEditMode ? 'edit' : 'add' }}</mat-icon>
+  {{ isEditMode ? 'Chỉnh sửa' : 'Thêm mới' }} Chương trình Đào tạo
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="programForm" class="program-form">
+    <div class="form-row">
+      <!-- Code -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Mã chương trình *</mat-label>
+        <input matInput formControlName="code" placeholder="VD: CNTT" />
+        <mat-icon matPrefix>tag</mat-icon>
+        @if (f['code'].invalid && f['code'].touched) {
+          <mat-error>
+            @if (f['code'].errors?.['required']) {
+              Mã chương trình là bắt buộc
+            }
+            @if (f['code'].errors?.['minlength']) {
+              Mã phải có ít nhất 2 ký tự
+            }
+            @if (f['code'].errors?.['maxlength']) {
+              Mã không được quá 20 ký tự
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Faculty -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Khoa/Viện *</mat-label>
+        <mat-select formControlName="faculty_id">
+          @for (faculty of data.faculties; track faculty.id) {
+            <mat-option [value]="faculty.id">{{ faculty.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>business</mat-icon>
+        @if (f['faculty_id'].invalid && f['faculty_id'].touched) {
+          <mat-error>Vui lòng chọn khoa/viện</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <!-- Name -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tên chương trình *</mat-label>
+      <input
+        matInput
+        formControlName="name"
+        placeholder="VD: Công nghệ Thông tin"
+      />
+      <mat-icon matPrefix>school</mat-icon>
+      @if (f['name'].invalid && f['name'].touched) {
+        <mat-error>
+          @if (f['name'].errors?.['required']) {
+            Tên chương trình là bắt buộc
+          }
+          @if (f['name'].errors?.['minlength']) {
+            Tên phải có ít nhất 5 ký tự
+          }
+          @if (f['name'].errors?.['maxlength']) {
+            Tên không được quá 200 ký tự
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-row">
+      <!-- Level -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Bậc đào tạo</mat-label>
+        <mat-select formControlName="level">
+          @for (level of levels; track level.value) {
+            <mat-option [value]="level.value">{{ level.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>emoji_events</mat-icon>
+      </mat-form-field>
+
+      <!-- Status -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Trạng thái</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status.value) {
+            <mat-option [value]="status.value">{{ status.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>toggle_on</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <!-- Duration -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Thời gian đào tạo (năm)</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="duration_years"
+          min="1"
+          max="10"
+        />
+        <mat-icon matPrefix>schedule</mat-icon>
+        @if (f['duration_years'].invalid && f['duration_years'].touched) {
+          <mat-error>Thời gian phải từ 1-10 năm</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Credits -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Số tín chỉ</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="total_credits"
+          min="1"
+          max="300"
+          placeholder="VD: 120"
+        />
+        <mat-icon matPrefix>assessment</mat-icon>
+        @if (f['total_credits'].invalid && f['total_credits'].touched) {
+          <mat-error>Số tín chỉ phải từ 1-300</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <!-- Description -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Mô tả</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="4"
+        placeholder="Mô tả ngắn về chương trình đào tạo..."
+      ></textarea>
+      <mat-icon matPrefix>description</mat-icon>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="isSubmitting">
+    <mat-icon>close</mat-icon>
+    Hủy
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSubmit()"
+    [disabled]="programForm.invalid || isSubmitting"
+  >
+    <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'save' }}</mat-icon>
+    {{ isSubmitting ? 'Đang lưu...' : (isEditMode ? 'Cập nhật' : 'Tạo mới') }}
+  </button>
+</mat-dialog-actions>

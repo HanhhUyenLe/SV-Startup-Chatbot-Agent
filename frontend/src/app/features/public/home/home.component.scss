@@ -1,0 +1,35 @@
+$surface-bg: #f3f4f6;
+$surface-shadow: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+$text-primary: #000000;
+$text-secondary: #374151;
+$primary: #667eea;
+
+.home-container {
+  padding: 64px 32px;
+  text-align: center;
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: $surface-bg;
+  border-radius: 32px;
+  box-shadow: $surface-shadow;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  gap: 16px;
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: $text-primary;
+    margin: 0;
+    font-weight: 800;
+  }
+
+  p {
+    font-size: 18px;
+    color: $text-secondary;
+    max-width: 640px;
+    line-height: 1.7;
+    margin: 0;
+  }
+}

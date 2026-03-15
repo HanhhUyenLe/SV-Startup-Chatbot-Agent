@@ -1,0 +1,11 @@
+Total chunks in JSON: 151
+Chunks mentioning 'hoc phi': 0
+Chunks with CNTT tuition (44M/43M): 2
+
+Sample CNTT tuition chunks:
+
+Chunk ID: book::intro::p108_chunk0000
+Text preview: ĐỊA CHỈ WEBSITE, ĐIỆN TT ĐƠN VỊ FACEBOOK, EMAIL THOẠI Website: tckt.ntt.edu.vn Facebook: NTTU - Khoa Tài chính Khoa Tài chính – Kế toán - Kế toán trường Đại học Nguyễn 19002039 6 Phòng L101A - 331 Đỗ ...
+
+Chunk ID: book::intro::p111_chunk0000
+Text preview:  CƠ SỞ NGUYỄN HỮU THỌ ĐỊA CHỈ WEBSITE, TT ĐƠN VỊ ĐIỆN THOẠI FACEBOOK, EMAIL Website: niie.edu.vn Viện Đào tạo Quốc tế (NIIE) Facebook: 19002039 1 458/3F Nguyễn Hữu Thọ, facebook.com/viendaotaoquocten...

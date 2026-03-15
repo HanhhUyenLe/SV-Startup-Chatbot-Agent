@@ -1,0 +1,174 @@
+# ===================================
+# EXCLUDE ALL MARKDOWN FILES
+# ===================================
+*.md
+**/*.md
+
+# ===================================
+# Environment & Secrets
+# ===================================
+.env
+.env.local
+.env.production
+*.key
+*.pem
+secrets/
+
+# ===================================
+# Python
+# ===================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.log
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage/
+*.cover
+.hypothesis/
+
+# ===================================
+# Node.js (Backend)
+# ===================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+
+# Build outputs
+dist/
+build/
+*.js.map
+
+# ===================================
+# Logs & Temp Files
+# ===================================
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===================================
+# IDE & Editors
+# ===================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ===================================
+# Uploads & Exports (Generated Files)
+# ===================================
+uploads/*.png
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.gif
+uploads/*.pdf
+uploads/*.xlsx
+uploads/*.xls
+uploads/*.csv
+exports/*.xlsx
+exports/*.csv
+exports/*.pdf
+
+# Keep directory structure
+!uploads/.gitkeep
+!exports/.gitkeep
+!uploads/students/.gitkeep
+!uploads/news/.gitkeep
+!uploads/documents/.gitkeep
+
+# ===================================
+# Data & Conversation Store
+# ===================================
+server_conversation_store.json
+*.backup.json
+data/*.backup.json
+
+# ===================================
+# Frontend (Angular - if used)
+# ===================================
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# ===================================
+# Database
+# ===================================
+*.db
+*.sqlite
+*.sqlite3
+
+# ===================================
+# Temporary & Cache
+# ===================================
+.cache/
+tmp/
+temp/
+*.tmp
+
+# ===================================
+# Package Manager Locks (Optional)
+# ===================================
+# Uncomment if you want to exclude:
+# package-lock.json
+# yarn.lock
+
+# ===================================
+# Keep Important Files
+# ===================================
+!.gitignore
+!.env.example
+!requirements.txt
+!package.json
+!Dockerfile

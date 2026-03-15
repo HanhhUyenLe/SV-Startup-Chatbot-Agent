@@ -1,0 +1,52 @@
+====================================================================================================
+TEST REPORT: Complex Rental Query
+====================================================================================================
+
+Test Query: Tìm phòng trọ gần trường đại học Nguyễn Tất Thành, giá từ 2 triệu 5 đến 5 triệu
+Timestamp: 2025-10-26T08:02:31.449446
+
+VALIDATION RESULTS:
+----------------------------------------------------------------------------------------------------
+✅ PASS: min_price
+✅ PASS: max_price
+✅ PASS: location_keyword
+✅ PASS: results_found
+✅ PASS: price_filter
+✅ PASS: location_relevance
+
+Success Rate: 100.0%
+
+
+
+SAMPLE RESULTS:
+----------------------------------------------------------------------------------------------------
+
+1. Phòng trọ 30m² full nội thất gần Lotte Mart Quận 7
+   Price: 4,500,000.00 VND
+   District: Quận 7
+   Address: 123 Nguyễn Thị Thập, Phường Tân Hưng, Quận 7
+   Phone: 0909123456
+
+2. Phòng trọ sinh viên 20m² gần Đại học NTT
+   Price: 2,500,000.00 VND
+   District: Quận 12
+   Address: 250 Tô Ký, Phường Tân Chánh Hiệp, Quận 12
+   Phone: 0987654321
+
+3. Test Rental - Phong tro gan truong NTT
+   Price: 3,500,000.00 VND
+   District: Quan 4
+   Address: Test Address
+   Phone: 0901234567
+
+4. CHÍNH CHỦ CHO THUÊ CĂN HỘ BAN CÔNG CUỐI NGUYỄN OANH T11 Ở - Thang Máy
+   Price: 3,400,000.00 VND
+   District: Quận Gò Vấp
+   Address: Nguyễn Oanh, Quận Gò Vấp
+   Phone: None
+
+5. Cho thuê căn hộ mini quận 12 giá tốt
+   Price: 4,500,000.00 VND
+   District: Quận 12
+   Address: Giá Tốt Căn Hộ Chung Cư Gia Đình Mini Có Hai Phòng Ngủ Ban Công Rộng Rãi Ngay Khu Trung Tâm, Phường Tân Hưng Thuận, Quận 12
+   Phone: None

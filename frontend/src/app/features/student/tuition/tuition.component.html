@@ -1,0 +1,186 @@
+<div class="tuition-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>payments</mat-icon>
+      <h1>Học phí & Thanh toán</h1>
+    </div>
+  </div>
+
+  <!-- Debt Summary -->
+  <mat-card class="debt-card" *ngIf="debt">
+    <mat-card-content>
+      <div class="debt-summary">
+        <div class="debt-icon" [ngClass]="debt.totalDebt > 0 ? 'warn' : 'success'">
+          <mat-icon>{{ debt.totalDebt > 0 ? 'account_balance_wallet' : 'check_circle' }}</mat-icon>
+        </div>
+        <div class="debt-info">
+          <h2 style="color: #0f172a;">{{ debt.totalDebt > 0 ? 'Còn nợ' : 'Đã thanh toán đầy đủ' }}</h2>
+          <div class="debt-amount">{{ formatCurrency(debt.totalDebt) }}</div>
+          <p *ngIf="debt.overdueAmount > 0" class="overdue-warning">
+            <mat-icon>warning</mat-icon>
+            Quá hạn: {{ formatCurrency(debt.overdueAmount) }}
+          </p>
+        </div>
+        <div class="debt-actions" *ngIf="debt.totalDebt > 0">
+        <button mat-raised-button color="primary" class="pay-button" routerLink="/student/tuition/pay">
+            <mat-icon>payment</mat-icon>
+            Thanh toán ngay
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tuition by Semester -->
+  <mat-card class="tuition-card">
+    <mat-card-header>
+      <mat-card-title>Chi tiết học phí theo học kỳ</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isLoading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+      </div>
+
+      <div *ngIf="!isLoading && semesters.length > 0">
+        <div *ngFor="let semester of semesters" class="semester-tuition">
+          <div class="semester-header">
+            <h2 style="color: #0f172a;">Học kỳ {{ semester.semester }} - Năm học {{ semester.academicYear }}</h2>
+            <div class="semester-status">
+              <mat-chip [color]="getStatusColor(semester.status)">
+                {{ semester.status === 'paid' ? 'Đã thanh toán' : semester.status === 'partial' ? 'Thanh toán một phần' : 'Chưa thanh toán' }}
+              </mat-chip>
+            </div>
+          </div>
+
+          <div class="tuition-summary">
+            <div class="summary-item">
+              <span class="label" style="color: #0f172a;">Tổng học phí:</span>
+              <span class="value">{{ formatCurrency(semester.totalAmount) }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label" style="color: #0f172a;">Đã thanh toán:</span>
+              <span class="value success">{{ formatCurrency(semester.paidAmount) }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label" style="color: #0f172a;">Còn lại:</span>
+              <span class="value warn">{{ formatCurrency(semester.remainingAmount) }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label" style="color: #0f172a;">Hạn thanh toán:</span>
+              <span class="value">{{ semester.dueDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="summary-item" *ngIf="semester.remainingAmount > 0">
+              <button mat-raised-button color="primary" (click)="goPay()">
+                <mat-icon>payment</mat-icon>
+                Thanh toán kỳ này
+              </button>
+            </div>
+          </div>
+
+          <div class="tuition-details">
+            <table class="tuition-table">
+              <thead>
+                <tr>
+                  <th>Khoản thu</th>
+                  <th>Mô tả</th>
+                  <th>Số tiền</th>
+                  <th>Đã thanh toán</th>
+                  <th>Còn lại</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let tuition of semester.tuitions">
+                  <td>{{ tuition.feeType }}</td>
+                  <td>{{ tuition.description }}</td>
+                  <td>{{ formatCurrency(tuition.totalAmount) }}</td>
+                  <td class="success-text">{{ formatCurrency(tuition.paidAmount) }}</td>
+                  <td class="warn-text">{{ formatCurrency(tuition.remainingAmount) }}</td>
+                  <td>
+                    <mat-chip [color]="getStatusColor(tuition.paymentStatus)">
+                      {{ tuition.paymentStatus === 'paid' ? 'Đã thanh toán' : 
+                         tuition.paymentStatus === 'partial' ? 'Một phần' : 
+                         tuition.isOverdue ? 'Quá hạn' : 'Chưa thanh toán' }}
+                    </mat-chip>
+                  </td>
+                  <td>
+                    <button *ngIf="tuition.remainingAmount > 0" 
+                            mat-stroked-button 
+                            color="primary"
+                            (click)="initiatePayment(tuition.id, tuition.remainingAmount)">
+                      <mat-icon>payment</mat-icon>
+                      Thanh toán
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && semesters.length === 0" class="no-data">
+        <mat-icon>receipt</mat-icon>
+        <p>Chưa có dữ liệu học phí</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payment History -->
+  <mat-card class="payment-history-card">
+    <mat-card-header>
+      <mat-card-title>Lịch sử thanh toán</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="payments.length > 0" class="payments-list">
+        <table mat-table [dataSource]="payments" class="payments-table">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Ngày thanh toán</th>
+            <td mat-cell *matCellDef="let payment">{{ payment.paymentDate | date:'dd/MM/yyyy HH:mm' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef>Số tiền</th>
+            <td mat-cell *matCellDef="let payment">{{ formatCurrency(payment.amount) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="method">
+            <th mat-header-cell *matHeaderCellDef>Phương thức</th>
+            <td mat-cell *matCellDef="let payment">{{ payment.paymentMethod }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="transactionId">
+            <th mat-header-cell *matHeaderCellDef>Mã giao dịch</th>
+            <td mat-cell *matCellDef="let payment">{{ payment.transactionId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+            <td mat-cell *matCellDef="let payment">
+              <mat-chip color="primary">{{ payment.status }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Hóa đơn</th>
+            <td mat-cell *matCellDef="let payment">
+              <button mat-icon-button *ngIf="payment.receiptUrl" [attr.href]="payment.receiptUrl">
+                <mat-icon>download</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div *ngIf="payments.length === 0" class="no-data">
+        <mat-icon>history</mat-icon>
+        <p>Chưa có lịch sử thanh toán</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

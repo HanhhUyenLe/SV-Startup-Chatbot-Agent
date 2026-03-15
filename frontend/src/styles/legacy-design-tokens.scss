@@ -1,0 +1,421 @@
+/**
+ * NTT Platform Design Tokens
+ * 
+ * Centralized design system variables
+ * Use these throughout the application for consistency
+ */
+
+// ============================================
+// PRIMARY COLORS (Brand Identity)
+// ============================================
+
+// Main brand gradient - Use for headers, CTAs, hero sections
+$primary-start: #667eea;
+$primary-end: #764ba2;
+$primary-gradient: linear-gradient(135deg, $primary-start 0%, $primary-end 100%);
+
+// Primary shades for various use cases
+$primary-50: #f3f4fe;
+$primary-100: #e7e9fd;
+$primary-200: #d3d7fb;
+$primary-300: #b3b9f7;
+$primary-400: #8f96f1;
+$primary-500: #667eea;  // Main
+$primary-600: #5866de;
+$primary-700: #4952c4;
+$primary-800: #3c439f;
+$primary-900: #353d7e;
+
+// ============================================
+// ACCENT COLORS (Functional)
+// ============================================
+
+// Blue - Info, Links, Technology
+$accent-blue: #4A90E2;
+$accent-blue-light: #EBF5FB;
+$accent-blue-dark: #3575C4;
+
+// Green - Success, Positive actions, Growth
+$accent-green: #27AE60;
+$accent-green-light: #E8F8F0;
+$accent-green-dark: #1E8449;
+
+// Orange - Warning, Attention required
+$accent-orange: #F39C12;
+$accent-orange-light: #FEF5E7;
+$accent-orange-dark: #D68910;
+
+// Red - Error, Danger, Critical
+$accent-red: #E74C3C;
+$accent-red-light: #FADBD8;
+$accent-red-dark: #C0392B;
+
+// Teal - Special actions, Secondary CTA
+$accent-teal: #1ABC9C;
+$accent-teal-light: #E8F8F5;
+$accent-teal-dark: #16A085;
+
+// Pink - Creative, Highlight
+$accent-pink: #E91E63;
+$accent-pink-light: #FCE4EC;
+$accent-pink-dark: #C2185B;
+
+// ============================================
+// NEUTRAL COLORS (Text, Backgrounds, Borders)
+// ============================================
+
+$white: #FFFFFF;
+
+// Gray scale
+$gray-50: #FAFAFA;
+$gray-100: #F5F5F5;
+$gray-200: #EEEEEE;
+$gray-300: #E0E0E0;
+$gray-400: #BDBDBD;
+$gray-500: #9E9E9E;
+$gray-600: #757575;
+$gray-700: #616161;
+$gray-800: #424242;
+$gray-900: #212121;
+
+$black: #000000;
+
+// Semantic grays
+$text-primary: $gray-900;      // Main text
+$text-secondary: $gray-700;    // Secondary text
+$text-tertiary: $gray-500;     // Tertiary text, less important
+$text-disabled: $gray-400;     // Disabled text
+$text-hint: $gray-600;         // Hints, placeholders
+
+$border-light: $gray-200;      // Light borders
+$border-medium: $gray-300;     // Medium borders
+$border-dark: $gray-400;       // Dark borders
+
+$bg-page: $gray-50;            // Page background
+$bg-card: $white;              // Card background
+$bg-hover: $gray-100;          // Hover background
+$bg-disabled: $gray-200;       // Disabled background
+
+// ============================================
+// SEMANTIC COLORS (Status, Feedback)
+// ============================================
+
+// Success
+$success: $accent-green;
+$success-light: $accent-green-light;
+$success-dark: $accent-green-dark;
+
+// Warning
+$warning: $accent-orange;
+$warning-light: $accent-orange-light;
+$warning-dark: $accent-orange-dark;
+
+// Error / Danger
+$error: $accent-red;
+$error-light: $accent-red-light;
+$error-dark: $accent-red-dark;
+
+// Info
+$info: $accent-blue;
+$info-light: $accent-blue-light;
+$info-dark: $accent-blue-dark;
+
+// ============================================
+// GRADIENTS (Backgrounds, Effects)
+// ============================================
+
+// Primary gradients
+$gradient-primary: $primary-gradient;
+$gradient-primary-reverse: linear-gradient(135deg, $primary-end 0%, $primary-start 100%);
+
+// Accent gradients
+$gradient-blue: linear-gradient(135deg, #4A90E2 0%, #5856D6 100%);
+$gradient-green: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+$gradient-orange: linear-gradient(135deg, #F39C12 0%, #E67E22 100%);
+$gradient-red: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+$gradient-teal: linear-gradient(135deg, #1ABC9C 0%, #16A085 100%);
+$gradient-pink: linear-gradient(135deg, #FA8BFF 0%, #2BD2FF 90%, #2BFF88 100%);
+
+// Subtle gradients for backgrounds
+$gradient-light: linear-gradient(135deg, #F5F7FA 0%, #C3CFE2 100%);
+$gradient-card: linear-gradient(145deg, #FFFFFF 0%, #F8F9FA 100%);
+
+// Feature gradients
+$gradient-sunset: linear-gradient(135deg, #F093FB 0%, #F5576C 100%);
+$gradient-ocean: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+// ============================================
+// TYPOGRAPHY
+// ============================================
+
+// Font families
+$font-primary: 'Inter', 'Roboto', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+$font-heading: 'Poppins', 'Inter', sans-serif;
+$font-mono: 'Fira Code', 'Consolas', 'Monaco', monospace;
+
+// Font sizes
+$font-xs: 12px;
+$font-sm: 14px;
+$font-base: 16px;
+$font-lg: 18px;
+$font-xl: 20px;
+$font-2xl: 24px;
+$font-3xl: 28px;
+$font-4xl: 36px;
+$font-5xl: 48px;
+
+// Font weights
+$weight-light: 300;
+$weight-regular: 400;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+$weight-black: 900;
+
+// Line heights
+$line-height-tight: 1.2;
+$line-height-snug: 1.375;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+$line-height-loose: 2;
+
+// Letter spacing
+$letter-spacing-tight: -0.05em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.05em;
+$letter-spacing-wider: 0.1em;
+
+// ============================================
+// SPACING (8px grid system)
+// ============================================
+
+$spacing-0: 0;
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-7: 28px;
+$spacing-8: 32px;
+$spacing-10: 40px;
+$spacing-12: 48px;
+$spacing-16: 64px;
+$spacing-20: 80px;
+$spacing-24: 96px;
+$spacing-32: 128px;
+
+// ============================================
+// BORDER RADIUS
+// ============================================
+
+$radius-none: 0;
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
+$radius-2xl: 24px;
+$radius-3xl: 32px;
+$radius-full: 9999px;
+
+// ============================================
+// SHADOWS (Elevation system)
+// ============================================
+
+$shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1), 0 10px 10px rgba(0, 0, 0, 0.04);
+$shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+
+// Colored shadows for emphasis
+$shadow-primary: 0 8px 16px rgba(102, 126, 234, 0.3);
+$shadow-success: 0 8px 16px rgba(39, 174, 96, 0.3);
+$shadow-warning: 0 8px 16px rgba(243, 156, 18, 0.3);
+$shadow-error: 0 8px 16px rgba(231, 76, 60, 0.3);
+
+// ============================================
+// TRANSITIONS (Animation timing)
+// ============================================
+
+$transition-fast: 0.15s;
+$transition-base: 0.2s;
+$transition-medium: 0.3s;
+$transition-slow: 0.5s;
+
+$easing-linear: linear;
+$easing-ease: ease;
+$easing-ease-in: ease-in;
+$easing-ease-out: ease-out;
+$easing-ease-in-out: ease-in-out;
+$easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+$easing-smooth: cubic-bezier(0.4, 0.0, 0.2, 1);
+
+// ============================================
+// Z-INDEX (Layer management)
+// ============================================
+
+$z-dropdown: 1000;
+$z-sticky: 1020;
+$z-fixed: 1030;
+$z-modal-backdrop: 1040;
+$z-modal: 1050;
+$z-popover: 1060;
+$z-tooltip: 1070;
+
+// ============================================
+// BREAKPOINTS (Responsive design)
+// ============================================
+
+$breakpoint-xs: 0;
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;
+
+// Container max widths
+$container-sm: 640px;
+$container-md: 768px;
+$container-lg: 1024px;
+$container-xl: 1280px;
+$container-2xl: 1536px;
+
+// ============================================
+// COMPONENT-SPECIFIC TOKENS
+// ============================================
+
+// Buttons
+$btn-height-sm: 32px;
+$btn-height-md: 40px;
+$btn-height-lg: 48px;
+$btn-padding-x: $spacing-4;
+$btn-padding-y: $spacing-2;
+$btn-radius: $radius-md;
+
+// Cards
+$card-padding: $spacing-6;
+$card-radius: $radius-xl;
+$card-shadow: $shadow-md;
+$card-shadow-hover: $shadow-lg;
+
+// Inputs
+$input-height: 48px;
+$input-padding-x: $spacing-4;
+$input-padding-y: $spacing-3;
+$input-border: 2px solid $border-light;
+$input-border-focus: 2px solid $primary-500;
+$input-radius: $radius-md;
+
+// Navigation
+$nav-height: 64px;
+$sidebar-width: 280px;
+$sidebar-width-collapsed: 64px;
+
+// ============================================
+// CATEGORY-SPECIFIC COLORS (News, Topics)
+// ============================================
+
+// News categories
+$category-study: $accent-blue;
+$category-event: $primary-500;
+$category-news: $accent-orange;
+$category-achievement: $accent-green;
+$category-life: $accent-pink;
+
+// Chat topics
+$topic-academic: $accent-blue;
+$topic-campus: $accent-teal;
+$topic-housing: $accent-pink;
+$topic-transport: $accent-orange;
+$topic-finance: $accent-green;
+
+// ============================================
+// ACCESSIBILITY
+// ============================================
+
+// Focus ring
+$focus-ring: 0 0 0 3px rgba(102, 126, 234, 0.3);
+$focus-ring-error: 0 0 0 3px rgba(231, 76, 60, 0.3);
+$focus-ring-success: 0 0 0 3px rgba(39, 174, 96, 0.3);
+
+// Minimum touch target size
+$touch-target-min: 44px;
+
+// ============================================
+// UTILITY MIXINS
+// ============================================
+
+// Responsive breakpoint mixins
+@mixin xs {
+  @media (min-width: $breakpoint-xs) { @content; }
+}
+
+@mixin sm {
+  @media (min-width: $breakpoint-sm) { @content; }
+}
+
+@mixin md {
+  @media (min-width: $breakpoint-md) { @content; }
+}
+
+@mixin lg {
+  @media (min-width: $breakpoint-lg) { @content; }
+}
+
+@mixin xl {
+  @media (min-width: $breakpoint-xl) { @content; }
+}
+
+@mixin xxl {
+  @media (min-width: $breakpoint-2xl) { @content; }
+}
+
+// Truncate text
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Multi-line truncate
+@mixin line-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// Center flex
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Gradient text
+@mixin gradient-text($gradient: $gradient-primary) {
+  background: $gradient;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// Card hover effect
+@mixin card-hover {
+  transition: transform $transition-medium $easing-smooth,
+              box-shadow $transition-medium $easing-smooth;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-xl;
+  }
+}
+
+// Glass morphism
+@mixin glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}

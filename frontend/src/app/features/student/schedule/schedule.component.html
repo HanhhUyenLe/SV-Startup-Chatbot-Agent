@@ -1,0 +1,284 @@
+<div class="schedule-page">
+  <!-- Header với các action buttons -->
+  <div class="page-header">
+    <div class="header-title">
+      <mat-icon>calendar_today</mat-icon>
+      <h1>Thời khóa biểu</h1>
+    </div>
+    <div class="header-actions">
+      <mat-form-field class="semester-select">
+        <mat-label>Học kỳ</mat-label>
+        <mat-select [(value)]="selectedSemester" (selectionChange)="onSemesterChange()">
+          <mat-option *ngFor="let sem of semesters" [value]="sem">
+            Học kỳ {{ sem }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-icon-button (click)="refreshSchedule()" matTooltip="Làm mới">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-container" *ngIf="!isLoading">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.total_classes }}</div>
+          <div class="stat-label">Tổng số tiết</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>today</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.active_days }}</div>
+          <div class="stat-label">Ngày có lịch</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ statistics.total_credits }}</div>
+          <div class="stat-label">Tổng tín chỉ</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card class="banner-card" *ngIf="hasMockData && !hasError">
+    <mat-card-content class="banner-content">
+      <mat-icon>info</mat-icon>
+      <div>
+        <h3>Đang hiển thị lịch mẫu</h3>
+        <p>Hệ thống tạm thời không truy cập được API thời khóa biểu thật. Dữ liệu minh họa được hiển thị để bạn dễ hình dung bố cục. Vui lòng thử tải lại sau.</p>
+      </div>
+      <button mat-stroked-button color="primary" (click)="refreshSchedule()">
+        <mat-icon>refresh</mat-icon>
+        Thử tải lại
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Week Navigation -->
+  <mat-card class="week-navigation" *ngIf="!isLoading">
+    <mat-card-content>
+      <div class="week-nav-container">
+        <button 
+          mat-icon-button 
+          (click)="goToPreviousWeek()" 
+          [disabled]="!canGoPrevious()"
+          matTooltip="Tuần trước">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        
+        <div class="week-info-display">
+          <mat-icon>date_range</mat-icon>
+          <div class="week-text">
+            <span class="week-title">{{ getWeekTitle() }}</span>
+            <span class="week-status" *ngIf="weekInfo?.is_current_week" class="current-week-badge">
+              <mat-icon>check_circle</mat-icon>
+              Tuần hiện tại
+            </span>
+          </div>
+        </div>
+        
+        <button 
+          mat-icon-button 
+          (click)="goToNextWeek()" 
+          [disabled]="!canGoNext()"
+          matTooltip="Tuần sau">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        
+        <button 
+          mat-stroked-button 
+          color="primary"
+          (click)="goToCurrentWeek()" 
+          *ngIf="!weekInfo?.is_current_week"
+          class="today-btn">
+          <mat-icon>today</mat-icon>
+          Hôm nay
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Today's Schedule Card -->
+  <mat-card class="today-card" *ngIf="!isLoading">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>today</mat-icon>
+        Lịch học hôm nay
+      </mat-card-title>
+      <mat-card-subtitle>{{ today | date:'EEEE, dd/MM/yyyy':'':'vi' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="todayClasses.length === 0" class="no-classes">
+        <mat-icon>event_busy</mat-icon>
+        <p>Không có lịch học hôm nay</p>
+      </div>
+      <div *ngIf="todayClasses.length > 0" class="today-classes">
+        <div *ngFor="let class of todayClasses" class="class-item">
+          <div class="class-time">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ class.startTime }} - {{ class.endTime }}</span>
+          </div>
+          <div class="class-info">
+            <h3>{{ class.courseName }}</h3>
+            <p class="course-code">
+              <mat-chip>{{ class.courseCode }}</mat-chip>
+            </p>
+            <p class="location">
+              <mat-icon>location_on</mat-icon>
+              {{ class.room }} - {{ class.building }}
+            </p>
+            <p class="instructor">
+              <mat-icon>person</mat-icon>
+              {{ class.instructor }}
+            </p>
+          </div>
+          <mat-chip [color]="getStatusColor(class.status)" selected>
+            {{ getStatusText(class.status) }}
+          </mat-chip>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Weekly Schedule -->
+  <mat-card class="schedule-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>view_week</mat-icon>
+        Lịch theo tuần
+      </mat-card-title>
+      <mat-card-subtitle *ngIf="weekInfo">
+        Tuần {{ weekInfo.week_number }}: {{ weekInfo.start_date | date:'dd/MM' }} - {{ weekInfo.end_date | date:'dd/MM/yyyy' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isLoading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+        <p>Đang tải thời khóa biểu...</p>
+      </div>
+
+      <ng-container *ngIf="!isLoading && weekSchedule && weekSchedule.length > 0; else emptySchedule">
+        <div
+          class="week-board"
+          [style.gridTemplateColumns]="getGridTemplateColumns()"
+        >
+          <!-- Time column -->
+          <div class="time-column">
+            <div class="time-header">Ca học</div>
+            <div class="time-slot" *ngFor="let segment of timeSegments">
+              <mat-icon>{{ segment.icon }}</mat-icon>
+              <div class="slot-info">
+                <span class="slot-label">{{ segment.label }}</span>
+                <span class="slot-range">{{ segment.description }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Day columns -->
+          <div
+            class="day-column"
+            *ngFor="let daySchedule of weekSchedule"
+            [class.today]="isToday(daySchedule)"
+          >
+            <div class="day-header">
+              <div class="day-name">{{ daySchedule.day_vi }}</div>
+              <div class="day-date" *ngIf="daySchedule.date">{{ daySchedule.date | date:'dd/MM':'':'vi' }}</div>
+              <div class="class-count">{{ daySchedule.classes?.length || 0 }} tiết</div>
+            </div>
+
+            <ng-container *ngFor="let segment of timeSegments">
+              <ng-container *ngIf="getSegmentClasses(daySchedule, segment.key) as segmentClasses">
+                <div class="segment-cell">
+                  <div class="segment-events" [class.is-empty]="segmentClasses.length === 0">
+                    <ng-container *ngIf="segmentClasses.length > 0; else emptySlot">
+                      <div
+                        *ngFor="let event of segmentClasses"
+                        [ngClass]="getEventTypeClass(event)"
+                      >
+                        <div class="event-header">
+                          <span class="event-time">{{ getDisplayTime(event) }}</span>
+                          <mat-chip>{{ getCourseCode(event) }}</mat-chip>
+                        </div>
+                        <div class="event-title">{{ getCourseName(event) }}</div>
+                        <div class="event-meta">
+                          <mat-icon>location_on</mat-icon>
+                          <span>{{ formatRoom(event) }}</span>
+                        </div>
+                        <div class="event-meta" *ngIf="getInstructor(event); let instructor">
+                          <mat-icon>person</mat-icon>
+                          <span>{{ instructor }}</span>
+                        </div>
+                        <div class="event-meta" *ngIf="event.capacity">
+                          <mat-icon>people</mat-icon>
+                          <span>{{ formatCapacity(event.capacity) }}</span>
+                        </div>
+                      </div>
+                    </ng-container>
+                    <ng-template #emptySlot>
+                      <div class="empty-slot">
+                        <mat-icon>event_busy</mat-icon>
+                        <span>Không có lịch</span>
+                      </div>
+                    </ng-template>
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #emptySchedule>
+        <div class="no-data" [class.has-error]="hasError">
+          <mat-icon>{{ hasError ? 'cloud_off' : 'event_note' }}</mat-icon>
+          <p *ngIf="hasError">{{ errorMessage }}</p>
+          <p *ngIf="!hasError">Chưa có thời khóa biểu cho học kỳ này</p>
+          <div class="no-data-actions">
+            <button mat-raised-button color="primary" (click)="refreshSchedule()">
+              <mat-icon>refresh</mat-icon>
+              Tải lại
+            </button>
+            <button mat-stroked-button color="accent" *ngIf="hasError" (click)="hasMockData = !hasMockData">
+              <mat-icon>visibility</mat-icon>
+              {{ hasMockData ? 'Ẩn lịch mẫu' : 'Xem lịch mẫu' }}
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="schedule-legend">
+    <div class="legend-item">
+      <span class="legend-dot legend-theory"></span>
+      Lý thuyết
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot legend-practice"></span>
+      Thực hành
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot legend-exam"></span>
+      Kiểm tra / Thi
+    </div>
+  </div>
+</div>

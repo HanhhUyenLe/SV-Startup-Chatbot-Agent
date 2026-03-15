@@ -1,0 +1,143 @@
+<div class="scholarship-list-container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>🎓 Học bổng</h1>
+      <p class="subtitle">Khám phá cơ hội nhận học bổng từ trường và các đối tác</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="viewMyApplications()">
+      <mat-icon>assignment</mat-icon>
+      Đơn đã nộp
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <div class="filters-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Loại học bổng</mat-label>
+        <mat-select [(ngModel)]="selectedType" (selectionChange)="loadScholarships()">
+          <mat-option *ngFor="let type of scholarshipTypes" [value]="type.value">
+            {{ type.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Trạng thái</mat-label>
+        <mat-select [(ngModel)]="selectedStatus" (selectionChange)="loadScholarships()">
+          <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Đang tải danh sách học bổng...</p>
+  </div>
+
+  <!-- Error -->
+  <mat-card *ngIf="errorMessage && !isLoading" class="error-card">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </mat-card>
+
+  <!-- Scholarship Grid -->
+  <div *ngIf="!isLoading && !errorMessage" class="scholarships-grid">
+    <!-- Empty State -->
+    <mat-card *ngIf="filteredScholarships.length === 0" class="empty-card">
+      <mat-icon>info</mat-icon>
+      <h3>Không tìm thấy học bổng</h3>
+      <p>Thử điều chỉnh bộ lọc hoặc quay lại sau.</p>
+    </mat-card>
+
+    <!-- Scholarship Cards -->
+    <mat-card 
+      *ngFor="let scholarship of filteredScholarships" 
+      class="scholarship-card"
+      [class.urgent]="scholarship.is_urgent"
+      [class.full]="scholarship.is_full"
+      (click)="viewDetails(scholarship.id)"
+    >
+      <!-- Status Badge -->
+      <div class="status-badges">
+        <mat-chip [color]="getStatusColor(scholarship)" selected>
+          {{ getStatusLabel(scholarship) }}
+        </mat-chip>
+        <mat-chip *ngIf="scholarship.days_remaining !== undefined && scholarship.days_remaining >= 0" class="days-chip">
+          <mat-icon>schedule</mat-icon>
+          {{ getDaysText(scholarship) }}
+        </mat-chip>
+      </div>
+
+      <!-- Title -->
+      <h3>{{ scholarship.name }}</h3>
+
+      <!-- Amount -->
+      <div class="amount">
+        <mat-icon>payments</mat-icon>
+        <span class="amount-value">{{ formatCurrency(scholarship.amount) }}</span>
+      </div>
+
+      <!-- Provider -->
+      <div class="info-row" *ngIf="scholarship.provider">
+        <mat-icon>business</mat-icon>
+        <span>{{ scholarship.provider }}</span>
+      </div>
+
+      <!-- Type -->
+      <div class="info-row">
+        <mat-icon>category</mat-icon>
+        <span>{{ getTypeLabel(scholarship.type) }}</span>
+      </div>
+
+      <!-- GPA Requirement -->
+      <div class="info-row" *ngIf="scholarship.min_gpa">
+        <mat-icon>star</mat-icon>
+        <span>GPA tối thiểu: {{ scholarship.min_gpa }}</span>
+      </div>
+
+      <!-- Capacity -->
+      <div class="info-row" *ngIf="scholarship.max_recipients">
+        <mat-icon>groups</mat-icon>
+        <span>
+          {{ scholarship.current_recipients }} / {{ scholarship.max_recipients }} suất
+        </span>
+        <mat-progress-bar 
+          mode="determinate" 
+          [value]="(scholarship.current_recipients / scholarship.max_recipients) * 100"
+          [color]="scholarship.is_full ? 'warn' : 'primary'"
+        ></mat-progress-bar>
+      </div>
+
+      <!-- Deadline -->
+      <div class="info-row deadline">
+        <mat-icon [class.urgent-icon]="scholarship.is_urgent">event</mat-icon>
+        <span>Hạn nộp: {{ scholarship.end_date | date:'dd/MM/yyyy' }}</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="applyForScholarship(scholarship, $event)"
+          [disabled]="!scholarship.can_apply"
+        >
+          <mat-icon>send</mat-icon>
+          {{ scholarship.can_apply ? 'Nộp đơn' : 'Xem chi tiết' }}
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Summary -->
+  <mat-card *ngIf="!isLoading && filteredScholarships.length > 0" class="summary-card">
+    <mat-icon>info</mat-icon>
+    <span>Tìm thấy {{ filteredScholarships.length }} học bổng</span>
+  </mat-card>
+</div>

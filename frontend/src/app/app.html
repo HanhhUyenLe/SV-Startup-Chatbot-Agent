@@ -1,0 +1,14 @@
+<!-- App Splash Screen (chỉ hiển thị khi app đang khởi tạo lần đầu) -->
+@if (appLoading()) {
+  <app-loading></app-loading>
+}
+
+<!-- Main Content (sau khi app đã load xong) -->
+@if (!appLoading()) {
+  <!-- Global Loading Spinner -->
+  <app-loading-spinner></app-loading-spinner>
+
+  <!-- Main Router Outlet -->
+  <router-outlet></router-outlet>
+}
+

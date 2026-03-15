@@ -1,0 +1,217 @@
+<div class="chat-page">
+  <div class="assistant-shell">
+    <div class="assistant-actions">
+      <div class="actions-left">
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Lịch sử trò chuyện"
+          [matMenuTriggerFor]="historyMenu"
+          [matBadge]="sessions().length"
+          matBadgeColor="accent"
+          matBadgeHidden="sessions().length === 0"
+        >
+          <mat-icon>history</mat-icon>
+        </button>
+
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Tạo phiên mới"
+          type="button"
+          (click)="startNewSession()"
+        >
+          <mat-icon>add_comment</mat-icon>
+        </button>
+      </div>
+
+      <div class="actions-right">
+        <button
+          mat-icon-button
+          class="action-btn"
+          matTooltip="Xuất hội thoại"
+          type="button"
+          (click)="exportConversation()"
+          [disabled]="messages().length === 0"
+        >
+          <mat-icon>download</mat-icon>
+        </button>
+
+        <button
+          mat-icon-button
+          class="action-btn warn"
+          matTooltip="Xóa hội thoại"
+          type="button"
+          (click)="clearConversation()"
+          [disabled]="messages().length === 0"
+        >
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <section class="assistant-hero">
+      <div class="assistant-illustration">
+        <mat-icon>smart_toy</mat-icon>
+      </div>
+      <h1>NTTU Assistant</h1>
+      <p>Chào {{ userDisplayName }}! Hôm nay bạn muốn khám phá điều gì nè? ✨</p>
+    </section>
+
+    <section class="conversation-panel">
+      <div class="messages-container" #messageContainer>
+        @if (isLoading()) {
+          <div class="loading-state">
+            <mat-spinner diameter="48"></mat-spinner>
+            <p>Đang tải hội thoại...</p>
+          </div>
+        } @else {
+          <div class="messages-list" [class.empty]="messages().length === 0">
+            @if (messages().length === 0) {
+              <div class="empty-state">
+                <h2>Bắt đầu trò chuyện</h2>
+                <p>Đặt câu hỏi về lịch học, học phí, thủ tục hay bất kỳ điều gì bạn đang quan tâm.</p>
+              </div>
+            }
+
+            @for (msg of messages(); track msg.id) {
+              <div
+                class="message-wrapper"
+                [class.user-message]="msg.is_user"
+                [class.bot-message]="!msg.is_user"
+              >
+                <div class="message-avatar">
+                  @if (msg.is_user) {
+                    <mat-icon color="primary">person</mat-icon>
+                  } @else {
+                    <mat-icon color="accent">smart_toy</mat-icon>
+                  }
+                </div>
+
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-sender">
+                      {{ msg.is_user ? 'Bạn' : 'Trợ lý AI' }}
+                    </span>
+                    <span class="message-time">
+                      {{ msg.timestamp | date: 'short' }}
+                    </span>
+                  </div>
+
+                  @if (msg.is_user) {
+                    <div class="message-text user-text">
+                      {{ msg.message }}
+                    </div>
+                  } @else {
+                    <div class="message-text bot-text">
+                      <markdown [data]="msg.message"></markdown>
+                    </div>
+                  }
+
+                  <button
+                    mat-icon-button
+                    class="copy-button"
+                    type="button"
+                    (click)="copyMessage(msg.message)"
+                    matTooltip="Sao chép"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (isTyping()) {
+              <div class="message-wrapper bot-message typing-indicator">
+                <div class="message-avatar">
+                  <mat-icon color="accent">smart_toy</mat-icon>
+                </div>
+                <div class="message-content">
+                  <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="input-form">
+      <div class="input-shell" [class.disabled]="isSending()">
+        <textarea
+          #messageInput
+          formControlName="message"
+          rows="3"
+          maxlength="1000"
+          placeholder="Nhập tin nhắn..."
+          (keydown)="onKeyPress($event)"
+          [disabled]="isSending()"
+        ></textarea>
+
+        <div class="input-shell__actions">
+          <span class="input-counter">{{ chatForm.value.message?.length || 0 }}/1000</span>
+          <button
+            mat-icon-button
+            color="primary"
+            type="submit"
+            class="send-button"
+            [disabled]="chatForm.invalid || isSending()"
+            matTooltip="Gửi (Enter)"
+          >
+            @if (isSending()) {
+              <mat-spinner diameter="22"></mat-spinner>
+            } @else {
+              <mat-icon>send</mat-icon>
+            }
+          </button>
+        </div>
+      </div>
+
+      @if (chatForm.get('message')?.hasError('required') && chatForm.get('message')?.touched) {
+        <div class="input-error">Vui lòng nhập tin nhắn</div>
+      }
+      @if (chatForm.get('message')?.hasError('maxlength')) {
+        <div class="input-error">Tin nhắn không được vượt quá 1000 ký tự</div>
+      }
+    </form>
+
+    <div class="input-hints">
+      <mat-icon inline>tips_and_updates</mat-icon>
+      <span>
+        Nhấn <kbd>Enter</kbd> để gửi &bull; <kbd>Shift</kbd> + <kbd>Enter</kbd> để xuống dòng
+      </span>
+    </div>
+  </div>
+
+  <mat-menu #historyMenu="matMenu" class="history-menu">
+    @if (sessions().length === 0) {
+      <button mat-menu-item disabled>Chưa có cuộc trò chuyện</button>
+    } @else {
+      @for (session of sessions(); track session.session_id) {
+        <button mat-menu-item (click)="loadSession(session.session_id)">
+          <div class="history-item">
+            <div class="history-item__text">
+              <span class="title">{{ session.title }}</span>
+              <span class="time">{{ session.created_at | date: 'short' }}</span>
+            </div>
+            <div class="history-item__meta">
+              <mat-icon>chat</mat-icon>
+              <span>{{ session.message_count }}</span>
+            </div>
+            <mat-icon
+              class="history-item__delete"
+              matTooltip="Xóa cuộc trò chuyện"
+              (click)="deleteSession(session.session_id, $event)"
+            >
+              delete_outline
+            </mat-icon>
+          </div>
+        </button>
+      }
+    }
+  </mat-menu>
+</div>

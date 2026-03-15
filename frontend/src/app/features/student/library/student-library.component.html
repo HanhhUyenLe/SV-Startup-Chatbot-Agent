@@ -1,0 +1,202 @@
+<!-- ========================================
+     STUDENT LIBRARY PAGE
+     Thư viện tài liệu số
+     ======================================== -->
+
+<div class="library-container">
+  
+  <!-- Page Header -->
+  <div class="library-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h1>
+          <mat-icon>library_books</mat-icon>
+          Thư viện tài liệu
+        </h1>
+        <p>Truy cập tài liệu học tập, đề thi, video bài giảng và tài nguyên khác</p>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="filters-section">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Tìm kiếm tài liệu</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="searchQuery.set($event)"
+            placeholder="Nhập tên tài liệu, mã môn học..."
+          />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Kỳ học</mat-label>
+          <mat-select
+            [(ngModel)]="selectedSemester"
+            (ngModelChange)="selectedSemester.set($event)"
+          >
+            @for (sem of semesters(); track sem) {
+              <mat-option [value]="sem">
+                {{ sem === 'all' ? 'Tất cả' : sem }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>calendar_today</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <mat-tab-group
+      class="category-tabs"
+      [(selectedIndex)]="selectedCategoryIndex"
+      (selectedIndexChange)="onCategoryChange($event)"
+    >
+      @for (cat of categories; track cat.value) {
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>{{ cat.icon }}</mat-icon>
+            <span>{{ cat.label }}</span>
+            <mat-chip class="count-chip">{{ categoryStats()[cat.value] }}</mat-chip>
+          </ng-template>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Đang tải tài liệu...</p>
+    </div>
+  }
+
+  <!-- Resources Grid -->
+  @if (!isLoading()) {
+    <div class="resources-container">
+      
+      <!-- Empty State -->
+      @if (filteredResources().length === 0) {
+        <div class="empty-state">
+          <mat-icon>search_off</mat-icon>
+          <h3>Không tìm thấy tài liệu</h3>
+          <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+        </div>
+      }
+
+      <!-- Resources Grid -->
+      @if (filteredResources().length > 0) {
+        <div class="resources-grid">
+          @for (resource of filteredResources(); track resource.id) {
+            <mat-card class="resource-card">
+              
+              <!-- File Icon -->
+              <div class="file-icon-container">
+                <mat-icon class="file-icon" [attr.data-type]="resource.file_type">
+                  {{ getFileIcon(resource.file_type) }}
+                </mat-icon>
+                <span class="file-type">{{ resource.file_type.toUpperCase() }}</span>
+              </div>
+
+              <mat-card-content>
+                <!-- Title -->
+                <h3 class="resource-title" [title]="resource.title">
+                  {{ resource.title }}
+                </h3>
+
+                <!-- Description -->
+                @if (resource.description) {
+                  <p class="resource-description">{{ resource.description }}</p>
+                }
+
+                <!-- Meta Info -->
+                <div class="resource-meta">
+                  @if (resource.course_code) {
+                    <div class="meta-item">
+                      <mat-icon>class</mat-icon>
+                      <span>{{ resource.course_code }}</span>
+                    </div>
+                  }
+
+                  @if (resource.course_name) {
+                    <div class="meta-item">
+                      <mat-icon>school</mat-icon>
+                      <span>{{ resource.course_name }}</span>
+                    </div>
+                  }
+
+                  @if (resource.semester) {
+                    <div class="meta-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ resource.semester }}</span>
+                    </div>
+                  }
+
+                  <div class="meta-item">
+                    <mat-icon>insert_drive_file</mat-icon>
+                    <span>{{ formatFileSize(resource.file_size) }}</span>
+                  </div>
+
+                  <div class="meta-item">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ formatDate(resource.upload_date) }}</span>
+                  </div>
+
+                  @if (resource.download_count > 0) {
+                    <div class="meta-item">
+                      <mat-icon>download</mat-icon>
+                      <span>{{ resource.download_count }} lượt tải</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- Tags -->
+                @if (resource.tags && resource.tags.length > 0) {
+                  <div class="tags-container">
+                    @for (tag of resource.tags; track tag) {
+                      <mat-chip class="resource-tag">{{ tag }}</mat-chip>
+                    }
+                  </div>
+                }
+
+              </mat-card-content>
+
+              <mat-card-actions>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  (click)="downloadResource(resource)"
+                >
+                  <mat-icon>download</mat-icon>
+                  Tải xuống
+                </button>
+
+                <button
+                  mat-button
+                  matTooltip="Xem trước"
+                >
+                  <mat-icon>visibility</mat-icon>
+                  Xem trước
+                </button>
+              </mat-card-actions>
+
+            </mat-card>
+          }
+        </div>
+      }
+
+      <!-- Results Count -->
+      @if (filteredResources().length > 0) {
+        <div class="results-footer">
+          <p>
+            Hiển thị <strong>{{ filteredResources().length }}</strong> 
+            trong tổng số <strong>{{ allResources().length }}</strong> tài liệu
+          </p>
+        </div>
+      }
+
+    </div>
+  }
+
+</div>

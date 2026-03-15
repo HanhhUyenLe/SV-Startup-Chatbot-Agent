@@ -1,0 +1,228 @@
+<section class="hero">
+  <div class="hero__content">
+    <div>
+      <p class="eyebrow">NTT Insight Hub</p>
+      <h1>Tin tức & sự kiện mới nhất</h1>
+      <p>
+        Cập nhật hoạt động, thành tựu và thông báo quan trọng của Đại học Nguyễn Tất Thành. Tất cả dữ liệu đều được lấy từ API thật.
+      </p>
+    </div>
+    <div class="hero__stats">
+      @for (stat of heroStats(); track stat.label) {
+        <div class="stat-card">
+          <p class="stat-value">{{ stat.value }}</p>
+          <p class="stat-label">{{ stat.label }}</p>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="hero__panel">
+    <h3>Đội ngũ truyền thông</h3>
+    <p>Chúng tôi cập nhật tin tức hàng ngày để đồng hành cùng sinh viên, phụ huynh và đối tác.</p>
+    <div class="hero__chips">
+      <mat-chip-set>
+        <mat-chip *ngFor="let category of categories">
+          <mat-icon>{{ category.icon }}</mat-icon>
+          {{ category.label }}
+        </mat-chip>
+      </mat-chip-set>
+    </div>
+  </div>
+</section>
+
+<section class="featured-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Tin nổi bật</p>
+      <h2>Tin quan trọng trong tuần</h2>
+      <p>Ưu tiên hiển thị các bài viết nổi bật nhất do phòng Truyền thông cung cấp.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadFeaturedArticles()">
+      <mat-icon>refresh</mat-icon>
+      Làm mới
+    </button>
+  </div>
+
+  @if (isFeaturedLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải tin nổi bật...</p>
+    </div>
+  } @else if (featuredError()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ featuredError() }}</p>
+      <button mat-stroked-button type="button" (click)="loadFeaturedArticles()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+  } @else if (featuredArticles().length === 0) {
+    <div class="state state--empty">
+      <mat-icon>newspaper</mat-icon>
+      <p>Chưa có tin nổi bật</p>
+    </div>
+  } @else {
+    <div class="featured-grid">
+      @for (article of featuredArticles(); track article.id) {
+        <mat-card class="featured-card">
+          <div
+            class="featured-image"
+            [style.background-image]="getArticleBackgroundImage(article)"
+          >
+            <mat-chip class="category-chip" [style.background-color]="getCategoryInfo(article.category).color">
+              <mat-icon>{{ getCategoryInfo(article.category).icon }}</mat-icon>
+              {{ getCategoryInfo(article.category).label }}
+            </mat-chip>
+          </div>
+          <mat-card-content>
+            <div class="article-meta">
+              <span class="meta-item">
+                <mat-icon>calendar_today</mat-icon>
+                {{ formatDate(article.published_at) }}
+              </span>
+              <span class="meta-item">
+                <mat-icon>visibility</mat-icon>
+                {{ formatViews(article.view_count) }} lượt xem
+              </span>
+            </div>
+            <h3 class="article-title">{{ article.title }}</h3>
+            <p class="article-excerpt">{{ article.summary || 'Nội dung đang cập nhật' }}</p>
+            <button mat-raised-button color="primary" type="button" (click)="notifyComingSoon()">
+              Đọc chi tiết
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</section>
+
+<section class="filter-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Danh mục</p>
+      <h2>Khám phá theo chủ đề</h2>
+    </div>
+  </div>
+  <div class="category-chips">
+    @for (category of categories; track category.value) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="category-chip"
+        [class.category-chip--active]="selectedCategory() === category.value"
+        (click)="selectCategory(category.value)"
+      >
+        <mat-icon [style.color]="category.color">{{ category.icon }}</mat-icon>
+        {{ category.label }}
+        @if (category.value === 'all') {
+          <span class="chip-count">({{ totalArticles() }})</span>
+        }
+      </button>
+    }
+  </div>
+</section>
+
+<section class="articles-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Tin mới nhất</p>
+      <h2>Bản tin hôm nay</h2>
+      <p>Danh sách được cập nhật theo thời gian thực từ API công khai.</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải tin tức...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="loadArticles()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <div class="articles-grid">
+      @if (articles().length === 0) {
+        <div class="state state--empty">
+          <mat-icon>search_off</mat-icon>
+          <p>Không có tin tức trong danh mục này.</p>
+        </div>
+      } @else {
+        @for (article of articles(); track article.id) {
+          <mat-card class="article-card">
+            <div
+              class="article-image"
+              [style.background-image]="getArticleBackgroundImage(article)"
+            >
+              <mat-chip class="article-category" [style.background-color]="getCategoryInfo(article.category).color">
+                {{ getCategoryInfo(article.category).label }}
+              </mat-chip>
+            </div>
+            <mat-card-content>
+              <div class="article-date">
+                <mat-icon>schedule</mat-icon>
+                {{ formatDate(article.published_at) }}
+              </div>
+              <h3 class="article-title">{{ article.title }}</h3>
+              <p class="article-excerpt">{{ article.summary || 'Nội dung đang cập nhật' }}</p>
+              <div class="article-footer">
+                <div class="article-stats">
+                  <span class="stat-item">
+                    <mat-icon>person</mat-icon>
+                    {{ getAuthorName(article.author) }}
+                  </span>
+                  <span class="stat-item">
+                    <mat-icon>visibility</mat-icon>
+                    {{ formatViews(article.view_count) }}
+                  </span>
+                </div>
+                <button mat-button type="button" (click)="notifyComingSoon()">
+                  Đọc tiếp
+                  <mat-icon>arrow_forward</mat-icon>
+                </button>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+      }
+    </div>
+
+    <mat-paginator
+      *ngIf="totalArticles() > pageSize()"
+      class="custom-paginator"
+      [length]="totalArticles()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [pageIndex]="pageIndex()"
+      (page)="onPageChange($event)"
+    ></mat-paginator>
+  }
+</section>
+
+<section class="cta-section">
+  <div class="cta-card">
+    <div>
+      <p class="eyebrow">Luôn cập nhật</p>
+      <h2>Bật thông báo email</h2>
+      <p>Đăng ký nhận bản tin tự động mỗi tuần để không bỏ lỡ hoạt động quan trọng.</p>
+    </div>
+    <div class="cta-actions">
+      <button mat-raised-button color="primary" type="button" (click)="notifyComingSoon()">
+        <mat-icon>notifications_active</mat-icon>
+        Nhận thông báo
+      </button>
+      <button mat-stroked-button type="button" (click)="notifyComingSoon()">
+        <mat-icon>rss_feed</mat-icon>
+        Theo dõi RSS
+      </button>
+    </div>
+  </div>
+</section>

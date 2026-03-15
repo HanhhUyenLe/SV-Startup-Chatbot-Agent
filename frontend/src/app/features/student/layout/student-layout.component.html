@@ -1,0 +1,16 @@
+<app-shell
+  class="student-shell"
+  [brand]="brand"
+  [navigation]="menuItems"
+  [user]="userInfo()"
+  (logout)="logout()"
+>
+  <section class="student-shell__content">
+    <div *ngIf="isLoadingUser()" class="loading-container">
+      <mat-spinner diameter="56"></mat-spinner>
+      <p>Đang tải thông tin người dùng...</p>
+    </div>
+
+    <router-outlet *ngIf="!isLoadingUser()"></router-outlet>
+  </section>
+</app-shell>

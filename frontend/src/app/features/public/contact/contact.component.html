@@ -1,0 +1,289 @@
+<div class="contact-page">
+  <section class="contact-hero">
+    <div class="hero__content">
+      <p class="eyebrow">Trung tâm hỗ trợ</p>
+      <h1>Liên hệ Đại học Nguyễn Tất Thành</h1>
+      <p>
+        {{ contactInfo()?.working_hours 
+          ? 'Chúng tôi trực tuyến ' + contactInfo()?.working_hours + ' để hỗ trợ sinh viên và phụ huynh.'
+          : 'Đội ngũ tư vấn luôn sẵn sàng đồng hành cùng bạn trong suốt quá trình học tập.' }}
+      </p>
+      <div class="hero__actions">
+        <button mat-raised-button color="primary" type="button" (click)="openLink(contactInfo()?.phone ? 'tel:' + contactInfo()?.phone : undefined)" [disabled]="!contactInfo()?.phone">
+          <mat-icon>support_agent</mat-icon>
+          Gọi hotline
+        </button>
+        <button mat-stroked-button color="primary" type="button" (click)="openMap()" [disabled]="!contactInfo()?.address">
+          <mat-icon>map</mat-icon>
+          Xem bản đồ
+        </button>
+        <button mat-stroked-button type="button" (click)="openChatbot()">
+          <mat-icon>smart_toy</mat-icon>
+          Chatbot 24/7
+        </button>
+      </div>
+      <div class="hero__meta">
+        <div>
+          <span>{{ contactInfo()?.working_hours || 'Giờ làm việc đang cập nhật' }}</span>
+        </div>
+        <div>
+          <mat-icon>location_on</mat-icon>
+          <span>{{ contactInfo()?.address || 'Địa chỉ đang cập nhật' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero__panel">
+      <mat-card>
+        <p class="eyebrow">Chủ đề phổ biến</p>
+        <h3>Chọn đúng nhu cầu để được ưu tiên</h3>
+        <mat-chip-set class="topic-chips">
+          <mat-chip *ngFor="let type of contactTypes">{{ type.label }}</mat-chip>
+        </mat-chip-set>
+        <div class="panel-actions">
+          <button mat-stroked-button color="primary" type="button" (click)="openLink(contactInfo()?.website)">
+            <mat-icon>public</mat-icon>
+            Website trường
+          </button>
+          <button mat-flat-button color="primary" type="button" (click)="openMap()">
+            <mat-icon>directions</mat-icon>
+            Chỉ đường tới campus
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  </section>
+
+  @if (isLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải thông tin liên hệ...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <h3>{{ error() }}</h3>
+      <button mat-stroked-button color="primary" type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <section class="contact-details">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Thông tin liên hệ</p>
+          <h2>Kết nối nhanh với NTT</h2>
+          <p>Chọn kênh liên lạc phù hợp để nhận phản hồi nhanh nhất.</p>
+        </div>
+      </div> 
+        <div class="details-grid">
+          @for (detail of contactHighlights(); track detail.label) {
+            <mat-card class="detail-card" (click)="detail.action ? detail.action() : null" [class.detail-card--clickable]="detail.action">
+              <mat-icon>{{ detail.icon }}</mat-icon>
+              <div>
+                <p class="label">{{ detail.label }}</p>
+                <p class="value">{{ detail.value }}</p>
+              </div>
+            </mat-card>
+          }
+        </div>
+    </section>
+
+    <section class="contact-layout">
+      <div class="form-column">
+        <mat-card class="form-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Biểu mẫu trực tuyến</p>
+              <h2>Gửi yêu cầu hỗ trợ</h2>
+              <p>Nhập thông tin chính xác để chúng tôi phản hồi trong vòng 24 giờ làm việc.</p>
+            </div>
+          </div>
+
+          @if (submitSuccess()) {
+            <div class="success-message">
+              <mat-icon>check_circle</mat-icon>
+              <p>Gửi yêu cầu thành công! Chúng tôi đã ghi nhận thông tin của bạn.</p>
+            </div>
+          }
+
+          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form">
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Họ và tên</mat-label>
+                <mat-icon matPrefix>person</mat-icon>
+                <input matInput formControlName="name" placeholder="Nguyễn Văn A">
+                <mat-error *ngIf="contactForm.get('name')?.hasError('required')">
+                  Vui lòng nhập họ tên
+                </mat-error>
+                <mat-error *ngIf="contactForm.get('name')?.hasError('minlength')">
+                  Họ tên phải có ít nhất 2 ký tự
+                </mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <mat-icon matPrefix>email</mat-icon>
+                <input matInput formControlName="email" type="email" placeholder="example@gmail.com">
+                <mat-error *ngIf="contactForm.get('email')?.hasError('required')">
+                  Vui lòng nhập email
+                </mat-error>
+                <mat-error *ngIf="contactForm.get('email')?.hasError('email')">
+                  Email không hợp lệ
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Số điện thoại</mat-label>
+                <mat-icon matPrefix>phone</mat-icon>
+                <input matInput formControlName="phone" placeholder="0901234567">
+                <mat-error *ngIf="contactForm.get('phone')?.hasError('required')">
+                  Vui lòng nhập số điện thoại
+                </mat-error>
+                <mat-error *ngIf="contactForm.get('phone')?.hasError('pattern')">
+                  Số điện thoại không hợp lệ (10-11 chữ số)
+                </mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Loại yêu cầu</mat-label>
+                <mat-icon matPrefix>category</mat-icon>
+                <mat-select formControlName="inquiry_type">
+                  <mat-option *ngFor="let type of contactTypes" [value]="type.value">
+                    {{ type.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="contactForm.get('inquiry_type')?.hasError('required')">
+                  Vui lòng chọn loại yêu cầu
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nội dung</mat-label>
+              <textarea matInput formControlName="message" rows="5" placeholder="Chia sẻ vấn đề bạn cần hỗ trợ..."></textarea>
+              <mat-error *ngIf="contactForm.get('message')?.hasError('required')">
+                Vui lòng nhập nội dung
+              </mat-error>
+              <mat-error *ngIf="contactForm.get('message')?.hasError('minlength')">
+                Nội dung phải có ít nhất 10 ký tự
+              </mat-error>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" type="submit" class="submit-btn" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                <mat-spinner diameter="18"></mat-spinner>
+                <span>Đang gửi...</span>
+              } @else {
+                <mat-icon>send</mat-icon>
+                <span>Gửi yêu cầu</span>
+              }
+            </button>
+          </form>
+        </mat-card>
+      </div>
+
+      <div class="info-column">
+        <mat-card class="map-card">
+          <p class="eyebrow">Bản đồ campus</p>
+          <h3>Trường Đại học Nguyễn Tất Thành</h3>
+          <p>{{ contactInfo()?.address || '300A Nguyễn Tất Thành, P.13, Q.4, TP.HCM' }}</p>
+          
+          <!-- Embedded Google Maps with marker -->
+          <div class="map-container">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7839.311525616505!2d106.70765161079304!3d10.760991159433592!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f6f49df11ad%3A0xa5a5beda991d13c5!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBOZ3V54buFbiBU4bqldCBUaMOgbmg!5e0!3m2!1svi!2sus!4v1765647856561!5m2!1svi!2sus" 
+              width="100%" 
+              height="450" 
+              style="border:0; border-radius: 8px;" 
+              allowfullscreen 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          
+          <button mat-stroked-button color="primary" type="button" (click)="openMap()">
+            <mat-icon>directions</mat-icon>
+            Chỉ đường đến trường
+          </button>
+        </mat-card>
+
+        @if (socialLinks().length > 0) {
+          <mat-card class="social-card">
+            <p class="eyebrow">Kênh trực tuyến</p>
+            <h3>Kết nối cùng NTT</h3>
+            <div class="social-grid">
+              @for (social of socialLinks(); track social.platform) {
+                <button type="button" class="social-link" [style.background-color]="social.color" (click)="openLink(social.url)">
+                  <mat-icon>{{ social.icon }}</mat-icon>
+                  <span>{{ social.platform }}</span>
+                </button>
+              }
+            </div>
+          </mat-card>
+        }
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Câu hỏi thường gặp</p>
+          <h2>Giải đáp nhanh</h2>
+          <p>Ngoài chatbot, bạn có thể tham khảo danh sách câu hỏi đã được cập nhật mới nhất.</p>
+        </div>
+        <button mat-stroked-button color="primary" type="button" (click)="openLink(contactInfo()?.email ? 'mailto:' + contactInfo()?.email : undefined)">
+          <mat-icon>mail</mat-icon>
+          Gửi câu hỏi trực tiếp
+        </button>
+      </div>
+
+      @if (faqs().length > 0) {
+        <div class="faq-grid">
+          @for (faqGroup of faqs(); track faqGroup.category) {
+            <div class="faq-column">
+              <h3>{{ faqGroup.category }}</h3>
+              <mat-accordion class="faq-accordion">
+                @for (item of faqGroup.questions; track item.question) {
+                  <mat-expansion-panel>
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <mat-icon>help_outline</mat-icon>
+                        {{ item.question }}
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <p>{{ item.answer }}</p>
+                  </mat-expansion-panel>
+                }
+              </mat-accordion>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="state state--empty">
+          <mat-icon>quiz</mat-icon>
+          <p>Chưa có câu hỏi thường gặp</p>
+        </div>
+      }
+    </section>
+
+    <section class="cta-section">
+      <div class="cta-card">
+        <div>
+          <p class="eyebrow">Luôn đồng hành</p>
+          <h2>Cần hỗ trợ ngay lập tức?</h2>
+          <p>Gọi hotline hoặc sử dụng chatbot AI để được tư vấn tức thì mọi lúc mọi nơi.</p>
+        </div>
+        <div class="cta-actions">
+          <button mat-raised-button color="accent" type="button" (click)="openLink(contactInfo()?.phone ? 'tel:' + contactInfo()?.phone : undefined)">
+            <mat-icon>call</mat-icon>
+            Gọi hotline
+          </button>
+          <button mat-stroked-button color="primary" type="button" (click)="openChatbot()">
+            <mat-icon>smart_toy</mat-icon>
+            Chat với AI Assistant
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+</div>

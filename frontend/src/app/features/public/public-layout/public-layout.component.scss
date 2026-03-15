@@ -1,0 +1,311 @@
+@use '../../../../styles/legacy-design-tokens' as tokens;
+$surface-bg: #f3f4f6;
+$surface-border: rgba(255, 255, 255, 0.5);
+$surface-shadow-lg: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff;
+$surface-shadow-md: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
+$surface-shadow-sm: 6px 6px 12px #d1d5db, -6px -6px 12px #ffffff;
+$primary: #667eea;
+$accent-green: #10b981;
+$text-primary: #000000;
+$text-secondary: #374151;
+$text-tertiary: #6b7280;
+
+::host {
+  display: block;
+  background: transparent;
+}
+
+.public-shell__content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.public-toolbar-ctas {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  button {
+    text-transform: none;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 24px;
+    transition: 0.2s ease;
+    box-shadow: $surface-shadow-md;
+    color: #ffffff;
+
+    &.mat-raised-button {
+      background: linear-gradient(135deg, #4f86f7 0%, #2563eb 100%);
+      border: none;
+
+      &:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+      }
+    }
+
+    mat-icon {
+      margin-right: 0.35rem;
+      color: inherit;
+    }
+  }
+}
+
+.public-main {
+  flex: 1;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  margin: 0;
+  
+  // Ensure router-outlet content is transparent
+  > * {
+    background: transparent;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+}
+
+.public-footer {
+  background: $surface-bg;
+  border-top: 1px solid rgba(102, 126, 234, 0.12);
+  color: $text-primary;
+  padding: 3rem 0 2rem;
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 8px 16px rgba(209, 213, 219, 0.35);
+
+  .footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 2rem);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .footer-section {
+    background: $surface-bg;
+    border-radius: 24px;
+    box-shadow: $surface-shadow-md;
+    padding: 1.5rem;
+    border: 1px solid $surface-border;
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: $primary;
+    }
+
+    p {
+      margin: 0 0 1rem;
+      color: $text-secondary;
+      line-height: 1.6;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 0.75rem;
+
+      .social-link {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        background: $surface-bg;
+        box-shadow: $surface-shadow-sm;
+        color: $primary;
+        display: grid;
+        place-items: center;
+        transition: 150ms ease;
+
+        &:hover {
+          box-shadow: 3px 3px 6px #d1d5db, -3px -3px 6px #ffffff;
+          transform: translateY(-2px);
+        }
+      }
+    }
+
+    .footer-links,
+    .contact-info {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+
+      li,
+      a {
+        color: $text-secondary;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        &:hover {
+          color: $primary;
+        }
+      }
+
+      mat-icon {
+        color: $primary;
+      }
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+
+      .newsletter-input {
+        flex: 1;
+
+        ::ng-deep .mat-mdc-text-field-wrapper {
+          background: $surface-bg;
+          box-shadow: inset 3px 3px 6px #d1d5db, inset -3px -3px 6px #ffffff;
+          border-radius: 12px;
+        }
+
+        ::ng-deep .mat-mdc-form-field-label,
+        ::ng-deep .mat-mdc-input-element {
+          color: $text-secondary;
+        }
+
+        ::ng-deep .mdc-notched-outline {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .footer-divider {
+    margin-bottom: 1.5rem;
+    background: rgba(102, 126, 234, 0.1);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    color: $text-tertiary;
+
+    .footer-legal {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          color: $text-primary;
+        }
+      }
+
+      .separator {
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+.scroll-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 120px;
+  z-index: 1100;
+  background: $surface-bg !important;
+  color: $primary !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid $surface-border;
+  box-shadow: $surface-shadow-lg;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 14px 14px 28px #d1d5db, -14px -14px 28px #ffffff;
+  }
+
+  @media (max-width: 599px) {
+    right: 16px;
+    bottom: 110px;
+
+    mat-icon {
+      font-size: 24px;
+    }
+  }
+}
+
+.floating-actions {
+  position: fixed;
+  right: 24px;
+  bottom: 32px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .scroll-to-top {
+    position: static;
+    width: 72px;
+    height: 72px;
+    background: $surface-bg !important;
+    color: $primary !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid $surface-border;
+    box-shadow: $surface-shadow-lg;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 14px 14px 28px #d1d5db, -14px -14px 28px #ffffff;
+    }
+  }
+
+  app-public-chatbot {
+    position: static;
+  }
+
+  @media (max-width: 599px) {
+    right: 16px;
+    bottom: 24px;
+
+    .scroll-to-top {
+      width: 64px;
+      height: 64px;
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer-section {
+  animation: fadeIn 0.6s ease-out;
+}

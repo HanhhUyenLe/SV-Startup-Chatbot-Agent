@@ -1,0 +1,105 @@
+<mat-sidenav-container class="app-shell-container">
+  <mat-sidenav
+    #drawer
+    class="app-shell-sidenav"
+    [mode]="(isHandset$ | async) ? 'over' : 'side'"
+    [opened]="(isHandset$ | async) ? false : sidenavOpened()"
+    (openedChange)="menuToggle.emit($event)"
+  >
+    <section class="sidenav-brand">
+      <div class="brand-logo">NTT</div>
+      <div class="brand-text">
+        <p class="eyebrow">{{ brand.subtitle }}</p>
+        <h2>{{ brand.title }}</h2>
+        <p class="code" *ngIf="user?.code">MSSV {{ user?.code }}</p>
+      </div>
+      <button mat-icon-button (click)="toggleMenu(false)" class="sidenav-close" *ngIf="isHandset$ | async">
+        <mat-icon>close</mat-icon>
+      </button>
+    </section>
+
+    <nav class="sidenav-nav">
+      @for (item of navigation; track item.route) {
+        <a
+          mat-list-item
+          routerLinkActive="active"
+          [routerLink]="item.route"
+          class="nav-link"
+          rel="nofollow"
+        >
+          <div matListItemTitle class="nav-text-only">
+            {{ item.label }}
+            <span class="nav-description" *ngIf="item.description">{{ item.description }}</span>
+          </div>
+          <span matBadge="{{ item.badge }}" matBadgeColor="warn" matBadgeHidden="!item.badge"></span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidenav-footer">
+      <button
+        mat-button
+        color="warn"
+        class="logout-button"
+        (click)="onLogout()"
+        *ngIf="showLogoutButton"
+      >
+        <mat-icon>logout</mat-icon>
+        <span>Đăng xuất</span>
+      </button>
+      <p class="version">v1.0 • Updated {{ brand.title }}</p>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="app-shell-content" [class.sticky-header]="stickyHeader">
+    <mat-toolbar class="app-shell-toolbar">
+      <div class="toolbar-left">
+        <button mat-icon-button (click)="toggleMenu()" class="menu-toggle" *ngIf="isHandset$ | async">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <div class="toolbar-headings">
+          <p class="eyebrow">{{ brand.subtitle }}</p>
+          <h1>{{ brand.title }}</h1>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <ng-content select="[app-shell-toolbar-actions]"></ng-content>
+
+        <ng-container *ngIf="showUserMenu && user as currentUser">
+          <button mat-button [matMenuTriggerFor]="userMenu" class="user-chip">
+            <div class="avatar" [style.backgroundImage]="currentUser.avatarUrl ? 'url(' + currentUser.avatarUrl + ')' : ''">
+              <span *ngIf="!currentUser.avatarUrl">{{ userInitials() }}</span>
+            </div>
+            <div class="user-meta">
+              <span class="user-name">{{ currentUser.fullName }}</span>
+              <small class="user-role">{{ currentUser.role || 'Student' }}</small>
+            </div>
+            <mat-icon>expand_more</mat-icon>
+          </button>
+
+          <mat-menu #userMenu="matMenu">
+            <div class="user-menu-body">
+              <div class="avatar-lg" [style.backgroundImage]="currentUser.avatarUrl ? 'url(' + currentUser.avatarUrl + ')' : ''">
+                <span *ngIf="!currentUser.avatarUrl">{{ userInitials() }}</span>
+              </div>
+              <div>
+                <p class="user-name">{{ currentUser.fullName }}</p>
+                <p class="user-email">{{ currentUser.email }}</p>
+              </div>
+            </div>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="onLogout()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Đăng xuất</span>
+            </button>
+          </mat-menu>
+        </ng-container>
+      </div>
+    </mat-toolbar>
+
+    <section class="app-shell-main">
+      <ng-content></ng-content>
+    </section>
+  </mat-sidenav-content>
+</mat-sidenav-container>

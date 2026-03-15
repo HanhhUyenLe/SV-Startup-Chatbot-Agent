@@ -1,0 +1,273 @@
+<div class="admission-page">
+  <section class="admission-hero">
+    <div class="hero__content">
+      <p class="eyebrow">Kỳ tuyển sinh {{ currentYear }}</p>
+      <h1>Kết nối dữ liệu tuyển sinh chính thức của Đại học Nguyễn Tất Thành</h1>
+      <p>
+        Tất cả thông tin về phương thức, lịch trình và điểm chuẩn đều được đồng bộ từ hệ thống Admissions Hub.
+        Theo dõi tiến độ và đưa ra quyết định dựa trên dữ liệu mới nhất.
+      </p>
+      <div class="hero__actions">
+        <button mat-raised-button color="accent" (click)="registerNow()">
+          <mat-icon>how_to_reg</mat-icon>
+          Đăng ký tư vấn
+        </button>
+        <button mat-stroked-button color="primary" (click)="navigateToPrograms()">
+
+          Khám phá ngành học
+        </button>
+        <button mat-icon-button class="hero__chat" (click)="openChatbot()" aria-label="Trò chuyện với chatbot tuyển sinh">
+          <mat-icon>smart_toy</mat-icon>
+        </button>
+      </div>
+      <div class="hero__metrics">
+        @for (stat of heroStats(); track stat.label) {
+          <article class="metric-card">
+            <mat-icon>{{ stat.icon }}</mat-icon>
+            <div>
+              <p class="metric-value">{{ stat.value }}</p>
+              <p class="metric-label">{{ stat.label }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+    <div class="hero__panel">
+      @if (nextEvent(); as event) {
+        <div class="event-card" [class.is-active]="event.status === 'active'">
+          <p class="eyebrow">Mốc tuyển sinh sắp tới</p>
+          <h3>{{ event.title }}</h3>
+          <p class="event-date">{{ event.displayDate || event.month }}</p>
+          <p class="event-description">{{ event.description || 'Đang cập nhật mô tả chi tiết.' }}</p>
+          <div class="event-status">
+            <mat-icon>
+              {{ event.status === 'completed' ? 'check_circle' : event.status === 'active' ? 'schedule' : 'upcoming' }}
+            </mat-icon>
+            <span>
+              {{ event.status === 'completed' ? 'Đã hoàn tất' : event.status === 'active' ? 'Đang diễn ra' : 'Sắp diễn ra' }}
+            </span>
+          </div>
+        </div>
+      } @else {
+        <div class="event-card event-card--placeholder">
+          <mat-icon>event_busy</mat-icon>
+          <p>Đang đồng bộ lịch trình tuyển sinh...</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (isLoading()) {
+    <div class="state state--loading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Đang tải thông tin tuyển sinh...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state state--error">
+      <mat-icon>error_outline</mat-icon>
+      <h3>{{ error() }}</h3>
+      <button mat-stroked-button color="primary" (click)="loadData()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <div class="admission-content">
+      <section class="admission-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Phương thức xét tuyển</p>
+            <h2>Dữ liệu do phòng Tuyển sinh cung cấp</h2>
+          </div>
+          <span>{{ admissionMethods().length | number:'1.0-0':'vi-VN' }} phương thức đang mở</span>
+        </div>
+
+        @if (admissionMethods().length > 0) {
+          <div class="methods-grid">
+            @for (method of admissionMethods(); track method.id) {
+              <mat-card class="method-card">
+                <div class="method-card__header">
+                  <div>
+                    <p class="method-code">{{ method.method_code }}</p>
+                    <h3>{{ method.method_name }}</h3>
+                  </div>
+                  @if (method.quota_percentage) {
+                    <span class="quota-pill">{{ method.quota_percentage }}% chỉ tiêu</span>
+                  }
+                </div>
+                <p class="method-description">{{ method.description }}</p>
+                <div class="method-meta">
+                  <mat-icon>calendar_today</mat-icon>
+                  <span>{{ method.application_period }}</span>
+                </div>
+                @let requirements = method.requirements || [];
+                @if (requirements.length > 0) {
+                  <div class="method-list">
+                    <h4>Điều kiện xét tuyển</h4>
+                    <ul>
+                      @for (requirement of requirements; track requirement) {
+                        <li>
+                          <mat-icon style="width: 50px;">check_circle</mat-icon>
+                          <span>{{ requirement }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @let subjects = method.subjects || [];
+                @if (subjects.length > 0) {
+                  <div class="method-list method-list--chips">
+                    <h4>Tổ hợp môn</h4>
+                    <mat-chip-set>
+                      <mat-chip *ngFor="let subject of subjects">{{ subject }}</mat-chip>
+                    </mat-chip-set>
+                  </div>
+                }
+              </mat-card>
+            }
+          </div>
+        } @else {
+          <div class="state state--empty">
+            <mat-icon>inbox</mat-icon>
+            <p>Chưa có thông tin phương thức xét tuyển</p>
+          </div>
+        }
+      </section>
+
+      <section class="admission-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Timeline tuyển sinh</p>
+            <h2>Mốc quan trọng năm {{ currentYear }}</h2>
+          </div>
+        </div>
+
+        @if (timeline().length > 0) {
+          <div class="timeline">
+            @for (event of timeline(); track event.startDate; let index = $index) {
+              <div class="timeline-row" [class.is-active]="event.status === 'active'">
+                <div class="timeline-marker">
+                  <span>{{ index + 1 }}</span>
+                </div>
+                <mat-card class="timeline-card">
+                  <div class="timeline-card__head">
+                    <span class="month-chip">{{ event.displayDate || event.month }}</span>
+                    <span class="status-pill" [class.is-completed]="event.status === 'completed'" [class.is-active]="event.status === 'active'"></span>
+                  </div>
+                  <h3>{{ event.title }}</h3>
+                  <p>{{ event.description || 'Đang cập nhật mô tả chi tiết.' }}</p>
+                </mat-card>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="state state--empty">
+            <mat-icon>schedule</mat-icon>
+            <p>Chưa có thông tin lịch trình tuyển sinh</p>
+          </div>
+        }
+      </section>
+
+      <section class="admission-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Điểm chuẩn tham khảo</p>
+            <h2>Số liệu {{ scoreYears().length > 0 ? 'các năm gần đây' : '' }}</h2>
+          </div>
+          <button mat-stroked-button color="primary" (click)="navigateToPrograms()">
+            <mat-icon>visibility</mat-icon>
+            Xem chi tiết ngành học
+          </button>
+        </div>
+
+        @if (scoreRows().length > 0 && scoreYears().length > 0) {
+          <div class="scores-table" role="table">
+            <div class="scores-table__row scores-table__row--head" role="row">
+              <div class="header-cell" role="columnheader">Ngành học</div>
+              <div class="header-cell" role="columnheader">Tổ hợp</div>
+              @for (year of scoreYears(); track year) {
+                <div class="header-cell" role="columnheader">{{ year }}</div>
+              }
+            </div>
+            @for (row of scoreRows(); track row.key) {
+              <div class="scores-table__row" role="row">
+                <div class="cell" role="cell">
+                  <strong>{{ row.majorName }}</strong>
+                </div>
+                <div class="cell" role="cell">
+                  <span class="combination">{{ row.combinationCode }}</span>
+                  <small>{{ row.combinationName }}</small>
+                </div>
+                @for (year of scoreYears(); track year) {
+                  <div class="cell" role="cell">
+                    @if (row.scores[year]) {
+                      <span class="score-chip">{{ row.scores[year] | number:'1.1-1':'vi-VN' }}</span>
+                    } @else {
+                      <span class="score-missing">—</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="table-footer">
+            <mat-icon>info</mat-icon>
+            <p>Điểm chuẩn được cập nhật sau mỗi đợt xét tuyển. Vui lòng đối chiếu với thông báo chính thức từ phòng Tuyển sinh.</p>
+          </div>
+        } @else {
+          <div class="scores-table scores-table--fallback" role="table" *ngIf="fallbackScoreRows.length > 0; else emptyScores">
+            <div class="scores-table__row scores-table__row--head" role="row">
+              <div class="header-cell">STT</div>
+              <div class="header-cell">Tên ngành đào tạo</div>
+              <div class="header-cell">Mã</div>
+              <div class="header-cell">Điểm thi TN THPT</div>
+              <div class="header-cell">Điểm TB học bạ</div>
+              <div class="header-cell">ĐGNL ĐHQG HCM</div>
+              <div class="header-cell">ĐGNL ĐHQG HN</div>
+              <div class="header-cell">Ghi chú</div>
+            </div>
+            @for (row of fallbackScoreRows; track row.stt) {
+              <div class="scores-table__row" role="row">
+                <div class="cell">{{ row.stt }}</div>
+                <div class="cell"><strong>{{ row.majorName }}</strong></div>
+                <div class="cell">{{ row.code }}</div>
+                <div class="cell">{{ row.scoreThiTN }}</div>
+                <div class="cell">{{ row.scoreHocBa }}</div>
+                <div class="cell">{{ row.scoreDGNLHCM }}</div>
+                <div class="cell">{{ row.scoreDGNLHN }}</div>
+                <div class="cell">{{ row.note || '—' }}</div>
+              </div>
+            }
+          </div>
+          <ng-template #emptyScores>
+            <div class="state state--empty">
+              <mat-icon>table_chart</mat-icon>
+              <p>Đang cập nhật dữ liệu điểm chuẩn.</p>
+            </div>
+          </ng-template>
+        }
+      </section>
+
+      <section class="cta">
+        <div class="cta-card">
+          <div>
+            <p class="eyebrow">Cần hỗ trợ thêm?</p>
+            <h2>Đội ngũ tuyển sinh sẵn sàng giải đáp</h2>
+            <p>Gửi câu hỏi trực tiếp hoặc tải bộ tài liệu hướng dẫn để chuẩn bị hồ sơ tốt nhất.</p>
+          </div>
+          <div class="cta__actions">
+            <button mat-raised-button color="accent" (click)="registerNow()">
+              Đặt lịch tư vấn
+            </button>
+            <button mat-stroked-button color="primary" (click)="downloadGuide()">
+              Tải hướng dẫn tuyển sinh
+            </button>
+            <button mat-stroked-button color="primary" (click)="openChatbot()">
+              Trò chuyện với chatbot
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

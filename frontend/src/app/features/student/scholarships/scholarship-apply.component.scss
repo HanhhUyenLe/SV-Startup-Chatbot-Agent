@@ -1,0 +1,113 @@
+.detail-container {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.scholarship-detail {
+  padding: 24px;
+}
+
+.scholarship-detail h1 {
+  color: #1976d2;
+  margin-bottom: 16px;
+}
+
+.amount {
+  font-size: 32px;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 24px;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+}
+
+.apply-form {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  .docs {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    .hint {
+      font-size: 12px;
+      color: #475569;
+    }
+  }
+
+  .attachments {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    .attach-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      mat-icon {
+        color: var(--primary-color);
+      }
+      span {
+        flex: 1;
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  button mat-icon {
+    margin-right: 8px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+

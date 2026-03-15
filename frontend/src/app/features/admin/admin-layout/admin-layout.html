@@ -1,0 +1,9 @@
+<app-shell
+  class="admin-shell"
+  [brand]="brand"
+  [navigation]="menuItems"
+  [user]="userInfo()"
+  (logout)="logout()"
+>
+  <router-outlet></router-outlet>
+</app-shell>

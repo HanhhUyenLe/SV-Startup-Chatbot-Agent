@@ -1,0 +1,115 @@
+<div class="detail-container">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+    Quay lại
+  </button>
+
+  <div *ngIf="isLoading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <mat-card *ngIf="scholarship && !isLoading" class="scholarship-detail">
+    <h1>{{ scholarship.name }}</h1>
+    <div class="amount">{{ formatCurrency(scholarship.amount) }}</div>
+
+    <div class="section">
+      <h3><mat-icon>description</mat-icon> Mô tả</h3>
+      <p style="color: #0f172a;">{{ scholarship.description }}</p>
+    </div>
+
+    <div class="section" *ngIf="scholarship.eligibility">
+      <h3><mat-icon>checklist</mat-icon> Điều kiện</h3>
+      <ng-container *ngIf="parsedEligibility()?.length; else rawEligibility">
+        <ul>
+          <li *ngFor="let item of parsedEligibility()">{{ item }}</li>
+        </ul>
+      </ng-container>
+      <ng-template #rawEligibility>
+        <p>{{ scholarship.eligibility }}</p>
+      </ng-template>
+    </div>
+
+    <div class="section" *ngIf="scholarship.required_documents">
+      <h3><mat-icon>folder</mat-icon> Hồ sơ yêu cầu</h3>
+      <ul>
+        <li *ngFor="let doc of parseDocuments(scholarship.required_documents)">{{ doc }}</li>
+      </ul>
+    </div>
+
+    <mat-card class="apply-form" *ngIf="scholarship.can_apply">
+      <h2>Nộp đơn học bổng</h2>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Thư động lực</mat-label>
+        <textarea
+          matInput
+          [(ngModel)]="motivationLetter"
+          rows="6"
+          placeholder="Trình bày lý do bạn xứng đáng nhận học bổng này..."
+        ></textarea>
+      </mat-form-field>
+
+      <div class="section" *ngIf="requiredDocs.length">
+        <h3><mat-icon>folder</mat-icon> Xác nhận hồ sơ đính kèm</h3>
+        <div class="docs">
+          <mat-checkbox
+            *ngFor="let doc of requiredDocs"
+            [(ngModel)]="providedDocs[doc]"
+            color="primary"
+          >
+            {{ doc }}
+          </mat-checkbox>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><mat-icon>upload_file</mat-icon> Đính kèm bảng điểm (Excel)</h3>
+        <div class="file-row">
+          <button mat-stroked-button color="accent" (click)="fileInput.click()">
+            <mat-icon>upload</mat-icon>
+            Chọn file Excel
+          </button>
+          <input type="file" #fileInput hidden accept=".xlsx,.xls" (change)="onFileSelected($event)" />
+          <span class="hint">Hỗ trợ .xls, .xlsx. Dữ liệu sẽ gửi kèm trong đơn.</span>
+        </div>
+        <div class="attachments" *ngIf="attachments.length">
+          <div class="attach-item" *ngFor="let f of attachments">
+            <mat-icon>description</mat-icon>
+            <span>{{ f.name }}</span>
+            <button mat-icon-button color="warn" (click)="removeAttachment(f.name)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="submitApplication()"
+          [disabled]="isSubmitting || !motivationLetter"
+        >
+          <mat-icon>send</mat-icon>
+          {{ isSubmitting ? 'Đang gửi...' : 'Nộp đơn' }}
+        </button>
+        <button mat-button type="button" routerLink="/student/scholarships/applications">
+          <mat-icon>list</mat-icon>
+          Xem đơn đã nộp
+        </button>
+      </div>
+    </mat-card>
+  </mat-card>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+

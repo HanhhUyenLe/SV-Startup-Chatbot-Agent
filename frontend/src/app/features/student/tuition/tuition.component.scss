@@ -1,0 +1,257 @@
+.tuition-page {
+  padding: var(--spacing-lg);
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .page-header {
+    margin-bottom: var(--spacing-lg);
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: var(--primary-color);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .debt-card {
+    margin-bottom: var(--spacing-lg);
+    border-left: 4px solid var(--warn-color);
+
+    &.paid {
+      border-left-color: var(--success-color);
+    }
+
+    .debt-summary {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-lg);
+      padding: var(--spacing-lg);
+
+      .debt-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 40px;
+          width: 40px;
+          height: 40px;
+          color: white;
+        }
+
+        &.warn { background: var(--warn-color); }
+        &.success { background: var(--success-color); }
+      }
+
+      .debt-info {
+        flex: 1;
+
+        h2 {
+          margin: 0 0 var(--spacing-sm);
+          font-size: 20px;
+          font-weight: 600;
+        }
+
+        .debt-amount {
+          font-size: 36px;
+          font-weight: 700;
+          color: var(--warn-color);
+          margin-bottom: var(--spacing-xs);
+
+          &.zero {
+            color: var(--success-color);
+          }
+        }
+
+        .overdue-warning {
+          display: flex;
+          align-items: center;
+          gap: var(--spacing-xs);
+          color: var(--warn-color);
+          margin: 0;
+          font-weight: 600;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      .debt-actions {
+        .pay-button {
+          padding: var(--spacing-md) var(--spacing-xl);
+          font-size: 16px;
+        }
+      }
+    }
+  }
+
+  .tuition-card, .payment-history-card {
+    margin-bottom: var(--spacing-lg);
+
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      padding: var(--spacing-xl);
+    }
+
+    .semester-tuition {
+      margin-bottom: var(--spacing-xl);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-lg);
+
+      .semester-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-md);
+
+        h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 600;
+        }
+      }
+
+      .tuition-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--background-alt);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--spacing-md);
+
+        .summary-item {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+
+          .label {
+            font-size: 14px;
+            color: var(--text-secondary);
+          }
+
+          .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+
+            &.success { color: var(--success-color); }
+            &.warn { color: var(--warn-color); }
+          }
+        }
+      }
+
+      .tuition-details {
+        overflow-x: auto;
+
+        .tuition-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: var(--spacing-md);
+
+          th, td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+          }
+
+          th {
+            background: var(--background-alt);
+            font-weight: 600;
+            font-size: 14px;
+          }
+
+          td {
+            font-size: 14px;
+
+            &.success-text {
+              color: var(--success-color);
+              font-weight: 500;
+            }
+
+            &.warn-text {
+              color: var(--warn-color);
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+
+    .payments-table {
+      width: 100%;
+      box-shadow: var(--shadow-sm);
+
+      th {
+        background: var(--background-alt);
+        font-weight: 600;
+      }
+
+      td, th {
+        padding: var(--spacing-md);
+      }
+
+      td {
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+
+    .no-data {
+      text-align: center;
+      padding: var(--spacing-xl);
+      color: var(--text-secondary);
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        opacity: 0.4;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .tuition-page {
+    padding: var(--spacing-md);
+
+    .debt-summary {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .tuition-summary {
+      grid-template-columns: 1fr;
+    }
+
+    .tuition-table {
+      font-size: 12px;
+
+      th, td {
+        padding: var(--spacing-sm);
+      }
+    }
+  }
+}

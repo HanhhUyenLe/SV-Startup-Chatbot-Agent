@@ -1,0 +1,119 @@
+<div class="login-container">
+  <!-- Back to Public Page Button -->
+  <button 
+    mat-icon-button 
+    class="back-button"
+    routerLink="/landing-page"
+    matTooltip="Quay về trang chủ"
+  >
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+
+  <mat-card class="login-card">
+    <mat-card-header>
+      <div class="header-content">
+        <img src="/assets/images/ntt-logo.svg" alt="NTT Logo" class="logo" />
+        <mat-card-title>Hệ thống hỗ trợ sinh viên NTT</mat-card-title>
+        <mat-card-subtitle>Đăng nhập để tiếp tục</mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <!-- Email field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input 
+            matInput 
+            type="email" 
+            formControlName="email"
+            placeholder="student@ntt.edu.vn"
+            autocomplete="email"
+          />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+            <mat-error>Email là bắt buộc</mat-error>
+          }
+          @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+            <mat-error>Email không hợp lệ</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Password field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Mật khẩu</mat-label>
+          <input 
+            matInput 
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Nhập mật khẩu"
+            autocomplete="current-password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button 
+            mat-icon-button 
+            matSuffix 
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="'Hide password'"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
+            <mat-error>Mật khẩu là bắt buộc</mat-error>
+          }
+          @if (loginForm.get('password')?.hasError('minlength') && loginForm.get('password')?.touched) {
+            <mat-error>Mật khẩu phải có ít nhất 6 ký tự</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Error message -->
+        @if (errorMessage()) {
+          <div class="error-message">
+            <mat-icon color="warn">error</mat-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- Forgot Password Link -->
+        <div class="forgot-password-link">
+          <a routerLink="/auth/forgot-password">
+            <mat-icon>lock_reset</mat-icon>
+            Quên mật khẩu?
+          </a>
+        </div>
+
+        <!-- Submit button -->
+        <button 
+          mat-raised-button 
+          color="primary" 
+          type="submit"
+          class="full-width submit-button"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <mat-spinner diameter="20"></mat-spinner>
+            <span>Đang đăng nhập...</span>
+          } @else {
+            <span>Đăng nhập</span>
+          }
+        </button>
+
+        <!-- Register link - DISABLED -->
+        <!-- <div class="register-link">
+          <span>Chưa có tài khoản? </span>
+          <a (click)="goToRegister()">Đăng ký ngay</a>
+        </div> -->
+        
+        <div class="info-message">
+          <mat-icon>info</mat-icon>
+          <span>Tài khoản được cung cấp bởi nhà trường</span>
+        </div>
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer>
+      <p class="footer-text">© 2025 Đại học Nguyễn Tất Thành</p>
+    </mat-card-footer>
+  </mat-card>
+</div>

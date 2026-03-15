@@ -1,0 +1,518 @@
+.students-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #f8f9fb;
+  border-radius: 12px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .class-subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-left: 4px solid;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  &:nth-child(1) {
+    border-left-color: #1976d2;
+  }
+
+  &:nth-child(2) {
+    border-left-color: #388e3c;
+  }
+
+  &:nth-child(3) {
+    border-left-color: #f57c00;
+  }
+
+  &:nth-child(4) {
+    border-left-color: #d32f2f;
+  }
+
+  .stat-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  .stat-content {
+    flex: 1;
+
+    h3 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #666;
+    }
+  }
+}
+
+.filters-card {
+  margin-bottom: 24px;
+  padding: 20px;
+
+  mat-card-header {
+    margin-bottom: 16px;
+
+    mat-card-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+  }
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 16px;
+  align-items: center;
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  .clear-filters-btn {
+    margin-top: 8px;
+  }
+}
+
+.students-table-container {
+  mat-card {
+    padding: 0;
+  }
+}
+
+.table-card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  .mat-mdc-header-row {
+    background: #f2f3f6;
+  }
+
+  .mat-mdc-header-cell {
+    font-weight: 700;
+    font-size: 13px;
+    color: #3b3f45;
+    background: #f2f3f6;
+    padding: 12px 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid #e7e9ee;
+  }
+
+  .mat-mdc-row {
+    background: #fff;
+    border-bottom: 1px solid #f0f1f4;
+
+    &:hover {
+      background: #f9fafb;
+    }
+  }
+
+  .mat-mdc-cell {
+    padding: 14px 14px;
+    font-size: 14px;
+    color: #1f2937;
+  }
+
+  // Column specific styles
+  .stt-column {
+    width: 60px;
+    text-align: center;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .code-column {
+    width: 120px;
+    font-weight: 600;
+    color: #1976d2;
+  }
+
+  .name-column {
+    min-width: 180px;
+
+    .name-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: #666;
+      }
+    }
+  }
+
+  .email-column {
+    min-width: 200px;
+    color: #666;
+  }
+
+  .phone-column {
+    width: 130px;
+  }
+
+  .attendance-rate-column {
+    width: 140px;
+
+    .mat-mdc-chip {
+      background: transparent;
+      color: #111827;
+      border-radius: 0;
+      height: auto;
+      padding: 0;
+      font-weight: 700;
+      gap: 6px;
+      box-shadow: none;
+      align-items: center;
+
+      &.excellent {
+        color: #166534;
+      }
+
+      &.good {
+        color: #1d4ed8;
+      }
+
+      &.average {
+        color: #b45309;
+      }
+
+      &.warning {
+        color: #b91c1c;
+      }
+
+      &.poor {
+        color: #991b1b;
+      }
+    }
+  }
+
+  .attendance-details-column {
+    min-width: 280px;
+    
+    .attendance-detail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+      
+      .detail-item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        transition: all 0.15s ease;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.06);
+        cursor: default;
+        min-width: 46px;
+        
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+          line-height: 16px;
+          margin: 0;
+        }
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(17, 24, 39, 0.12);
+        }
+        
+        &.present {
+          background: #eef9f1;
+          color: #166534;
+          border: 1px solid #a7f3d0;
+          
+          mat-icon {
+            color: #16a34a;
+          }
+          
+          &:hover {
+            background: #e2f7e8;
+            border-color: #6ee7b7;
+          }
+        }
+        
+        &.absent {
+          background: #fff1f2;
+          color: #b91c1c;
+          border: 1px solid #fecdd3;
+          
+          mat-icon {
+            color: #ef4444;
+          }
+          
+          &:hover {
+            background: #ffe4e6;
+            border-color: #fca5a5;
+          }
+        }
+        
+        &.late {
+          background: #fff7ed;
+          color: #b45309;
+          border: 1px solid #fed7aa;
+          
+          mat-icon {
+            color: #f59e0b;
+          }
+          
+          &:hover {
+            background: #ffedd5;
+            border-color: #fdba74;
+          }
+        }
+        
+        &.excused {
+          background: #eef6ff;
+          color: #1d4ed8;
+          border: 1px solid #bfdbfe;
+          
+          mat-icon {
+            color: #2563eb;
+          }
+          
+          &:hover {
+            background: #e0edff;
+            border-color: #93c5fd;
+          }
+        }
+      }
+    }
+  }
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+
+  mat-spinner {
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.no-data,
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: #bbb;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 500;
+    color: #666;
+  }
+
+  p {
+    margin: 0;
+    color: #999;
+    font-size: 14px;
+  }
+
+  button {
+    margin-top: 16px;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 1200px) {
+  .filters-grid {
+    grid-template-columns: 1fr 1fr;
+
+    .clear-filters-btn {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .students-container {
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    .header-left {
+      h1 {
+        font-size: 22px;
+      }
+    }
+
+    .header-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+
+    .clear-filters-btn {
+      grid-column: 1;
+    }
+  }
+
+  .students-table {
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: 12px 8px;
+    }
+
+    // Hide some columns on mobile
+    .email-column,
+    .phone-column {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 16px;
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    .stat-content {
+      h3 {
+        font-size: 24px;
+      }
+
+      p {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .students-table {
+    font-size: 12px;
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: 8px 4px;
+    }
+
+    .attendance-details-column {
+      display: none;
+    }
+  }
+}

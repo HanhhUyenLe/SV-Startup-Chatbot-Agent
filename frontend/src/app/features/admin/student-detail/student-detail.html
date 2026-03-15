@@ -1,0 +1,211 @@
+<div class="student-detail-container">
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading student information...</p>
+  </div>
+
+  <!-- Error Message -->
+  <mat-card *ngIf="error && !isLoading" class="error-card">
+    <mat-card-content>
+      <div class="error-content">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to List
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Student Details -->
+  <div *ngIf="student && !isLoading" class="detail-content">
+    <!-- Header with Actions -->
+    <div class="detail-header">
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1>Student Details</h1>
+      <div class="header-actions">
+        <button mat-raised-button color="accent" [routerLink]="['/admin/students', student.id, 'photo']">
+          <mat-icon>photo_camera</mat-icon>
+          Upload Photo
+        </button>
+        <button mat-raised-button color="primary" (click)="editStudent()">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+        <button mat-raised-button color="warn" (click)="deleteStudent()">
+          <mat-icon>delete</mat-icon>
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Left Column: Photo and Basic Info -->
+      <mat-card class="photo-card">
+        <mat-card-content>
+          <div class="photo-container">
+            <img 
+              [src]="getPhotoUrl(student.photo_url)" 
+              [alt]="student.user?.full_name || 'Student'"
+              class="student-photo"
+            />
+          </div>
+          
+          <div class="basic-info">
+            <h2>{{ student.user?.full_name || 'N/A' }}</h2>
+            <p class="student-code">{{ student.student_code }}</p>
+            
+            <mat-chip-set>
+              <mat-chip [color]="getStatusColor(student.status)">
+                {{ getStatusLabel(student.status) }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Right Column: Detailed Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Personal Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <mat-icon>email</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ student.user?.email || 'N/A' }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>phone</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Phone</span>
+                <span class="info-value">{{ student.phone || 'N/A' }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>wc</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Gender</span>
+                <span class="info-value">{{ getGenderLabel(student.gender) }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>cake</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Date of Birth</span>
+                <span class="info-value">{{ formatDate(student.date_of_birth) }}</span>
+              </div>
+            </div>
+
+            <div class="info-item full-width">
+              <mat-icon>home</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Address</span>
+                <span class="info-value">{{ student.address || 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Academic Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Academic Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <mat-icon>school</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Major</span>
+                <span class="info-value">
+                  {{ major?.name || 'N/A' }}
+                  <span *ngIf="major?.code" class="text-muted">({{ major?.code }})</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>calendar_today</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Enrollment Year</span>
+                <span class="info-value">{{ student.enrollment_year || 'N/A' }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>grade</mat-icon>
+              <div class="info-content">
+                <span class="info-label">GPA</span>
+                <span class="info-value" [ngClass]="getGPAColor(student.gpa)">
+                  {{ student.gpa !== null && student.gpa !== undefined ? (+student.gpa).toFixed(2) : 'N/A' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>info</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Status</span>
+                <span class="info-value">{{ getStatusLabel(student.status) }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- System Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>System Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <mat-icon>fingerprint</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Student ID</span>
+                <span class="info-value">{{ student.id }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>person</mat-icon>
+              <div class="info-content">
+                <span class="info-label">User ID</span>
+                <span class="info-value">{{ student.user_id }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>event</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Created At</span>
+                <span class="info-value">{{ formatDate(student.created_at) }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <mat-icon>update</mat-icon>
+              <div class="info-content">
+                <span class="info-label">Updated At</span>
+                <span class="info-value">{{ formatDate(student.updated_at) }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
